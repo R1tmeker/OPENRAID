@@ -1,0 +1,245 @@
+# questId	text	count	objectiveId	kind	fir	optional	mapKeys	reqKeys	actionItems	plantTime	modes
+61e6e60c5ca3b3783662be27	Передать рубли	1000000	61e6f5a1eea2935bc018a2c7	handover	0	0			5449016a4bdc2d6f028b456f	0	all
+66058cc72cee99303f1ba069	Передать Рубли	1000000	6633a85e347a2a2b4051a26b	handover	0	0			5449016a4bdc2d6f028b456f	0	pvp
+66058cc72cee99303f1ba069	Выиграть в трех из шести матчей в режиме TeamFight, BlastGang или CheckPoint на Арене	1	662bb23200ae352a6d5a415d	locate	0	0				0	pvp
+66058cc72cee99303f1ba069	Условие провала: Проиграть 4 матчей	1	665493a649bd17856482ba77	locate	0	1				0	pvp
+66058cc9ae4719735349b9ea	Выиграть матч на Арене в режиме BlastGang, TeamFight или Checkpoint, заняв не ниже второго места в команде	1	6978a38c3df6fd9e18d5ed3b	locate	0	0				0	pvp
+66058ccbc7f3584787181478	Найти комнату бывшего чемпиона на локации Таможня	1	664ef2e5c11296c444642040	locate	0	0	customs	664d4b0103ef2c61246afb56		0	pvp
+66058ccbc7f3584787181478	Найти ключ на базе контрабандистов на локации Берег	1	67e6b531ca71d03c35350b31	collect	0	1				0	pvp
+66058ccbc7f3584787181478	Выяснить, что случилось с чемпионом	1	664ef37c4c1e8a2e6c4b1e9a	locate	0	0	customs	664d4b0103ef2c61246afb56		0	pvp
+66058ccbc7f3584787181478	Выжить и выйти с локации	1	664ef3c238dad5c6686a6d1e	extract	0	0	customs			0	pvp
+66058ccde8e4f17985230807	Устранить противников в любом режиме на Арене	100	663b9bb7fe7953705cb09114	eliminate	0	0				0	pvp
+66058ccf06ef1d50a60c1f48	Вернуться в убежище бывшего чемпиона Арены на локации Таможня	1	6658eb28849643547f210708	locate	0	0	customs			0	pvp
+66058ccf06ef1d50a60c1f48	Найти компромат на Распорядителя	1	664fd7aba8d870609d099fed	collect	0	0	customs			0	pvp
+66058ccf06ef1d50a60c1f48	Передать найденную информацию	1	664fd7f0837ee02ad4c8e658	handover	0	0				0	pvp
+66058cd19f59e625462acc90	Найти компромат на Распорядителя	1	664fd86520fa1bd9f8fa5489	collect	0	0	customs	664d4b0103ef2c61246afb56		0	pvp
+66058cd19f59e625462acc90	Передать найденную информацию	1	664fd88c4f7e4352f0799f92	handover	0	0				0	pvp
+675c15fbf7da9792a4059871	Установить первую WI-FI Камеру в здании промышленного корпуса на локации Таможня	1	675c1c87caddcfa893af10e9	plant	0	0	customs		5b4391a586f7745321235ab2	0	all
+675c15fbf7da9792a4059871	Установить вторую WI-FI Камеру в здании промышленного корпуса на локации Таможня	1	676047054c9696a7d071bc08	plant	0	0	customs		5b4391a586f7745321235ab2	0	all
+675c15fbf7da9792a4059871	Установить третью WI-FI Камеру в здании промышленного корпуса на локации Таможня	1	6760470877d1b7790af5de11	plant	0	0	customs		5b4391a586f7745321235ab2	0	all
+675c15fbf7da9792a4059871	Установить четвертую WI-FI Камеру в здании промышленного корпуса на локации Таможня	1	6760470b7d65f702a6295820	plant	0	0	customs		5b4391a586f7745321235ab2	0	all
+675c15fbf7da9792a4059871	Устранить любую цель в здании промышленного корпуса на локации Таможня	15	675c1c980fd114390c638b89	eliminate	0	0	customs			0	all
+6761f28a022f60bb320f3e95	Устранить Диких	50	6761f93bc757eb8c228fa754	eliminate	0	0	customs,factory,interchange,lighthouse,reserve,shoreline,streets-of-tarkov,woods			0	pvp
+6761f28a022f60bb320f3e95	Посетить локацию Лаборатория и выжить	1	6761f9d718fa62aac3264ff2	extract	0	0	lab			0	pvp
+6761f28a022f60bb320f3e95	Передать любую фигурку ЧВК	1	6761f6f1bacf72169272e381	handover	0	0			655c652d60d0ac437100fed7,6841b6b674a3c16f5e03d653,68f11224197b61ffe703b16f,68f26161b84c6e1f8a09d001,68f26124b84c6e1f8a09cfff,655c663a6689c676ce57af85,66572b8d80b1cd4b6a67847f,697cddb414e932098005748d	0	pvp
+6761f28a022f60bb320f3e95	Передать любую фигурку Дикого	1	6761f7d086fd2d9c941b8aa3	handover	0	0			655c66e40b2de553b618d4b8,655c673673a43e23e857aebd,690c70a2a1461a01d605a1bd,68f260d7b84c6e1f8a09cffd,68f261f6928cd23ddf0471fd,655c67782a1356436041c9c5	0	pvp
+6761f28a022f60bb320f3e95	Передать любую фигурку Босса	1	6761f7f87b309912d6b5f2a9	handover	0	0			66572c82ad599021091c6118,655c67ab0d37ca5135388f4b,655c669103999d3c810c025b,66572be36a723f7f005a066e,66572cbdad599021091c611a	0	pvp
+6761f28a022f60bb320f3e95	Передать любую фигурку Торговца	1	6761f87227aeff895cef62c5	handover	0	0			68f2608301fb9de974058be6,68f25da3b84c6e1f8a09cffb,68f25faa22c8979ee308f4da,68f25fdf928cd23ddf0471fb,68f25f1201fb9de974058be4,68f25eef19a2b503d70dc291,68f25c64b2b53abd200b954f,68f25f3a5d977110860c3350,68f26063b2b53abd200b9553,68f25eba19a2b503d70dc28f,68f25ce9b2b53abd200b9551	0	pvp
+6761ff17cdc36bd66102e9d0	Убить бойцов ЧВК	10	6762015739c53fca8ac51336	eliminate	0	0				0	pvp
+6761ff17cdc36bd66102e9d0	Посетить локацию Лаборатория и выжить	1	6761ff17cdc36bd66102e9d6	extract	0	0	lab			0	pvp
+6761ff17cdc36bd66102e9d0	Передать найденный в рейде предмет: Фигурка бойца BEAR	2	6761ff17cdc36bd66102e9d8	handover	1	0			655c652d60d0ac437100fed7,655c663a6689c676ce57af85,66572b8d80b1cd4b6a67847f,68f26124b84c6e1f8a09cfff,6841b6b674a3c16f5e03d653,68f11224197b61ffe703b16f,697cddb414e932098005748d	0	pvp
+6761ff17cdc36bd66102e9d0	Передать найденный в рейде предмет: Фигурка Депутата Муткевича	2	6761ff17cdc36bd66102e9d9	handover	1	0			655c673673a43e23e857aebd,655c67782a1356436041c9c5,655c66e40b2de553b618d4b8,68f261f6928cd23ddf0471fd,690c70a2a1461a01d605a1bd,68f260d7b84c6e1f8a09cffd	0	pvp
+6761ff17cdc36bd66102e9d0	Передать найденный в рейде предмет: Фигурка Киллы	2	6761ff17cdc36bd66102e9da	handover	1	0			66572c82ad599021091c6118,66572cbdad599021091c611a,66572be36a723f7f005a066e,655c67ab0d37ca5135388f4b,655c669103999d3c810c025b	0	pvp
+6761ff17cdc36bd66102e9d0	Передать найденный в рейде предмет: Фигурка Дэна	2	6761ff17cdc36bd66102e9e1	handover	1	0			68f25c64b2b53abd200b954f,68f25ce9b2b53abd200b9551,68f25da3b84c6e1f8a09cffb,68f25eba19a2b503d70dc28f,68f25eef19a2b503d70dc291,68f25f1201fb9de974058be4,68f25f3a5d977110860c3350,68f25faa22c8979ee308f4da,68f25fdf928cd23ddf0471fb,68f26063b2b53abd200b9553,68f2608301fb9de974058be6	0	pvp
+67a09636b8725511260bc421	Найти машину старшего менеджера ООО "КНОССОС" на локации Эпицентр	1	67a0a91f4681b4e43d13892b	locate	0	0	ground-zero			0	all
+67a09636b8725511260bc421	Найти записную книжку старшего менеджера	1	67a0ab610345d81cb3cbb24c	collect	0	0	ground-zero			0	all
+67a09636b8725511260bc421	Передать записную книжку	1	67a0ab83359e2d00cf9d6b06	handover	0	0				0	all
+67a0964e972c11a3f507731b	Осмотреть парк у офиса TerraGroup на локации Эпицентр	1	67a0bc81fcbc1c559d09b58f	locate	0	0	ground-zero			0	all
+67a0964e972c11a3f507731b	Осмотреть картинг-центр на локации Развязка	1	67a0bc83182c4b0c71edd0ce	locate	0	0	interchange			0	all
+67a0964e972c11a3f507731b	Осмотреть детскую площадку на локации Развязка	1	67a0bc84f19d5b1120a55762	locate	0	0	interchange			0	all
+67a0964e972c11a3f507731b	Осмотреть детскую площадку у ЖК Concordia на локации Улицы Таркова	1	67a0bc87c60a93d7a3f28b23	locate	0	0	streets-of-tarkov			0	all
+67a0964e972c11a3f507731b	Осмотреть стройку на пляже на локации Берег	1	67a0bc8848d9d2cbd274ffd9	locate	0	0	shoreline			0	all
+67a0964e972c11a3f507731b	Осмотреть детскую площадку у санатория на локации Берег	1	67a0bc8ab12fe4b1baa60e4c	locate	0	0	shoreline			0	all
+67a096577e86e067eb045733	Найти что-либо, связанное с ООО "КНОССОС"	1	67a0bf7103442ae640dba835	locate	0	0	shoreline			0	all
+67a096577e86e067eb045733	Проникнуть в помещение ООО "КНОССОС"	1	67dbdd4d6a2e4b8e002b647d	locate	0	0	shoreline			0	all
+67a096577e86e067eb045733	Найти ключ от помещения ООО "КНОССОС"	1	67dbdd819d8208bb2082480e	collect	0	1				0	all
+67a09673972c11a3f507731d	Найти химконтейнер на локации Эпицентр	1	67a0d92a6cf4a5745d0bc94f	collect	0	0	ground-zero			0	all
+67a09673972c11a3f507731d	Заложить химконтейнер в районе полицейского участка на локации Улицы Таркова	1	6a57565d0c4e021f681b32f0	plant	0	0	streets-of-tarkov			0	all
+67a0967c003a9986cb0f5ac1	Раздобыть предмет: Бутылка самогона "Лютый Топорист"	1	67dc3861d5c0070b960c1bba	collect	0	0				0	all
+67a0967c003a9986cb0f5ac1	Выйти на локацию Лес или Улицы Таркова	1	67dc393c6089aa48050efa02	locate	0	0	streets-of-tarkov,woods			0	all
+67a0967c003a9986cb0f5ac1	Передать Бутылку самогона "Лютый Топорист" Водителю БТР	1	67dc294d681db91b2fa3b279	quest	0	0				0	all
+67a096ed77dd677f600804ba	Найти Бутылку самогона "Лютый Топорист"	1	683dbecbfc878c4569e892c2	collect	0	0				0	all
+67a096ed77dd677f600804ba	Передать Бутылку самогона "Лютый Топорист"	1	67a0da26a3b8d254347b8634	handover	0	0			5d1b376e86f774252519444e	0	all
+67a0970744893b9f3f0d9b68	Узнать, что находится за бункерной дверью Санатория на локации Берег	1	67dbe0f532ff08bfa13237a8	locate	0	0	labyrinth			0	all
+67a0970744893b9f3f0d9b68	Найти ключ-карту Labrys	1	67a0dc94a4d798e79853f2eb	collect	0	1				0	all
+67a0970f05d1611ed90be75d	Найти лабораторную зону с прототипом оружия в Лабиринте	1	67dbe16ece16a02860ed9d33	locate	0	0	labyrinth			0	all
+67a0970f05d1611ed90be75d	Передать найденный в рейде предмет: Отчёты Labrys о проведённых испытаниях	5	67a0dcf4ff6f74931359b9f9	handover	1	0			679b992329acd1f2f60985a5	0	all
+67a09724972c11a3f5077324	Найти особый носитель информации в Лабиринте	1	67a0dd7a2519959b187db47f	collect	0	0	labyrinth			0	all
+67a09724972c11a3f5077324	Заложить осколочную гранату в сборочной мастерской в Лабиринте	1	67a0de2750fdff39d267ea16	plant	0	0	labyrinth		66dae7cbeb28f0f96809f325,5e340dcdcb6d5863cc5e5efb,5e32f56fcb6d5863cc5e5ee4,58d3db5386f77426186285a0,5710c24ad2720bc3458b45a3,5448be9a4bdc2dfd2f8b456a	0	all
+67a09724972c11a3f5077324	Передать найденную информацию	1	67a0dda1370e2f877a6c8531	handover	0	0				0	all
+67a0972e77dd677f600804bd	Найти комнату пыток в Лабиринте	1	67a0de6954c67082e9148328	locate	0	0	labyrinth			0	all
+67a0972e77dd677f600804bd	Найти доказательство пыток	1	67a0de84e8e35296a13500c8	collect	0	0	labyrinth			0	all
+67a0972e77dd677f600804bd	Передать найденную информация	1	67a0de9190545ec5612fdda5	handover	0	0				0	all
+67a097379f2068e74603c6ac	Найти и нейтрализовать "Минотавра" в Лабиринте	1	67a0df619fb6c42b9a08e8e9	eliminate	0	0	labyrinth			0	all
+67a097379f2068e74603c6ac	Устранить помощников "Минотавра" в Лабиринте	6	67a0df7f2cd4d4413cd29b45	eliminate	0	0	labyrinth			0	all
+67a09761e720611a6a01f288	Заложить Нож сектанта в первом особом месте в Лабиринте	1	67a0e4df8cddbe2df31dd1d9	plant	0	0	labyrinth		5fc64ea372b0dd78d51159dc	0	all
+67a09761e720611a6a01f288	Заложить Нож сектанта во втором особом месте в Лабиринте	1	67a0e4e399e34c9ffcdc6e00	plant	0	0	labyrinth		5fc64ea372b0dd78d51159dc	0	all
+67a09761e720611a6a01f288	Заложить Нож сектанта в третьем особом месте в Лабиринте	1	67a0e4e64cb065811d95c6d9	plant	0	0	labyrinth	679bab714e9ca6b3d80586b4	5fc64ea372b0dd78d51159dc	0	all
+67af4c1405c58dc6f7056667	Передать предмет: Тепловизионный прицел Trijicon "REAP-IR"	15	67af6dd0f5685508d9050158	handover	0	0			5a1eaa87fcdbcb001865f75e	0	all
+67af4c169d95ad16e004fd86	Передать предмет: Бронежилет БНТИ "Жук" (Флора Цифра)	15	67af6e1ee67a772b14e08061	handover	0	0			5c0e625a86f7742d77340f62	0	all
+67af4c169d95ad16e004fd86	Передать предмет: Бронешлем ЛШЗ-5 "Вулкан-5"	12	67af6f1d268fd33c21524a02	handover	0	0			5ca20ee186f774799474abc2	0	all
+67af4c169d95ad16e004fd86	Передать предмет: Бронезабрало для шлема "Маска-1Щ" (Killa Edition)	3	67af6f7961ee5d07d0c210c9	handover	0	0			5c0e842486f77443a74d2976	0	all
+67af4c17f4f1fb58a907f8f6	Передать предмет: Штурмовая винтовка HK 416A5 5.56x45	15	67af7037f7937389517f0569	handover	0	0			5bb2475ed4351e00853264e3	0	all
+67af4c17f4f1fb58a907f8f6	Передать предмет: 5.56x45мм MK 318 Mod 0 (SOST)	4500	67af7055a7ffd02753b8c5bd	handover	0	0			60194943740c5d77f6705eea	0	all
+67af4c17f4f1fb58a907f8f6	Передать предмет: Мачете УВСР Тайга-1	8	67af70650fa4c937ca034063	handover	0	0			601948682627df266209af05	0	all
+67af4c1991ee75c6d7060a16	Передать предмет: Боевой стимулятор SJ6 TGLabs	30	67af70d60ef31f2d26f1a4d5	handover	0	0			5c0e531d86f7747fa23f4d42	0	all
+67af4c1991ee75c6d7060a16	Передать предмет: Коктейль "Обдолбос 2"	30	67af70e894e1096f325b8050	handover	0	0			637b60c3b7afa97bfc3d7001	0	all
+67af4c1991ee75c6d7060a16	Передать предмет: Регенеративный препарат Пропитал	30	67af70f3cfdf90b749b5eb36	handover	0	0			5c0e530286f7747fa1419862	0	all
+67af4c1991ee75c6d7060a16	Передать предмет: Стимулятор M.U.L.E.	30	67af70fe8c503a010078afd0	handover	0	0			5ed51652f6c34d2cc26336a1	0	all
+67af4c1991ee75c6d7060a16	Передать предмет: Регенеративный стимулятор eTG-change	30	67af710c5662b533d9f5b9ca	handover	0	0			5c0e534186f7747fa1419867	0	all
+67af4c1991ee75c6d7060a16	Передать предмет: Боевой стимулятор SJ9 TGLabs	30	67af7117f8c948d02b632085	handover	0	0			5fca13ca637ee0341a484f46	0	all
+67af4c1991ee75c6d7060a16	Передать предмет: Боевой стимулятор SJ12 TGLabs	30	67af7121aeed86a73d8653be	handover	0	0			637b612fb7afa97bfc3d7005	0	all
+67af4c1991ee75c6d7060a16	Передать предмет: Препарат Мельдонин	30	67af712cf5f86ab56db8f198	handover	0	0			5ed5160a87bb8443d10680b5	0	all
+67af4c1a6c3ebfd8e6034916	Передать предмет: Видеокарта	30	67af7168fab0681948d9ed8b	handover	0	0			57347ca924597744596b4e71	0	all
+67af4c1a6c3ebfd8e6034916	Передать предмет: Монета Биткоина	15	67af7178ea4fed9c667abb17	handover	0	0			59faff1d86f7746c51718c9c	0	all
+67af4c1cc0e59d55e2010b97	Передать предмет: Бутылка водки "Тарковская"	12	67af71c90036a462a17a72d3	handover	0	0			5d40407c86f774318526545a	0	all
+67af4c1cc0e59d55e2010b97	Передать предмет: Бутылка виски Dan Jackiel	20	67af71d6a6e77337205f5bfe	handover	0	0			5d403f9186f7743cac3f229b	0	all
+67af4c1cc0e59d55e2010b97	Передать предмет: Бутылка самогона "Лютый Топорист"	20	67af71f19ce81d8ebb21530f	handover	0	0			5d1b376e86f774252519444e	0	all
+67af4c1d8c9482eca103e477	Выжить и выйти с локации Лаборатория	15	67af727750e1b6f21d9f5511	extract	0	0	lab			0	all
+67af4c1d8c9482eca103e477	Устранить любую цель на локации Лаборатория	100	67af730c69887224a61084ac	eliminate	0	0	lab			0	all
+67b45467814ab0ffa000c7e7	Устранить бойцов ЧВК, используя гранаты или гранатомёты	20	67b45467814ab0ffa000c7ea	eliminate	0	0				0	all
+67d03be712fb5f8fd2096332	Устранить любую цель в Лабиринте	36	67d03be712fb5f8fd2096334	eliminate	0	0	labyrinth			0	all
+67e993b1ac26bf29380a320b	Вернуться в убежище бывшего чемпиона на локации Таможня	1	67e993b1ac26bf29380a320e	locate	0	0	customs	664d4b0103ef2c61246afb56		0	pvp
+67e993b1ac26bf29380a320b	Найти компромат на Рефа	1	67e993b1ac26bf29380a3210	collect	0	0	customs	664d4b0103ef2c61246afb56		0	pvp
+67e993b1ac26bf29380a320b	Передать найденную информацию	1	67e993b1ac26bf29380a3212	handover	0	0	lighthouse			0	pvp
+67e993f5ed537409f009da75	Передать предмет: Медаль Lega	1	67ebc5f501052193cdb4c9ac	handover	0	0			6656560053eaaa7a23349c86	0	pvp
+6834145ebc1f443d7603c8a7	Заложить плакат "Гробовщик vs Зубр" в жилых помещениях базы Диких на локации Таможня	1	6834145ebc1f443d7603c8ab	plant	0	0	customs		675a0288c3102563bd01c9c3	0	pve
+6834158f2f0e2a7eb90b62c8	Передать найденные в рейде предметы из категории Напитки	5	6834158f2f0e2a7eb90b62cb	handover	1	0			5c0fa877d174af02a012e1cf,575062b524597720a31c09a1,57513f07245977207e26a311,57513f9324597720a7128161,57513fcc24597720a31c09a6,5751435d24597720a27126d1,575146b724597720a27126d5,57514643245977207f2c2d09,5751496424597720a27126da,62a09f32621468534a797acb,5e8f3423fd7471236e6e3b64,60b0f93284c20f0feb453da7,60098b1705871270cd5352a1,5d403f9186f7743cac3f229b,5d1b376e86f774252519444e,5d1b33a686f7742523398398,5d40407c86f774318526545a,544fb62a4bdc2dfb738b4568,5448fee04bdc2dbc018b4567	0	pve
+6834158f2f0e2a7eb90b62c8	Передать найденные в рейде предметы из категории Еда	5	6834158f2f0e2a7eb90b62cc	handover	1	0			57505f6224597709a92585a9,57347da92459774491567cf5,57347d3d245977448f7b7f61,57347d7224597744596b4e72,5734773724597737fd047c14,5751487e245977207e26a315,57347d9c245977448b40fa85,57347d5f245977448b40fa81,5673de654bdc2d180f8b456d,5bc9b156d4351e00367fbce9,590c5f0d86f77413997acfab,656df4fec921ad01000481a2,590c5d4b86f774784e1b9c45,635a758bfefc88a93f021b8a,65815f0e647e3d7246384e14,5bc9c29cd4351e003562b8a3,59e3577886f774176a362503,57347d90245977448f7b7f65,57347d692459774491567cf1,544fb6cc4bdc2d34748b456e,57347d8724597744596b4e76,5448ff904bdc2d6f028b456e	0	pve
+68341846186efa3c5b07f989	Устранить Диких, используя Steyr AUG на любой локации	5	68341846186efa3c5b07f98c	eliminate	0	0	customs,factory,interchange,lighthouse,reserve,shoreline,streets-of-tarkov,woods			0	pve
+68341a0b2f0e2a7eb90b62d4	Устранить бойцов ЧВК, одевшись в Бронежилет PACA на любой локации	2	68341a0b2f0e2a7eb90b62d7	eliminate	0	0				0	pve
+68341b407559f4e6d50bc0ce	Передать найденные в рейде предметы: Бронеплита 4+ класса защиты	3	68341b407559f4e6d50bc0d1	handover	1	0			656f664200d62bcd2e024077,64afdb577bb3bfe8fe03fd1d,656efaf54772930db4031ff5,656f611f94b480b8a500c0db,654a4a964b446df1ad03f192,656f63c027aed95beb08f62c,65573fa5655447403702a816,656fafe3498d1b7e3e071da4,656fa61e94b480b8a500c0e8,64afc71497cf3a403c01ff38,64afdcb83efdfea28601d041,656fad8c498d1b7e3e071da0,656fb0bd7c2d57afe200c0dc,656fa25e94b480b8a500c0e0,656fb21fa0dce000a2020f7c,656f9fa0498d1b7e3e071d98,656fa0fb498d1b7e3e071d9c,655746010177119f4a097ff7,656fa53d94b480b8a500c0e4,656faf0ca0dce000a2020f77,656fa99800d62bcd2e024088,656fa8d700d62bcd2e024084,656fa76500d62bcd2e024080,656fae5f7c2d57afe200c0d7,6557458f83942d705f0c4962,656f603f94b480b8a500c0d6,657b22485f444d6dff0c6c2f,64afd81707e2cf40e903a316,654a4f8bc721968a4404ef18,657b2797c3dbcb01d60c35ea,657b28d25f444d6dff0c6c77,656f66b5c6baea13cd07e108	0	pve
+68341c4babec72d95d0c1260	Заложить Тротиловые шашки ТП-200 в кафе на втором этаже на локации Эпицентр	3	68341c4babec72d95d0c1263	plant	0	0	ground-zero		60391b0fb847c71012789415	0	pve
+68341d7d7559f4e6d50bc0db	Устранить свиту Кабана или Коллонтая на локации Улицы Таркова	2	68341d7d7559f4e6d50bc0de	eliminate	0	0	streets-of-tarkov			0	pve
+68341eb25619c8e2a9031501	Выиграть матч в режиме CheckPoint или LastHero на Арене	1	68341eb25619c8e2a9031504	locate	0	0				0	pve
+68341f6fe2e7ef70a3060a0a	Выиграть матч в режиме TeamFight, BlastGang или Checkpoint на Арене	1	68341f6fe2e7ef70a3060a0d	locate	0	0				0	pve
+6834202a186efa3c5b07f9a2	Выиграть матч, заняв не ниже 3 места в режиме TeamFight, BlastGang или CheckPoint на Арене	1	6834202a186efa3c5b07f9a5	locate	0	0				0	pve
+683421515619c8e2a9031511	Передать Рубли	1000000	683421515619c8e2a9031514	handover	0	0			5449016a4bdc2d6f028b456f	0	pve
+683421515619c8e2a9031511	Выиграть в трех из шести матчей в режиме TeamFight, BlastGang или CheckPoint на Арене	1	683421515619c8e2a9031515	locate	0	0				0	pve
+683421515619c8e2a9031511	Условие провала: Проиграть 4 матчей	1	683421515619c8e2a9031518	locate	0	1				0	pve
+68342265a8d674b5740b31f0	Выиграть матч на Арене в режиме BlastGang, TeamFight или Checkpoint, заняв не ниже второго места в команде	1	6978a3305f21afb01d7e0c53	locate	0	0				0	pve
+6834233fecd5cf3a440d855b	Найти комнату бывшего чемпиона на локации Таможня	1	6834233fecd5cf3a440d855f	locate	0	0	customs	664d4b0103ef2c61246afb56		0	pve
+6834233fecd5cf3a440d855b	Найти ключ на базе контрабандистов на локации Берег	1	6834233fecd5cf3a440d8567	collect	0	1				0	pve
+6834233fecd5cf3a440d855b	Выяснить, что случилось с чемпионом	1	6834233fecd5cf3a440d8561	locate	0	0	customs	664d4b0103ef2c61246afb56		0	pve
+6834233fecd5cf3a440d855b	Выжить и выйти с локации	1	6834233fecd5cf3a440d8564	extract	0	0	customs			0	pve
+68342446a8d674b5740b31fc	Устранить противников в любом режиме на Арене	100	68342446a8d674b5740b31ff	eliminate	0	0				0	pve
+6834254f2f0e2a7eb90b62ef	Найти компромат на Распорядителя	1	6834254f2f0e2a7eb90b62f1	collect	0	0	customs	664d4b0103ef2c61246afb56		0	pve
+6834254f2f0e2a7eb90b62ef	Передать найденную информацию	1	6834254f2f0e2a7eb90b62f2	handover	0	0				0	pve
+683425dd8f5b18d29a05d9d1	Вернуться в убежище бывшего чемпиона Арены на локации Таможня	1	683425dd8f5b18d29a05d9d4	locate	0	0	customs	664d4b0103ef2c61246afb56		0	pve
+683425dd8f5b18d29a05d9d1	Найти компромат на Распорядителя	1	683425dd8f5b18d29a05d9d6	collect	0	0	customs	664d4b0103ef2c61246afb56		0	pve
+683425dd8f5b18d29a05d9d1	Передать найденную информацию	1	683425dd8f5b18d29a05d9d8	handover	0	0				0	pve
+683427418f5b18d29a05d9e3	Вернуться в убежище бывшего чемпиона на локации Таможня	1	683427418f5b18d29a05d9e5	locate	0	0	customs	664d4b0103ef2c61246afb56		0	pve
+683427418f5b18d29a05d9e3	Найти компромат на Рефа	1	683427418f5b18d29a05d9e7	collect	0	0	customs	664d4b0103ef2c61246afb56		0	pve
+683427418f5b18d29a05d9e3	Передать найденную информацию	1	683427418f5b18d29a05d9e9	handover	0	0	lighthouse			0	pve
+6834287b7559f4e6d50bc0fa	Передать предмет: Медаль Lega	1	6834287b7559f4e6d50bc0fd	handover	0	0			6656560053eaaa7a23349c86	0	pve
+684009026ceedc792c09b2a7	Найти запчасть от АК-50 на локации Резерв	1	68406fd3b614b3db64e6097d	collect	0	0	reserve			0	all
+684009026ceedc792c09b2a7	Найти мастерскую Глухаря на локации Резерв	1	6840711071516aad97bd9156	locate	0	1	reserve			0	all
+684009026ceedc792c09b2a7	Найти запчасть от АК-50 на одном из КПП в Таркове	1	684070a1a550c194cf2f833a	collect	0	0	customs			0	all
+684009026ceedc792c09b2a7	Найти КПП с задержанным грузом	1	6840714469caa738cc1225c3	locate	0	1	customs			0	all
+684009026ceedc792c09b2a7	Заложить основу AK-50 в указанном месте на локации Таможня	1	685e95c44b14e68996ad6590	plant	0	0	customs		67d0576f29f580ebc10efd08	0	all
+684009026ceedc792c09b2a7	Собрать основу от винтовки AK-50	1	685e97f9892281cf7a89f39c	collect	0	1				0	all
+684009026ceedc792c09b2a7	Заложить цевье AK-50 в указанном месте на локации Таможня	1	685e95d28ba62d57a3235675	plant	0	0	customs			0	all
+684009026ceedc792c09b2a7	Заложить ствол AK-50 в указанном месте на локации Таможня	1	685e95def338135da83ff978	plant	0	0	customs			0	all
+684009026ceedc792c09b2a7	Заложить крышку ствольной коробки AK-50 в указанном месте на локации Таможня	1	685e95f0ac5f975749f6c1f3	plant	0	0	customs			0	all
+68400926706e0a55e90b0007	Передать Евро	50000	684180b0b22d582a57c5a8d7	handover	0	0			569668774bdc2da2298b4568	0	all
+68400953506db3b4db0700e7	Завершить задание "Клуб по интересам"	1	684181808b21759f04e1c4ee	quest	0	0				0	all
+68400953506db3b4db0700e7	Найти место закладки	1	6841815b3d5e6b08d1f6e474	locate	0	1	woods			0	all
+68400953506db3b4db0700e7	Найти цевьё АК-50 на заброшенной лесопилке на локации Лес	1	6841814c20c9a6c68800ab79	collect	0	1	woods			0	all
+6848100b00afffa81f09e365	Убить бойцов ЧВК	15	6848100b00afffa81f09e369	eliminate	0	0				0	pvp
+6848100b00afffa81f09e365	Убить Рейдеров	20	684812156189183883f13947	eliminate	0	0				0	pvp
+6848100b00afffa81f09e365	Совершить переход с Лаборатории на Улицы Таркова	1	6848100b00afffa81f09e36b	extract	0	0	lab,streets-of-tarkov			0	pvp
+6848100b00afffa81f09e365	Выжить и выйти на локации Улицы Таркова	1	6848116061809d65b8503617	extract	0	0	streets-of-tarkov			0	pvp
+6848100b00afffa81f09e365	Передать найденный в рейде предмет: Фигурка бойца BEAR	3	6848100b00afffa81f09e36d	handover	1	0			655c652d60d0ac437100fed7,655c663a6689c676ce57af85,66572b8d80b1cd4b6a67847f,68f26124b84c6e1f8a09cfff,6841b6b674a3c16f5e03d653,68f11224197b61ffe703b16f,697cddb414e932098005748d	0	pvp
+6848100b00afffa81f09e365	Передать найденный в рейде предмет: Фигурка Депутата Муткевича	3	6848100b00afffa81f09e36e	handover	1	0			655c673673a43e23e857aebd,655c67782a1356436041c9c5,655c66e40b2de553b618d4b8,68f261f6928cd23ddf0471fd,690c70a2a1461a01d605a1bd,68f260d7b84c6e1f8a09cffd	0	pvp
+6848100b00afffa81f09e365	Передать найденный в рейде предмет: Фигурка Киллы	3	6848100b00afffa81f09e36f	handover	1	0			66572c82ad599021091c6118,66572cbdad599021091c611a,66572be36a723f7f005a066e,655c67ab0d37ca5135388f4b,655c669103999d3c810c025b	0	pvp
+6848100b00afffa81f09e365	Передать найденный в рейде предмет: Фигурка Дэна	3	6848100b00afffa81f09e376	handover	1	0			68f25c64b2b53abd200b954f,68f25ce9b2b53abd200b9551,68f25da3b84c6e1f8a09cffb,68f25eba19a2b503d70dc28f,68f25eef19a2b503d70dc291,68f25f1201fb9de974058be4,68f25f3a5d977110860c3350,68f25faa22c8979ee308f4da,68f25fdf928cd23ddf0471fb,68f26063b2b53abd200b9553,68f2608301fb9de974058be6	0	pvp
+68481881f43abfdda2058369	Убить бойцов ЧВК	20	68481881f43abfdda205836d	eliminate	0	0				0	pvp
+68481881f43abfdda2058369	Убить Отступников	30	68481a8eda10b760b3b1a73f	eliminate	0	0				0	pvp
+68481881f43abfdda2058369	Совершить переход с Лаборатории на Улицы Таркова	1	68481881f43abfdda205836f	extract	0	0	lab,streets-of-tarkov			0	pvp
+68481881f43abfdda2058369	Совершить переход с Улиц Таркова на Развязку	1	68483a05801f8d9e40ac05b1	extract	0	0	interchange,streets-of-tarkov			0	pvp
+68481881f43abfdda2058369	Передать любую найденную в рейде лимитированную фигурку из Лабиринта	1	68486a0eda4828c0772e337b	extract	0	0	interchange			0	pvp
+68481881f43abfdda2058369	Передать найденный в рейде предмет: Фигурка бойца BEAR	3	68481881f43abfdda2058371	handover	1	0			655c652d60d0ac437100fed7,655c663a6689c676ce57af85,66572b8d80b1cd4b6a67847f,68f26124b84c6e1f8a09cfff,6841b6b674a3c16f5e03d653,68f11224197b61ffe703b16f,697cddb414e932098005748d	0	pvp
+68481881f43abfdda2058369	Передать найденный в рейде предмет: Фигурка Депутата Муткевича	3	68481881f43abfdda2058372	handover	1	0			655c673673a43e23e857aebd,655c67782a1356436041c9c5,655c66e40b2de553b618d4b8,68f261f6928cd23ddf0471fd,690c70a2a1461a01d605a1bd,68f260d7b84c6e1f8a09cffd	0	pvp
+68481881f43abfdda2058369	Передать найденный в рейде предмет: Фигурка Киллы	3	68481881f43abfdda2058373	handover	1	0			66572c82ad599021091c6118,66572cbdad599021091c611a,66572be36a723f7f005a066e,655c67ab0d37ca5135388f4b,655c669103999d3c810c025b	0	pvp
+68481881f43abfdda2058369	Передать найденный в рейде предмет: Фигурка Дэна	3	68481881f43abfdda205837a	handover	1	0			68f25c64b2b53abd200b954f,68f25ce9b2b53abd200b9551,68f25da3b84c6e1f8a09cffb,68f25eba19a2b503d70dc28f,68f25eef19a2b503d70dc291,68f25f1201fb9de974058be4,68f25f3a5d977110860c3350,68f25faa22c8979ee308f4da,68f25fdf928cd23ddf0471fb,68f26063b2b53abd200b9553,68f2608301fb9de974058be6	0	pvp
+68db9c7557bc51a8c804c14b	Устранить бойцов ЧВК с расстояния более 50 метров, используя оружие калибра 9х39	20	68db9ea0e6c69908254eceee	eliminate	0	0				0	all
+68ee1c18b4e5bc9a68018cd7	Передать найденный в рейде предмет: Ледоруб Red Rebel	1	68ee1cc7e8b13097f525e6f2	handover	1	0			5c0126f40db834002a125382	0	all
+6942b44f891369fc790e385a	Устранить бойцов ЧВК, надев наушники, но не используя броню	10	6942b48e6998a45a7b90cd5b	eliminate	0	0				0	all
+6942b44f891369fc790e385a	Устранить бойцов ЧВК, надев танковый шлемофон ТШ-4М-Л	10	6942b72980d7f587b5b3ca86	eliminate	0	0				0	all
+697877e0c639962b2e0cf24f	Завершить задание "Профпригодность. Часть 2"	1	69789727f9ef98d604a0a4eb	quest	0	0				0	pvp
+697877e0c639962b2e0cf24f	Завершить задание "Вперёд, к вершинам! Часть 6"	1	69789737271caeeb3db66e8d	quest	0	0				0	pvp
+697877e0c639962b2e0cf24f	Завершить задание "Удержаться в лидерах"	1	6978973c2834db5eb178fdc8	quest	0	0				0	pvp
+697878057aa1273126030fb0	Завершить задание "Профпригодность. Часть 2"	1	69789903c30426685c9f3080	quest	0	0				0	pve
+697878057aa1273126030fb0	Завершить задание "Вперёд, к вершинам! Часть 6"	1	6978990cbe971818240c2d7f	quest	0	0				0	pve
+697878057aa1273126030fb0	Завершить задание "Удержаться в лидерах"	1	697899167ed646e5d6187fea	quest	0	0				0	pve
+69788c2bac719606e40b4e77	Сыграть матч в режимах CheckPoint или Last Hero	1	69788c6d403c43a13a7ba7c2	locate	0	0				0	pvp
+69788d4e963f08d9140bce19	Сыграть матч в режимах CheckPoint или Last Hero	1	69788d4e963f08d9140bce1c	locate	0	0				0	pve
+69788db3878a4385d10c0718	Устранить противников на Арене	20	69788fc3dc3074ce1c851e20	eliminate	0	0				0	pvp
+6978907718bd6d7cbd0e8b8e	Устранить противников на Арене	20	6978907718bd6d7cbd0e8b91	eliminate	0	0				0	pve
+69789418b2187365e70bb947	Выиграть в двух матчах подряд в режимах TeamFight, BlastGang или Checkpoint на Арене	1	6978a28fe2bee676ada49c79	locate	0	0				0	pvp
+697895277d31587eab080266	Выиграть в двух матчах подряд в режимах TeamFight, BlastGang или Checkpoint на Арене	1	6978a2bc18130b67d9156d7a	locate	0	0				0	pve
+697895b6c639962b2e0cf268	Устранить противников на Арене	75	697895e700201d158bb28f22	eliminate	0	0				0	pvp
+69789660b2187365e70bb94a	Устранить противников на Арене	75	69789660b2187365e70bb94d	eliminate	0	0				0	pve
+69c26c07683c9831020018c7	Устранить Отступников	30	69c26dfeaa4283497aab0d36	eliminate	0	0	customs,lighthouse,shoreline,woods			0	all
+69c27158e350f01390049e77	Пометить точку перехода на Маяк Маркером MS2000 на локации Лес	1	69c2740bdbeade0b8e55eeea	mark	0	0	woods		5991b51486f77447b112d44f	0	all
+69c27158e350f01390049e77	Совершить переход с Леса на Маяк	1	69c27425f79e528d73ed4b2e	extract	0	0	woods			0	all
+69c27158e350f01390049e77	Пометить точку перехода на Лес Маркером MS2000 на локации Маяк	1	69c2745137b8de0e367891c6	mark	0	0	lighthouse		5991b51486f77447b112d44f	0	all
+69c277f3ea6da9c23e07f8d2	Передать предмет: Бутылка самогона «Лютый топорист»	2	69c27887c921a0bbeb1889f5	handover	0	0			5d1b376e86f774252519444e	0	all
+69c277f3ea6da9c23e07f8d2	Раздобыть предмет: Бутылка самогона «Лютый топорист»	2	69c278e24c0bedf890ce8873	collect	0	1				0	all
+69c277f3ea6da9c23e07f8d2	Передать предмет: Палка говяжьей колбасы «Солёный пёс»	2	69c278f14dc0363079d5bb40	handover	0	0			635a758bfefc88a93f021b8a	0	all
+69c277f3ea6da9c23e07f8d2	Раздобыть предмет: Палка говяжьей колбасы «Солёный пёс»	2	69c278cc962d59d4fe7d8d82	collect	0	1				0	all
+69c277f3ea6da9c23e07f8d2	Поговорить с водителем БТР	2	69c294f2bffe2159a3e4d56a	other	0	0				0	all
+69c277f3ea6da9c23e07f8d2	Раздобыть предмет: Сухарики ржаные	4	69c278972aaa73481e71ddf7	collect	0	1				0	all
+69c277f3ea6da9c23e07f8d2	Раздобыть предмет: Бутылка водки «Тарковская»	4	69c278be0634a7d5f463fc3b	collect	0	1				0	all
+69c277f3ea6da9c23e07f8d2	Передать предмет: Сухарики ржаные	4	69c27909f96f171f6982c4c7	handover	0	0			5751487e245977207e26a315,57347d3d245977448f7b7f61	0	all
+69c277f3ea6da9c23e07f8d2	Передать предмет: Бутылка водки «Тарковская»	4	69c278fff569bda0e2652705	handover	0	0			5d40407c86f774318526545a	0	all
+69c277f3ea6da9c23e07f8d2	Выжить и выйти с локации	1	6a102713a973fbe02db53bf1	extract	0	0				0	all
+69c2a2d004de49c8f0055a3d	Вернуться к водителю БТР и спросить, как прошли переговоры с контрабандистами	1	69c2a5ba8d7f2db5aff26bd2	other	0	0				0	all
+69ce1cfb298a6529b30d712b	Найти и нейтрализовать подразделение The Wedge	4	69ce1cfb298a6529b30d712d	eliminate	0	0				0	all
+69ce1cfb298a6529b30d712b	Забрать трофей у The Wedge	1	6a03343990ee160507db2294	collect	1	0				0	all
+69ce1cfb298a6529b30d712b	Передать трофей The Wedge	1	6a033442e041f8512e182c8e	handover	1	0			69e2441a18cb3157560855ec	0	all
+69ce1de03e15cd80bd06f6c9	Найти в рейде предмет: Гидравлическая смазка АМГ-10	5	69ce1e2614b1a16885f61da4	collect	1	0				0	all
+69ce1de03e15cd80bd06f6c9	Передать предметы	5	69ce1e30e2c52320f2eba4ee	handover	1	0			699f09de81a6c812900a77b7	0	all
+69ce1f84ebbdbf36a200627c	Locate and obtain the nuclear power unit control log on Icebreaker	1	69ce1f84ebbdbf36a200627e	collect	0	0				0	all
+69ce1f84ebbdbf36a200627c	Hand over the found item	1	69ce1f84ebbdbf36a200627f	handover	0	0				0	all
+69ce204c8702b378f9091e4b	Найти в рейде предмет: Таблетки йодида калия Nooby Shield	10	69ce204c8702b378f9091e4d	collect	1	0				0	all
+69ce204c8702b378f9091e4b	Передать предметы	10	69ce204c8702b378f9091e4e	handover	1	0			69bb43df99f3fda8f1072483	0	all
+69ce213a298a6529b30d7134	Find the item in raid: Aceso Xpress semi-automatic biochemical analyzer	3	69ce213a298a6529b30d7136	handover	1	0			69bb435ff609db77390b0e25	0	all
+69ce21e990144e437802b1e0	Найти в рейде предмет: бронежилет Black Division	5	69ce21e990144e437802b1e2	collect	1	0				0	all
+69ce21e990144e437802b1e0	Передать предметы	5	69ce21e990144e437802b1e3	handover	1	0			68947a4be4bf255d1b0ca746,689479eb30cc5ba7be00f5ff,689479cb47e5acd1e10be986,689479a4a733b1602007e2eb	0	all
+69e5583240c3e6c8ba0edbd5	Repair the equipment in the automation room leading to the engine room on Icebreaker	1	69e5593e3f425636f1d762d9	plant	0	0			590c2e1186f77425357b6124	0	all
+69e5583240c3e6c8ba0edbd5	Repair the equipment in the automation room under the engine room on Icebreaker	1	69e5594c6dd4d9e12fa3de0d	plant	0	0			590c2e1186f77425357b6124	0	all
+69e5583240c3e6c8ba0edbd5	Repair the equipment in the automation room near the storage room on Icebreaker	1	69e559525afcf4e746e98e33	plant	0	0			590c2e1186f77425357b6124	0	all
+69e5583240c3e6c8ba0edbd5	Install the hacking device in the central control station room on Icebreaker	1	69e559bf4b53b554a2779130	plant	0	0			68e63a53371639e1e4004b6e	0	all
+6a45208043b8d7604d00b8d5	Подать сигнал жёлтой ракетницей на территории приемочного пункта на локации Маяк	1	6a45208043b8d7604d00b8d9	use	0	0	lighthouse			0	all
+6a45208043b8d7604d00b8d5	Устранить любую цель на территории приемочного пункта на локации Маяк	6	6a45208043b8d7604d00b8d7	eliminate	0	0	lighthouse			0	all
+6a4532e48e82d8ffea0c3eae	Устранить любую цель на локации Лаборатория (в одном рейде)	10	6a4532e48e82d8ffea0c3eb0	eliminate	0	0	lab			0	all
+6a5424ae135497b9df0c68be	Найти в рейде предмет: Шприц в упаковке	5	6a5424ae135497b9df0c68c1	collect	1	0				0	all
+6a5424ae135497b9df0c68be	Передать предметы	5	6a5424ae135497b9df0c68c2	handover	1	0			5d1b3f2d86f774253763b735	0	all
+6a5c1578f2689567c30eb0f3	Устранить Диких в районе лагеря USEC, лагеря Диких, новой лесопилки или заброшенной деревни на локации Лес	10	6a667849c90044ddde3e7c26	eliminate	0	0	woods			0	all
+6a5ccda873f06065630d61b0	Устранить любую цель выстрелом в голову из оружия 12 калибра на локации Улицы Таркова	15	6a5ccda873f06065630d61b2	eliminate	0	0	streets-of-tarkov			0	all
+6a5cd2178fd7c2b201032f3f	Устранить любую цель в голову из штурмовых или марксманских винтовок в калибре 7.62x51 на локации Резерв	15	6a5cd2178fd7c2b201032f41	eliminate	0	0	reserve			0	all
+6a763df2161e4b45b1015663	Extract from Lighthouse through the Armored Train while wearing a Kirasa-N or NFM THOR CRV body armor	1	6a763e19bd8de85aeadb9ae9	extract	0	0	lighthouse			0	all
+6a763f35ce9a947b4d0918b6	Plant the first Wi-Fi Camera at the smuggler train platform on Lighthouse	1	6a763f75f576e81b8e6b8f67	plant	0	0	lighthouse		5b4391a586f7745321235ab2	0	all
+6a763f35ce9a947b4d0918b6	Plant the second Wi-Fi Camera at the smuggler train platform on Lighthouse	1	6a763f7f1ededcaf200ca692	plant	0	0	lighthouse		5b4391a586f7745321235ab2	0	all
+6a763f35ce9a947b4d0918b6	Plant the third Wi-Fi Camera at the Woods transit on Lighthouse	1	6a763f8ad239ab959b01b406	plant	0	0	lighthouse		5b4391a586f7745321235ab2	0	all
+6a764462e432ba0a190a7fe9	Locate and mark the first Rogue stash at the abandoned island village with an MS2000 Marker on Lighthouse	1	6a7644d7cd5859d2bae67b94	mark	0	0	lighthouse		5991b51486f77447b112d44f	0	all
+6a764462e432ba0a190a7fe9	Locate and mark the second Rogue stash at the abandoned island village with an MS2000 Marker on Lighthouse	1	6a7644e7e4bd2d87892d3cfb	mark	0	0	lighthouse		5991b51486f77447b112d44f	0	all
+6a764462e432ba0a190a7fe9	Locate and mark the Rogue stash at the grotto with an MS2000 Marker on Lighthouse	1	6a7644f49281c8eb4d773659	mark	0	0	lighthouse		5991b51486f77447b112d44f	0	all
+6a7ae35b2dbf91eb050af95a	Передать найденный в рейде предмет: P22 (Препарат 22)	5	6a7ae35b2dbf91eb050af95e	handover	1	0			5ed515ece452db0eb56fc028	0	all
+6a7ae35b2dbf91eb050af95a	Найти в рейде предмет: P22 (Препарат 22)	5	6a7ae35b2dbf91eb050af95c	collect	1	1				0	all
+6a7ae35b2dbf91eb050af95a	Передать найденный в рейде предмет: Антидот xTG-12	5	6a7ae35b2dbf91eb050af960	handover	1	0			5fca138c2a7b221b2852a5c6	0	all
+6a7ae35b2dbf91eb050af95a	Найти в рейде предмет: Антидот xTG-12	5	6a7ae35b2dbf91eb050af95d	collect	1	1				0	all
+6a7ae35b2dbf91eb050af95a	Заложить коктейль "Обдолбос" в мед.блок, расположенный в верхнем шале отступников	1	6a7ae5f20bc48d094a928d3d	plant	0	0	lighthouse		637b60c3b7afa97bfc3d7001,5ed5166ad380ab312177c100	0	all
+6a7ae35b2dbf91eb050af95a	Заложить коктейль "Обдолбос" среди припасов в гостевом зале верхнего шале отступников	1	6a7ae5f45e291533cfe8bafa	plant	0	0	lighthouse		637b60c3b7afa97bfc3d7001,5ed5166ad380ab312177c100	0	all
+6a7ae35b2dbf91eb050af95a	Заложить коктейль "Обдолбос" рядом со складом боеприпасов в нижнем шале отступников на локации Маяк	1	6a7ae5f66e0065c75adca672	plant	0	0	lighthouse		637b60c3b7afa97bfc3d7001,5ed5166ad380ab312177c100	0	all
+6a7aef2360157cb5e3029a5f	Устранить отступников на локации Маяк, используя оружие 7.62x54R	5	6a7aeff8ec4d9a4ca538930c	eliminate	0	0	lighthouse			0	all
+6a7aef2360157cb5e3029a5f	Найти коробку с товаром для отступников	1	6a7af0a1ab2c638179e73c4c	collect	0	0	lighthouse			0	all
+6a7aef2360157cb5e3029a5f	Передать коробку с товаром для отступников	1	6a7af0a7ed36813ec822f498	handover	0	0				0	all
+6a7af2e48fddc3979d0510b8	Устранить любые цели в корпус на локации Маяк, используя оружие калибра 7.62х39 (В одном рейде)	3	6a7af67630b640e1392221b7	eliminate	0	0	lighthouse			0	all
+6a7af2e48fddc3979d0510b8	Устранить любые цели в корпус на локации Маяк, используя оружие калибра 7.62х51 (В одном рейде)	3	6a7af6808295795b9de6d790	eliminate	0	0	lighthouse			0	all
+6a7b0df31ea00c9a980e2742	Заложить первый кейс с бронеплитами в сторожевую будку на выезде из депо ремонта и обслуживания подвижного состава (Белая ладья) на локации Резерв	1	6a7b0e6d485bcb39de7288de	plant	0	0	reserve			0	all
+6a7b0df31ea00c9a980e2742	Заложить второй кейс с бронеплитами в вагоне с «Уралом» на ж/д платформе на локации Маяк	1	6a7b0ea2a83358328235f137	plant	0	0	lighthouse			0	all
+6a7b0df31ea00c9a980e2742	Найти первый кейс с бронеплитами для контрабандистов в бункере ЗБ-014 на локации Лес	1	6a7b0e38c6bb6d4b1474bf8a	collect	0	0	woods			0	all
+6a7b0df31ea00c9a980e2742	Найти второй кейс с бронеплитами для контрабандистов за времянкой на заброшенном посту USEC на локации Лес	1	6a7b0e8a60e1bf7f0ccd78cf	collect	0	0	woods			0	all
+6a7b0df31ea00c9a980e2742	Воспользоваться выходом "Бронепоезд" на локации Маяк или Резерв	1	6a7b0f2bd9debb2dc2a4841f	extract	0	0	lighthouse,reserve			0	all
+6a959d33b9b22567ed0d0a4e	Найти в рейде Золотую цепочку	10	6a95a878fe26d5b524cca3fc	collect	1	0				0	all
+6a959d33b9b22567ed0d0a4e	Передать Золотую цепочку	10	6a95a8872d9b4a2f551f564d	handover	1	0			5734758f24597738025ee253	0	all
+6a959d33b9b22567ed0d0a4e	Найти в рейде Золотого петуха	5	6a95a8d733fb8909342e1378	collect	1	0				0	all
+6a959d33b9b22567ed0d0a4e	Передать Золотого петуха	5	6a95a8e483572ba27e63803e	handover	1	0			5bc9bc53d4351e00367fbcee	0	all
+6a959d33b9b22567ed0d0a4e	Найти в рейде Золотой смартфон 1GPhone	5	6a95a91c04e5d806c77e5ced	collect	1	0				0	all
+6a959d33b9b22567ed0d0a4e	Передать Золотой смартфон 1GPhone	5	6a95a937518167abea315039	handover	1	0			5bc9b720d4351e450201234b	0	all
+6a959d33b9b22567ed0d0a4e	Найти в рейде Простой бумажник	10	6a95a97feb132a2cf1471563	collect	1	0				0	all
+6a959d33b9b22567ed0d0a4e	Передать Простой бумажник	10	6a95a98c997002fdfe0d5ec4	handover	1	0			5783c43d2459774bbe137486	0	all
+6a959d33b9b22567ed0d0a4e	Найти в рейде Бумажник WZ	5	6a95a999c1c0c4c29c9b3f99	collect	1	0				0	all
+6a959d33b9b22567ed0d0a4e	Передать Бумажник WZ	5	6a95a9c3126e28968d9ba926	handover	1	0			60b0f6c058e0b0481a09ad11	0	all

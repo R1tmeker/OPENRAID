@@ -1,0 +1,6 @@
+{
+  "identifier": "desktop-windows",
+  "description": "Основное окно и мини-карта получают события приложения.",
+  "windows": ["main", "minimap"],
+  "permissions": ["core:default"]
+}

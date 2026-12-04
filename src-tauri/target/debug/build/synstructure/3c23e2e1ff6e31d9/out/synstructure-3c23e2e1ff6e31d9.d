@@ -1,0 +1,8 @@
+C:\Users\vlad-\Documents\Проект по умолчанию\OpenRaid\src-tauri\target\debug\build\synstructure/3c23e2e1ff6e31d9\out\synstructure-3c23e2e1ff6e31d9.d: c:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\synstructure-0.14.0\src\lib.rs c:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\synstructure-0.14.0\src\macros.rs
+
+C:\Users\vlad-\Documents\Проект по умолчанию\OpenRaid\src-tauri\target\debug\build\synstructure/3c23e2e1ff6e31d9\out\libsynstructure-3c23e2e1ff6e31d9.rlib: c:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\synstructure-0.14.0\src\lib.rs c:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\synstructure-0.14.0\src\macros.rs
+
+C:\Users\vlad-\Documents\Проект по умолчанию\OpenRaid\src-tauri\target\debug\build\synstructure/3c23e2e1ff6e31d9\out\libsynstructure-3c23e2e1ff6e31d9.rmeta: c:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\synstructure-0.14.0\src\lib.rs c:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\synstructure-0.14.0\src\macros.rs
+
+c:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\synstructure-0.14.0\src\lib.rs:
+c:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\synstructure-0.14.0\src\macros.rs:

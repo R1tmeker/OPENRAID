@@ -1,0 +1,858 @@
+# map_overlays v1: SCENE / FLOOREXT / EXTRACT / TRANSIT / LOCK / SWITCH / HAZARD
+FLOOREXT	streets-of-tarkov	g	-6	10					
+FLOOREXT	streets-of-tarkov	f2	10	15					2nd Floor
+FLOOREXT	streets-of-tarkov	f2	5	10	-190	222	-162	237.5	accountant building
+FLOOREXT	streets-of-tarkov	f3	15	20					3rd Floor
+FLOOREXT	streets-of-tarkov	f4	20	25					4th Floor
+FLOOREXT	streets-of-tarkov	f5	25	10000					5th Floor
+FLOOREXT	streets-of-tarkov	u	-10000	-6					Underground
+FLOOREXT	streets-of-tarkov	u	-10000	0	-13	-16	28	33	center parking
+FLOOREXT	streets-of-tarkov	u	-10000	2	151	344	275	418	concordia
+FLOOREXT	ground-zero	g	-1000	28					
+FLOOREXT	ground-zero	f2	28	32.3					2nd Floor
+FLOOREXT	ground-zero	f2	26	31	91	216	98	228	m showroom
+FLOOREXT	ground-zero	f3	32.3	1000					3rd Floor
+FLOOREXT	ground-zero	u	-1000	21	43	-100	117	190	garage
+FLOOREXT	ground-zero	u	-1000	21	117	49	143	80	underpass
+FLOOREXT	customs	g	-1000	1000					
+FLOOREXT	customs	f2	2.7	6.5	165	125	243	190	dorms
+FLOOREXT	customs	f2	2.7	6.5	72	-170	116	-83	mechanic
+FLOOREXT	customs	f2	2.7	6.5	341	-84	356	-30	switch 2nd
+FLOOREXT	customs	f2	2.7	6.5	321	-59	334	-52	switch 2nd
+FLOOREXT	customs	f2	2.7	6.5	577	-1	589	10	scav checkpoint
+FLOOREXT	customs	f2	2.7	6.5	532	-134	580	-104	dead scav warehouse
+FLOOREXT	customs	f2	2.7	6.5	599	-139	625	-120	pump 2nd
+FLOOREXT	customs	f2	5.7	1000	532	-134	580	-104	dead scav warehouse
+FLOOREXT	customs	f2	5.7	1000	-223	-131	-199	-90	big red 2nd
+FLOOREXT	customs	f2	5.7	1000	169	-160	239	3	skeleton
+FLOOREXT	customs	f2	5.7	1000	316	-95	336	-56	switch snipe
+FLOOREXT	customs	f2	5.7	1000	556	-92	584	-46	USEC 2nd
+FLOOREXT	customs	f2	5.7	1000	65	-22	93	0	construction 2nd
+FLOOREXT	customs	f2	14	15	450	-90	497	-44	chemical warehouse sniper scav
+FLOOREXT	customs	f2	3.9	7.6	22	-38	73	57	warehouse 17
+FLOOREXT	customs	f2	4.4	6.5	100	-57	119	-42	boiler
+FLOOREXT	customs	f2	4.6	7.9	246	-79	279	-1.4	oilrig & panda
+FLOOREXT	customs	f3	5.7	1000	165	125	243	190	dorms
+FLOOREXT	customs	f3	7.7	11.3	22	-73	73	-38	warehouse 17
+FLOOREXT	customs	f3	6.7	11.6	88	-64	126	-35	boiler
+FLOOREXT	customs	f3	8.0	11.1	246	-79	279	-1.4	oilrig & panda
+FLOOREXT	customs	f4	11.2	54.7	246	-79	279	-1.4	oilrig & panda
+FLOOREXT	customs	u	-1000	0.5	620	-137	635	-125	zb-1011
+FLOOREXT	customs	u	-1000	0.5	458	-122	473	-110	zb-1012
+FLOOREXT	customs	u	-1000	0.5	308	-184	314	-173	old gas
+FLOOREXT	customs	u	-1000	0.5	323	-88	349	-32	switch basement
+FLOOREXT	customs	u	-1000	0.5	193	-158	219	-137	zb-013
+FLOOREXT	customs	u	-1000	0.5	88	-61	122	-40	boiler room
+FLOOREXT	factory	g	-1	3					
+FLOOREXT	factory	f2	3	6					2nd Floor
+FLOOREXT	factory	f3	6	10000					3rd Floor
+FLOOREXT	factory	u	-10000	-1					Tunnels
+FLOOREXT	interchange	g	-1000	25					
+FLOOREXT	interchange	f2	25	34	-222	-327	120	218	mall
+FLOOREXT	interchange	f3	34	1000	-222	-327	120	218	mall
+FLOOREXT	lab	g	-0.9	3					
+FLOOREXT	lab	f2	3	10000	-271	-422	-101	-270	Second Level
+FLOOREXT	lab	u	-10000	-0.9					Technical
+FLOOREXT	reserve	g	-7	10000					
+FLOOREXT	reserve	f2	22.1	25.7	-17	164	1	199	dome
+FLOOREXT	reserve	f2	-3.5	-0.64	-177	26	-77	106	pawns
+FLOOREXT	reserve	f2	-3.5	-0.64	51	59	62	108	checkpoint fence tower
+FLOOREXT	reserve	f2	-3.5	-0.64	-177	-37	-104	5	black bishop
+FLOOREXT	reserve	f2	-3.9	-0.6	-85	-47	-47	-18	white bishop
+FLOOREXT	reserve	f2	-4.3	-2.2	-78	-13	-19.91	39	white king
+FLOOREXT	reserve	f2	-3.8	-1.1	-2	-50	99	7	knights
+FLOOREXT	reserve	f2	-1.9	11.3	137	-175	191	-120	train depot
+FLOOREXT	reserve	f2	1	8	-119	-156	-109	-147	towers
+FLOOREXT	reserve	f2	1	8	289	-92	299	-82	towers
+FLOOREXT	reserve	f2	1	8	-7	-210	3	-200	towers
+FLOOREXT	reserve	f2	1	8	185	-260	195	-250	towers
+FLOOREXT	reserve	f2	1	8	266	17	276	27	towers
+FLOOREXT	reserve	f2	-4.1	-1.2	-146	-139	-128	-120	scav lands
+FLOOREXT	reserve	f3	25.7	29.3	-17	164	1	199	dome
+FLOOREXT	reserve	f3	-0.64	2.23	-177	26	-77	106	pawns
+FLOOREXT	reserve	f3	-0.64	2.23	-177	-37	-104	5	black bishop
+FLOOREXT	reserve	f3	-0.6	10	-85	-47	-47	-18	white bishop
+FLOOREXT	reserve	f3	-2.2	2.14	-78	-13	-19.91	39	white king
+FLOOREXT	reserve	f3	-1.1	1.6	-2	-50	99	7	knights
+FLOOREXT	reserve	f4	29.3	36	-17	164	1	199	dome
+FLOOREXT	reserve	f4	2.23	5	-177	26	-77	106	pawns
+FLOOREXT	reserve	f4	2.15	6.6	-78	-13	-19.91	39	white king
+FLOOREXT	reserve	f4	1.6	4.7	-2	-50	99	7	knights
+FLOOREXT	reserve	f5	5	9.5	-177	26	-77	106	pawns
+FLOOREXT	reserve	u	-10000	-7.27	18	-208	128	-33	storage bunker
+FLOOREXT	reserve	u	-10000	-7.27	-176	-42	-46	127	command bunkers
+FLOOREXT	reserve	u	-10000	-12	-124	124	-40	189	D2
+FLOOREXT	reserve	u	-10000	18	-65	173	23	189	dome tunnels
+FLOOREXT	reserve	u	-7.27	-3.2	19	-196	74	-149	bunker hermetic door bunkers
+FLOOREXT	reserve	u	-11	-4.6	-274	-79	-246	-53	E1 bunkers
+FLOOREXT	reserve	u	-11	-4.6	126	-26	238	45	bunkers
+FLOOREXT	shoreline	g	-1000	-1					
+FLOOREXT	shoreline	f2	-1	2					2nd Floor
+FLOOREXT	shoreline	f3	2	1000					3rd Floor
+FLOOREXT	shoreline	u	-1000	-5	-237	-104	-137	-68	west wing
+FLOOREXT	shoreline	u	-1000	-5	-268	-163	-234	-134	admin
+SCENE	factory	factory4_day	maps/factory_day_preset.bundle
+EXTRACT	factory	4b93f765fc6e0b6379679b3c827074d4e57ff680	pmc	-17.53	1.99	-61.27	Ворота у медпалатки	
+EXTRACT	factory	f261d229a5b13a3292a4a49dced2a4949dfc342b	pmc	73.89	-3.29	-29.08	Подвалы	
+EXTRACT	factory	f16ce849a9d153a8813b6bf6a049d530f1cc44c2	scav	58.71	1.59	60.87	Ворота 3	
+EXTRACT	factory	f16ce849a9d153a8813b6bf6a049d530f1cc44c2	pmc	58.43	3.17	63.30	Ворота 3	
+EXTRACT	factory	51efd2aabf8b603f7a5d54327aa3d8a94e22af6b	pmc	48.03	-1.61	-28.86	Проход контрабандистов	Нужна записка с кодовым словом «Ковчег»
+EXTRACT	factory	b1e817c36812ebf2a8b1ac141ca88449a0b0469c	pmc	23.76	1.36	68.94	Дворовые ворота	
+EXTRACT	factory	29b887a73725274d657c8a5366614b9b900387e2	scav	-15.72	-1.65	40.11	Дверь бункера с камерами	
+EXTRACT	factory	f3494ee4a96ff19ab2946746e7e15ba0d12871dc	pmc	44.89	0.59	-53.48	Ворота 2	
+EXTRACT	factory	1733510cd360e7a13af356612afad7214aae64e4	scav	17.83	8.73	39.89	Окно офиса	
+EXTRACT	factory	99c2f21880da0baf75d431a5f45b462fde2f79b1	pmc	-63.67	2.85	55.88	Ворота 0	
+TRANSIT	factory	woods	24.36	2.24	60.22	Переход на Лес	
+TRANSIT	factory	customs	17.34	0.58	-49.62	Переход на Таможню	
+TRANSIT	factory		-27.01	-3.09	-42.75	Переход на Лабораторию	
+LOCK	factory	door	5448ba0b4bdc2d02308b456c	Ключ от выхода с Завода	Завод	0	-19.08	1.45	-48.57
+LOCK	factory	door	5448ba0b4bdc2d02308b456c	Ключ от выхода с Завода	Завод	0	66.83	-1.61	-29.32
+LOCK	factory	door	5448ba0b4bdc2d02308b456c	Ключ от выхода с Завода	Завод	0	29.12	9.08	36.52
+LOCK	factory	door	66acd6702b17692df20144c0	Ключ-карта от склада TerraGroup	Полихим	0	-20.43	-1.52	44.06
+SCENE	customs	bigmap	maps/customs_preset.bundle
+EXTRACT	customs	d2cefbb74bd24ffc53a1a3a148069483c5fae6cb	scav	310.71	-1.63	-174.95	Старая заправка	Требуется активация рубильника
+EXTRACT	customs	f367bab752ed8474989104613d1151e9434f2bd4	pmc	489.06	3.83	221.39	ЖД к Резерву	Требуется активация рубильника
+EXTRACT	customs	ab12c1f902a669fb0c940820e8cc40d7131e3208	pmc	-336.33	2.19	-86.39	Перекресток	Требуется активация рубильника
+EXTRACT	customs	92e7412193276c1044299b51d930440cdab835e4	scav	664.71	2.88	-55.33	Административные ворота	
+EXTRACT	customs	1e7baccc265b49195aead2e783779cbca83d73f3	scav	181.77	1.50	214.01	Старые дорожные ворота	
+EXTRACT	customs	aa56e9228b8452533873eeffa11b587007f49429	pmc	-10.25	1.92	-138.45	КПП RUAF	
+EXTRACT	customs	ad8fc418508df45199927afc5ea8c981337ecd64	scav	-9.44	1.65	-138.74	КПП RUAF	
+EXTRACT	customs	6eee3e566de0b079cd76f204d297ba954b301e8c	scav	15.08	0.14	126.29	КПП снайперов	
+EXTRACT	customs	c9e36de4f1b9f73f4698b5ba46135a1e0aafb434	scav	205.59	3.72	3.31	Заводские сараи	
+EXTRACT	customs	fc4876c616edf234b1b0b75fb02fce784e54a6c2	scav	-336.18	2.19	-86.27	Перекресток	Требуется активация рубильника
+EXTRACT	customs	f865b04a5d4c6b10d92f8783b51b0b486f55cf79	scav	341.57	3.55	-25.85	Склад 4	
+EXTRACT	customs	457b313c6ca6a631ca127134e6ecfde3b6cbc1a1	shared	106.97	-4.71	-43.62	Подвал котельной (совм.)	
+EXTRACT	customs	1dd5cede4fa747d279b076872c45fc59a4c3b916	pmc	140.63	3.75	-322.83	Ж/д проход (фальшфейер)	
+EXTRACT	customs	74840d2d5d9c332e466148e94be1ab4ef0fb3ac4	scav	489.06	3.95	221.39	Ж/д на военную базу	
+EXTRACT	customs	bf421e259c2e851b159401432318bcca326b16d5	scav	-149.11	-0.63	46.68	Ж/д в порт	
+EXTRACT	customs	0eedf7dfd9db21b60e216ebccbf52271a06cddf6	scav	62.26	2.71	-174.48	Ворота у медблока	Требуется активация рубильника
+EXTRACT	customs	3f7e27d7bae8ffb6e3004af071b18bf0e7d896b8	pmc	200.98	-1.15	-153.09	ЗБ-013	Нужен рубильник питания ЗБ-013
+EXTRACT	customs	59c2c12e375a1b45a8e5ac1a32c5581b593aa4df	pmc	621.50	-2.07	-126.48	ЗБ-1011	
+EXTRACT	customs	46979e6dd937e83470b013382282919388a07f8c	scav	-153.36	2.51	-217.71	Ж/д на Тарков	
+EXTRACT	customs	973dfce3d353b26fe9b3e9373bd4536d26fffc05	scav	644.88	2.40	126.87	КПП военной базы	
+EXTRACT	customs	f4cdf3dbe54ef647a2a798266a39f1761f871b96	pmc	-316.05	-1.72	-233.13	Трейлерный парк	
+EXTRACT	customs	fed921b46204418ef8fa0174468c6886e91325c4	pmc	181.08	-0.71	213.25	В-Экс у общаг	Нужно 20 000 ₽
+EXTRACT	customs	c936f6e98a38c78963a308892b708474c54f4718	pmc	310.39	-1.63	-174.12	Старая заправка	
+EXTRACT	customs	500734adcba6b80cc42b3ca3f4884f89aceffca0	scav	539.39	11.82	200.34	Проход между скалами	
+EXTRACT	customs	f57705238de721e427d8ea262f7226f804e88726	scav	625.57	-2.72	-127.71	ЗБ-1011	Требуется активация рубильника
+EXTRACT	customs	c1e0123c42bbd048096fffbe5c98fa28e866680b	pmc	-41.51	-12.63	122.67	Лодка контрабандиста	Нужна записка с кодовым словом «Ворон»
+EXTRACT	customs	f3f0171d1c8396a152e319f372c4e9d9df120e73	scav	-315.79	2.55	-231.76	Трейлерный парк	Требуется активация рубильника
+EXTRACT	customs	cdae9cc1c431a141431e9022a901eaaa70ef67ea	pmc	462.47	-1.46	-112.25	Бункер контрабандиста (ЗБ-1012)	Нужна записка с кодовым словом «Ворон»
+TRANSIT	customs	reserve	650.64	1.59	124.94	Переход на Резерв	
+TRANSIT	customs	factory	354.31	2.31	-190.10	Переход на Завод	
+TRANSIT	customs	interchange	-334.22	2.11	-211.95	Переход на Развязку	
+TRANSIT	customs	shoreline	20.94	-0.33	139.61	Переход на Берег	
+LOCK	customs	door	5913915886f774123603c392	Ключ от военного КПП	КПП	0	577.73	0.79	4.09
+LOCK	customs	door	5913877a86f774432f15d444	Ключ от кладовки заправки	АЗС клад.	0	415.41	2.22	35.65
+LOCK	customs	door	5780d0652459777df90dcb74	Ключ от кабинета заправки	АЗС офис	0	415.78	2.22	38.56
+LOCK	customs	door	5938603e86f77435642354f4	Ключ от комнаты 206 общежития	Общ 206	0	230.64	3.87	138.67
+LOCK	customs	door	591382d986f774465a6413a7	Ключ от комнаты 105 общежития	Общ 105	0	227.88	0.91	135.61
+LOCK	customs	door	59136e1e86f774432f15d133	Ключ от комнаты 110 общежития	Общ 110	0	231.09	0.91	159.44
+LOCK	customs	door	591383f186f7744a4c5edcf3	Ключ от комнаты 104 общежития	Общ 104	0	230.10	0.90	134.91
+LOCK	customs	door	59387a4986f77401cc236e62	Ключ от комнаты 114 общежития	Общ 114	0	233.55	0.90	159.70
+LOCK	customs	door	59136a4486f774447a1ed172	Ключ от проходной общежития	Проход.	0	225.52	0.91	138.37
+LOCK	customs	door	5780cf692459777de4559321	Ключ от комнаты 315 общежития	Общ 315	0	179.28	6.83	174.81
+LOCK	customs	door	5780cf722459777a5108b9a1	Ключ от комнаты 308 общежития	Общ 308	0	177.48	6.85	178.49
+LOCK	customs	door	5780cf7f2459777de4559322	Ключ от комнаты 314 общежития (Меченый)	Общ Меч	0	180.67	6.85	183.72
+LOCK	customs	door	5672c92d4bdc2d180f8b4567	Ключ от комнаты 118 общежития	Общ 118	0	194.79	0.81	174.55
+LOCK	customs	door	5780cfa52459777dfb276eb1	Ключ от комнаты 220 общежития	Общ 220	0	193.96	3.83	174.82
+LOCK	customs	door	5938504186f7740991483f30	Ключ от комнаты 203 общежития	Общ 203	0	176.04	3.84	150.27
+LOCK	customs	door	59148c8a86f774197930e983	Ключ от комнаты 204 общежития	Общ 204	0	173.38	3.84	150.36
+LOCK	customs	door	593aa4be86f77457f56379f8	Ключ от комнаты 303 общежития	Общ 303	0	176.04	6.84	150.27
+LOCK	customs	door	5914578086f774123569ffa4	Ключ от комнаты 108 общежития	Общ 108	0	177.47	0.82	178.49
+LOCK	customs	door	5780cda02459777b272ede61	Ключ от комнаты 306 общежития	Общ 306	0	174.54	6.86	157.46
+LOCK	customs	door	664d4b0103ef2c61246afb56	Ключ от комнаты заведующего общежития	Зав. общ	0	177.98	3.87	165.39
+LOCK	customs	door	5938994586f774523a425196	Ключ от комнаты 103 общежития	Общ 103	0	175.73	0.82	149.35
+LOCK	customs	door	5780cf942459777df90dcb72	Ключ от комнаты 214 общежития	Общ 214	0	178.11	3.84	183.75
+LOCK	customs	door	5780cf9e2459777df90dcb73	Ключ от комнаты 218 общежития	Общ 218	0	190.21	3.86	175.35
+LOCK	customs	trunk	5937ee6486f77408994ba448	Ключ от спецтехники	Спецтех	0	101.82	3.45	-5.55
+LOCK	customs	trunk	59136f6f86f774447a1ed173	Ключ-брелок от автомобиля	Авто	0	206.57	0.62	175.26
+LOCK	customs	trunk	5913651986f774432f15d132	Ключ от автомобиля Жигули	Шоха	0	-269.53	1.67	-133.86
+LOCK	customs	door	5780d0532459777a5108b9a2	Ключ от офиса таможни	Офис	0	-205.52	8.10	-110.00
+LOCK	customs	door	5913611c86f77479e0084092	Ключ от времянки трейлерного парка	Времянка	0	-194.57	2.35	-207.39
+LOCK	customs	door	5780d07a2459777de4559324	Ключ от времянки	Времянка	0	-251.35	3.86	-221.93
+LOCK	customs	door	6aa2f73005eae7bedb0ad83e	6aa2f73005eae7bedb0ad83e		0	356.05	2.34	-14.57
+LOCK	customs	door	593962ca86f774068014d9af	Неизвестный ключ	Неизв.	0	370.01	2.16	-50.10
+LOCK	customs	door	5da743f586f7744014504f72	Ключ от склада USEC	USEC	0	568.75	2.19	-50.86
+LOCK	customs	door	5da743f586f7744014504f72	Ключ от склада USEC	USEC	0	562.78	2.22	-58.95
+LOCK	customs	door	6761a6f90575f25e020816a4	Ключ от кабинета директора предприятия	Кабинет	0	96.02	8.24	-58.42
+LOCK	customs	door	6aa2f6565d82e97ee9076820	6aa2f6565d82e97ee9076820		0	198.93	-1.78	-146.17
+LOCK	customs	door	5938144586f77473c2087145	Ключ от времянки на заводской зоне Таможни	Заводская	0	202.65	4.74	11.73
+LOCK	customs	door	68e95f4fa4a577e907015787	68e95f4fa4a577e907015787		0	86.57	2.27	-107.13
+SWITCH	customs	ae4bdfc1fc5b30100701158b56ae4d20840e0550	352.23	2.61	-40.81	Выключатель питания ZB-013
+HAZARD	customs	minefield	51.10	-8.60	187.30	Минное поле	25.85,141.78 34.32,236.57 76.35,232.82 67.88,138.03
+HAZARD	customs	minefield	-17.77	-8.60	247.47	Минное поле	23.83,358.96 6.32,130.94 -59.37,135.98 -41.85,364.01
+HAZARD	customs	sniper	139.31	10.48	-247.53	Снайперская граница	139.58,-283.81 103.74,-254.66 139.04,-211.25 174.89,-240.39
+HAZARD	customs	sniper	167.43	10.90	-288.03	Снайперская граница	172.43,-238.81 214.24,-272.02 162.44,-337.25 120.62,-304.04
+HAZARD	customs	sniper	208.98	9.20	-298.24	Снайперская граница	202.05,-327.96 182.17,-312.80 215.91,-268.52 235.80,-283.67
+SCENE	woods	Woods	maps/woods_preset.bundle
+EXTRACT	woods	66f71d2b38d7af05a0fa888343dda2d5df97b314	pmc	-389.16	4.15	11.04	ЗБ-016	
+EXTRACT	woods	bd8c86edf705cfb2bd02f8ccc95e64ed3450760c	scav	-535.24	1.43	287.05	КПП ООН	
+EXTRACT	woods	beefde059ae2d331c8d568066518e0293ff9da59	scav	-517.93	10.67	149.19	Старое ж/д депо	
+EXTRACT	woods	3e64a0665e093dac84499dc50e2768684e8bd508	scav	413.69	-12.56	242.17	Дом диких	
+EXTRACT	woods	6363090af9e0ab1a3d0f7154ea89e1c1c362e30d	scav	-509.36	23.99	-35.33	Восточные скалы	
+EXTRACT	woods	7692ab53faec4d1c375212a2bca01796de7c4cdb	scav	-210.33	31.47	-213.50	Горный тайник	
+EXTRACT	woods	d71465c84357271657810c0395fd1e69b7636e4a	pmc	573.99	-1.75	-85.26	Проход по ЛЭП (фальшфейер)	
+EXTRACT	woods	5e2529edb827c041cb4198afb28b8c1ded6eace9	pmc	349.04	-9.15	358.58	Окраина	
+EXTRACT	woods	bd8c86edf705cfb2bd02f8ccc95e64ed3450760c	pmc	-536.12	1.68	286.77	КПП ООН	
+EXTRACT	woods	dc49f6444b7e835b4cfb2589e1df68a21a9bf3c9	scav	220.43	20.54	-705.80	Бункер диких	
+EXTRACT	woods	b38ddc0bb3e976a7c1aae719eec1fdab83369da7	scav	-142.25	0.97	422.40	КПП RUAF	
+EXTRACT	woods	5e2529edb827c041cb4198afb28b8c1ded6eace9	scav	347.16	-11.15	360.07	Окраина	
+EXTRACT	woods	69c8400dbe1a154ddc5a4617d3ae2053239f4f33	pmc	-142.50	-2.37	447.58	Ворота RUAF	
+EXTRACT	woods	c89cb6207811316f70945ed1de3e5e0d9f8cfc96	pmc	447.24	-13.46	57.46	ЗБ-014	
+EXTRACT	woods	495bcac9e8a677cef40194ea3c57d65f2c4276d9	scav	195.55	-16.69	259.21	Место мертвеца	
+EXTRACT	woods	ab12f6c1f417aae2de34a55560d4be3ff5f7c309	shared	93.17	16.57	-843.98	Мост дружбы (Совм.)	
+EXTRACT	woods	b6371d7a90e044c79df5dbc651983ddabbc9b2bf	scav	176.64	-20.72	215.86	Лодка	
+EXTRACT	woods	5c838439af24f720bd7b8b6abcb2ded710bcaba0	pmc	-730.43	8.70	129.32	Ж/д мост в Тарков	Нужна карта минных полей (Лес)
+EXTRACT	woods	edceeaccf9cb0f6c3fd47c0e5625f4cdd2f49e9e	pmc	-557.32	9.32	-67.05	Северный КПП ООН	
+EXTRACT	woods	010b98a982808abfba6d5419a3705cbe05409de1	pmc	-485.33	15.58	-504.06	В-Экс у моста	Нужно 20 000 ₽
+TRANSIT	woods	factory	-362.05	1.28	361.18	Переход на Завод	
+TRANSIT	woods	reserve	254.29	-8.71	362.62	Переход на Резерв	
+TRANSIT	woods	lighthouse	496.04	-16.73	348.29	Переход на Маяк	
+TRANSIT	woods	customs	-150.37	1.11	403.41	Переход на Таможню	
+LOCK	woods	door	664d3db6db5dea2bad286955	Ключ от убежища Шатуна	Шатун	0	-513.13	16.56	-388.48
+LOCK	woods	door	591afe0186f77431bd616a11	Ключ ЗБ-014	ЗБ-014	0	448.62	-13.27	65.58
+LOCK	woods	door	6939948dc2ceb9acd7082eb2	6939948dc2ceb9acd7082eb2		0	-658.25	8.69	186.09
+LOCK	woods	door	6761a6ccd9bbb27ad703c48a	Ключ от комнаты в старом доме	Депо	0	-655.17	8.69	183.09
+HAZARD	woods	minefield	-642.98	19.97	-152.42	Минное поле	-643.33,-186.55 -660.09,-122.88 -642.64,-118.29 -625.88,-181.96
+HAZARD	woods	minefield	-565.36	10.77	198.71	Минное поле	-590.01,170.33 -584.28,231.18 -540.72,227.08 -546.45,166.23
+HAZARD	woods	minefield	464.00	21.35	-422.89	Минное поле	418.25,-499.87 435.00,-312.05 509.74,-345.92 493.00,-533.74
+HAZARD	woods	minefield	-667.24	10.60	219.23	Минное поле	-640.44,190.83 -640.44,247.63 -694.04,247.63 -694.04,190.83
+HAZARD	woods	minefield	-597.21	10.68	84.84	Минное поле	-567.07,44.21 -567.07,125.48 -627.35,125.48 -627.35,44.21
+HAZARD	woods	minefield	577.19	-5.53	100.88	Минное поле	688.90,259.36 579.39,-37.58 465.48,-57.61 574.99,239.33
+HAZARD	woods	minefield	-618.56	19.97	-21.10	Минное поле	-618.51,-76.54 -665.90,7.75 -618.60,34.34 -571.21,-49.95
+HAZARD	woods	minefield	-561.26	19.97	1.43	Минное поле	-565.51,56.29 -516.84,-31.06 -557.00,-53.44 -605.68,33.91
+HAZARD	woods	minefield	324.34	21.35	-459.36	Минное поле	324.31,-429.77 346.75,-472.74 324.37,-488.95 301.93,-445.98
+HAZARD	woods	minefield	-685.67	10.57	179.44	Минное поле	-678.11,203.55 -661.82,172.67 -694.32,155.50 -710.61,186.38
+HAZARD	woods	minefield	-612.18	10.68	206.19	Минное поле	-585.72,175.42 -585.72,236.95 -638.64,236.95 -638.64,175.42
+HAZARD	woods	minefield	275.80	-10.45	424.37	Минное поле	171.87,466.67 364.31,493.35 379.73,382.06 187.29,355.38
+HAZARD	woods	minefield	577.95	-10.45	308.23	Минное поле	638.93,400.84 595.24,214.74 516.97,215.61 560.66,401.72
+HAZARD	woods	minefield	-584.73	10.77	292.35	Минное поле	-612.54,298.72 -564.46,312.42 -556.92,285.98 -605.00,272.27
+HAZARD	woods	minefield	452.86	21.35	-710.11	Минное поле	379.04,-760.78 473.05,-597.33 526.68,-659.44 432.67,-822.89
+HAZARD	woods	minefield	468.34	21.35	-574.87	Минное поле	491.93,-488.49 525.81,-673.98 444.75,-661.24 410.87,-475.75
+HAZARD	woods	minefield	-676.69	10.68	78.23	Минное поле	-630.78,46.52 -630.78,109.95 -722.60,109.95 -722.60,46.52
+HAZARD	woods	minefield	520.45	13.86	-220.88	Минное поле	451.88,-331.22 522.59,-57.30 589.01,-110.54 518.30,-384.45
+HAZARD	woods	minefield	-565.48	10.77	123.38	Минное поле	-584.63,89.17 -596.22,147.42 -546.33,157.59 -534.74,99.34
+HAZARD	woods	minefield	330.97	21.35	-507.42	Минное поле	309.17,-527.43 325.70,-481.86 352.77,-487.41 336.24,-532.98
+HAZARD	woods	minefield	-555.44	10.77	248.72	Минное поле	-565.35,222.58 -570.41,272.32 -545.54,274.85 -540.48,225.11
+HAZARD	woods	minefield	480.43	-10.45	411.83	Минное поле	593.85,353.79 365.18,357.53 367.02,469.87 595.69,466.12
+HAZARD	woods	minefield	-724.81	10.60	166.99	Минное поле	-696.26,137.32 -696.26,196.67 -753.36,196.67 -753.36,137.32
+HAZARD	woods	minefield	-558.30	10.77	51.34	Минное поле	-577.93,1.78 -582.38,98.89 -538.67,100.89 -534.21,3.78
+HAZARD	woods	minefield	-577.80	10.84	169.55	Минное поле	-546.25,162.50 -603.59,150.63 -609.20,177.68 -551.85,189.55
+HAZARD	woods	sniper	565.51	-3.00	-159.36	Снайперская граница	508.18,-81.84 660.05,-140.44 622.84,-236.89 470.96,-178.28
+HAZARD	woods	sniper	-566.50	5.44	251.34	Снайперская граница	-546.24,281.22 -543.23,223.74 -586.76,221.46 -589.77,278.94
+HAZARD	woods	sniper	-652.97	8.70	224.06	Снайперская граница	-612.80,202.37 -679.96,187.23 -693.15,245.76 -625.99,260.90
+HAZARD	woods	sniper	-575.00	13.30	123.70	Снайперская граница	-598.73,147.26 -562.43,154.69 -551.27,100.14 -587.58,92.72
+HAZARD	woods	sniper	-666.46	16.10	-255.54	Снайперская граница	-650.84,-226.36 -633.43,-257.67 -682.09,-284.73 -699.50,-253.42
+HAZARD	woods	sniper	329.98	19.80	-823.72	Снайперская граница	274.40,-826.92 351.40,-772.34 385.56,-820.53 308.56,-875.11
+HAZARD	woods	sniper	-576.53	15.64	-45.53	Снайперская граница	-561.62,-69.39 -569.15,-72.68 -591.45,-21.67 -583.92,-18.37
+HAZARD	woods	sniper	-664.62	15.77	-182.57	Снайперская граница	-646.27,-121.53 -627.76,-234.57 -682.98,-243.62 -701.49,-130.57
+HAZARD	woods	sniper	-610.09	8.70	206.65	Снайперская граница	-570.96,183.12 -638.74,171.10 -649.21,230.18 -581.43,242.20
+HAZARD	woods	sniper	-570.52	13.30	121.60	Снайперская граница	-603.62,142.91 -549.22,154.70 -537.43,100.28 -591.83,88.50
+HAZARD	woods	sniper	146.51	19.00	-883.16	Снайперская граница	198.86,-866.07 189.41,-917.69 94.16,-900.24 103.62,-848.62
+HAZARD	woods	sniper	-503.83	23.96	-531.62	Снайперская граница	-491.58,-503.39 -480.49,-511.56 -516.09,-559.85 -527.18,-551.68
+HAZARD	woods	sniper	-559.26	15.82	-37.93	Снайперская граница	-542.54,-61.15 -553.57,-65.97 -575.98,-14.70 -564.95,-9.88
+HAZARD	woods	sniper	65.18	18.38	-859.74	Снайперская граница	119.33,-869.74 86.36,-910.57 11.02,-849.74 43.99,-808.91
+HAZARD	woods	sniper	-679.73	23.61	129.41	Снайперская граница	-722.04,149.62 -648.19,164.11 -637.42,109.20 -711.27,94.71
+HAZARD	woods	sniper	-636.93	23.74	171.11	Снайперская граница	-597.20,150.74 -665.34,136.67 -676.66,191.48 -608.51,205.54
+HAZARD	woods	sniper	81.45	18.79	-849.63	Снайперская граница	83.37,-834.37 90.90,-837.49 79.54,-864.89 72.01,-861.77
+HAZARD	woods	sniper	392.77	19.10	-794.16	Снайперская граница	345.02,-772.97 416.16,-747.45 440.52,-815.36 369.39,-840.88
+HAZARD	woods	sniper	-506.71	25.34	-526.57	Снайперская граница	-493.09,-501.85 -487.13,-506.25 -520.33,-551.29 -526.29,-546.90
+HAZARD	woods	sniper	-620.64	25.50	136.04	Снайперская граница	-644.10,145.84 -603.51,154.83 -597.18,126.24 -637.76,117.25
+HAZARD	woods	sniper	-572.76	5.62	295.48	Снайперская граница	-547.72,314.69 -542.68,285.93 -597.80,276.27 -602.84,305.03
+HAZARD	woods	sniper	575.18	-2.64	-89.25	Снайперская граница	490.91,-78.94 505.05,-41.39 659.46,-99.57 645.31,-137.12
+HAZARD	woods	sniper	109.28	29.27	-854.34	Снайперская граница	104.92,-844.83 118.37,-849.16 113.64,-863.85 100.19,-859.52
+HAZARD	woods	sniper	345.52	-5.20	401.92	Снайперская граница	355.96,377.14 336.84,376.47 335.07,426.69 354.19,427.36
+HAZARD	woods	sniper	596.35	-3.25	-39.68	Снайперская граница	508.37,-45.91 536.86,25.43 684.33,-33.46 655.84,-104.80
+HAZARD	woods	sniper	-577.45	7.16	283.77	Снайперская граница	-549.18,302.38 -546.02,271.24 -605.71,265.16 -608.88,296.31
+HAZARD	woods	sniper	-496.89	25.27	-535.70	Снайперская граница	-482.24,-511.91 -478.51,-514.66 -511.55,-559.48 -515.27,-556.73
+HAZARD	woods	sniper	-569.06	17.36	-39.64	Снайперская граница	-550.74,-64.37 -563.35,-69.88 -587.38,-14.91 -574.77,-9.39
+HAZARD	woods	sniper	93.35	29.84	-847.41	Снайперская граница	92.53,-835.34 105.36,-848.86 94.17,-859.49 81.33,-845.96
+HAZARD	woods	sniper	-624.51	15.00	88.40	Снайперская граница	-665.19,109.13 -598.41,125.86 -583.83,67.66 -650.61,50.93
+HAZARD	woods	sniper	-674.24	15.82	72.90	Снайперская граница	-710.91,94.22 -648.34,106.49 -637.57,51.58 -700.14,39.31
+HAZARD	woods	sniper	245.66	19.00	-866.70	Снайперская граница	277.37,-821.68 300.69,-868.70 213.94,-911.72 190.62,-864.70
+HAZARD	woods	sniper	-580.56	9.50	182.91	Снайперская граница	-546.19,161.25 -603.96,149.69 -614.93,204.56 -557.16,216.12
+HAZARD	woods	sniper	-662.96	15.00	-238.02	Снайперская граница	-645.14,-206.91 -627.31,-241.90 -680.77,-269.13 -698.60,-234.15
+HAZARD	woods	sniper	-692.51	11.70	180.07	Снайперская граница	-665.71,156.59 -709.50,148.75 -719.31,203.56 -675.52,211.40
+HAZARD	woods	sniper	-703.03	10.62	189.14	Снайперская граница	-661.21,172.75 -728.67,152.26 -744.85,205.54 -677.38,226.02
+HAZARD	woods	sniper	323.50	-5.49	389.48	Снайперская граница	342.47,377.22 306.75,374.33 304.54,401.75 340.25,404.63
+HAZARD	woods	sniper	373.41	-13.50	400.31	Снайперская граница	396.01,381.49 352.61,379.51 350.80,419.12 394.21,421.10
+HAZARD	woods	sniper	181.28	19.10	-897.07	Снайперская граница	136.10,-870.82 209.58,-853.16 226.45,-923.31 152.97,-940.97
+SCENE	lighthouse	Lighthouse	maps/lighthouse_preset.bundle
+EXTRACT	lighthouse	cc16b27f07697867c3afe8731a5323f8b6db7574	shared	6.27	13.34	-869.48	Бронированный поезд	
+EXTRACT	lighthouse	73ce3c0b6f2e55c2d5d38132e4046244cb7ddcfa	pmc	-295.80	11.86	420.60	Южная дорога	
+EXTRACT	lighthouse	aa9a937fb2c3c2d51fe21ab457ab0613ff5e2539	scav	-281.30	11.86	420.80	Обвал на южной дороге	
+EXTRACT	lighthouse	29fc02598426cdcb78bf9e07e188680ce0e8730d	scav	-364.40	28.76	-121.40	Путь на Берег	
+EXTRACT	lighthouse	a2f8464f5b47a91fbc0ecf12e1183a8c4884d9b0	pmc	-188.51	41.31	-64.49	Горный перевал	
+EXTRACT	lighthouse	147a3f816c587f8c2b842160c6778185ac49c17d	pmc	-377.29	27.19	-643.19	Проход у озера	Нужна карта минных полей (Маяк)
+EXTRACT	lighthouse	7abf70359636bf5dc3515359a3553cb0731d4f4e	pmc	114.67	11.86	-989.46	Северный КПП	
+EXTRACT	lighthouse	3ab7031964d90e541d16b1307d2017f424518b49	scav	133.07	-0.47	286.84	Схрон под дебаркадером	
+EXTRACT	lighthouse	e2d5caeaeb8747a3182be5bfc98cad24892a2d00	scav	180.66	1.18	-485.94	Схрон диких в гроте	
+EXTRACT	lighthouse	4d2faa68a953a89cc697348f947ef24d9a626380	scav	-152.56	12.25	-794.10	Ворота промзоны	
+EXTRACT	lighthouse	2c1d67e0a46f41e0c268dce15848eb3722fae9ad	shared	-68.30	6.83	318.11	Боковой тоннель (Совм.)	
+EXTRACT	lighthouse	65541e3df26023e91dd4f156e6409ef06eb0027a	pmc	-364.40	28.76	-121.40	Путь на Берег	
+TRANSIT	lighthouse	shoreline	-338.35	17.54	-165.53	Переход на Берег	
+TRANSIT	lighthouse	reserve	-293.34	15.30	-780.71	Переход на Резерв	
+TRANSIT	lighthouse	woods	110.59	6.78	-962.80	Переход на Лес	
+TRANSIT	lighthouse		147.37	0.30	-182.55	Переход на Ледокол	
+LOCK	lighthouse	door	61a64428a8c6aa1b795f0ba1	Ключ от подсобки в магазине	Магазин	0	-58.59	6.55	-293.00
+LOCK	lighthouse	door	62987cb98081af308d7558c8	Ключ от комнаты совещаний	Совещ.	0	333.80	6.07	519.12
+LOCK	lighthouse	door	6a8d581fe74010bf70069d83	6a8d581fe74010bf70069d83		0	328.64	6.04	487.24
+LOCK	lighthouse	trunk	61aa5aed32a4743c3453d319	Ключ от кабины полицейского транспорта	Полиция	0	83.80	6.61	-553.26
+LOCK	lighthouse	trunk	61aa5b518f5e7a39b41416e2	Ключ от автомобиля Merin	Merin	0	91.11	8.38	-130.92
+LOCK	lighthouse	trunk	5448ba0b4bdc2d02308b456c	Ключ от выхода с Завода	Завод	0	1.62	7.94	-167.82
+LOCK	lighthouse	trunk	5448ba0b4bdc2d02308b456c	Ключ от выхода с Завода	Завод	0	-189.27	6.60	-436.02
+LOCK	lighthouse	trunk	5448ba0b4bdc2d02308b456c	Ключ от выхода с Завода	Завод	0	-86.49	6.58	-442.17
+LOCK	lighthouse	trunk	5448ba0b4bdc2d02308b456c	Ключ от выхода с Завода	Завод	0	-89.35	7.36	-282.13
+LOCK	lighthouse	trunk	5448ba0b4bdc2d02308b456c	Ключ от выхода с Завода	Завод	0	206.07	3.78	521.84
+LOCK	lighthouse	trunk	5448ba0b4bdc2d02308b456c	Ключ от выхода с Завода	Завод	0	22.00	7.93	-88.72
+LOCK	lighthouse	trunk	5448ba0b4bdc2d02308b456c	Ключ от выхода с Завода	Завод	0	6.60	7.88	-261.89
+LOCK	lighthouse	trunk	5448ba0b4bdc2d02308b456c	Ключ от выхода с Завода	Завод	0	37.38	12.50	-887.03
+LOCK	lighthouse	door	62987c658081af308d7558c6	Ключ от кабинета коменданта РЛС	РЛС	0	355.20	16.55	549.39
+LOCK	lighthouse	trunk	61aa5b7db225ac1ead7957c1	Ключ от первого сейфа в коттедже USEC	USEC 1	0	-81.35	22.33	-90.72
+LOCK	lighthouse	trunk	61aa5ba8018e9821b7368da9	Ключ от второго сейфа в коттедже USEC	USEC 2	0	-81.35	22.33	-57.37
+LOCK	lighthouse	door	66265d7be65f224b2e17c6aa	Ключ от комнаты в коттедже USEC	USEC котт.	0	-110.22	21.96	-14.41
+LOCK	lighthouse	door	61a6446f4b5f8b70f451b166	Ключ от холодильной камеры	Холод.	0	-124.79	19.30	-130.47
+LOCK	lighthouse	door	664d3de85f2355673b09aed5	Ключ от убежища Лиона	Лион	0	-75.39	10.13	-290.64
+LOCK	lighthouse	door	61a6444b8c141d68246e2d2f	Ключ от дома на холме	Дом	0	-147.01	12.67	-243.32
+LOCK	lighthouse	door	62987da96188c076bc0d8c51	Ключ от операционной	Операц.	0	32.90	5.94	-636.19
+LOCK	lighthouse	door	62987e26a77ec735f90a2995	Ключ от склада водоочистной станции	Очист.	0	-120.90	5.94	-736.46
+LOCK	lighthouse	door	62a9cb937377a65d7b070cef	Ключ от казармы USEC Отступников	Казарма	0	-176.52	5.94	-654.16
+LOCK	lighthouse	door	61a64492ba05ef10d62adcc1	Ключ от схрона USEC Отступников	Схрон	0	47.38	5.68	-553.38
+LOCK	lighthouse	door	61aa81fcb225ac1ead7957c3	Ключ от мастерской USEC Отступников	Мастерск.	0	-168.67	5.81	-497.30
+LOCK	lighthouse	door	62987dfc402c7f69bf010923	Ключ от общей спальни (Меченый)	Спальня	0	-50.67	3.05	-646.64
+SWITCH	lighthouse	989f65d4cd4d4cd9e49fa6254fe97cb1d0e4f72d	445.30	33.39	457.56	Выключатель смотрителя Маяка
+SWITCH	lighthouse	a7e6ca8bfddbc8335d7a16e9d9416e794e1db598	444.63	33.39	457.61	Выключатель смотрителя Маяка
+HAZARD	lighthouse	minefield	-498.50	43.80	-513.65	Минное поле	-466.49,-634.51 -609.43,-455.98 -530.51,-392.79 -387.57,-571.32
+HAZARD	lighthouse	minefield	-363.77	43.18	-480.65	Минное поле	-347.79,-474.20 -365.17,-497.82 -379.75,-487.09 -362.37,-463.47
+HAZARD	lighthouse	minefield	49.40	21.51	-1004.75	Минное поле	74.43,-957.67 74.53,-1051.77 24.37,-1051.83 24.27,-957.73
+HAZARD	lighthouse	minefield	-551.10	43.80	-393.55	Минное поле	-491.98,-280.70 -497.91,-509.32 -610.22,-506.40 -604.29,-277.78
+HAZARD	lighthouse	minefield	-105.10	21.51	-1007.75	Минное поле	-68.63,-1037.09 -141.50,-1037.17 -141.57,-978.41 -68.70,-978.33
+HAZARD	lighthouse	minefield	-361.10	41.16	-489.46	Минное поле	-348.63,-491.91 -372.32,-495.41 -373.57,-487.02 -349.88,-483.51
+HAZARD	lighthouse	minefield	-351.64	39.67	-477.44	Минное поле	-349.67,-464.89 -345.27,-488.44 -353.61,-490.00 -358.01,-466.45
+HAZARD	lighthouse	minefield	-461.80	22.80	-799.70	Минное поле	-416.83,-918.90 -583.63,-762.44 -506.77,-680.50 -339.97,-836.96
+HAZARD	lighthouse	minefield	433.88	19.67	445.39	Минное поле	441.25,439.65 441.25,451.14 426.51,451.14 426.51,439.65
+HAZARD	lighthouse	minefield	436.99	19.31	473.67	Минное поле	429.56,475.51 430.84,478.22 444.41,471.82 443.13,469.11
+HAZARD	lighthouse	minefield	435.23	19.87	447.02	Минное поле	442.17,440.60 442.17,453.44 428.30,453.44 428.30,440.60
+HAZARD	lighthouse	minefield	438.11	19.31	475.47	Минное поле	430.99,478.28 432.62,480.80 445.22,472.66 443.59,470.14
+HAZARD	lighthouse	minefield	248.87	0.38	536.89	Минное поле	242.97,535.60 254.28,539.59 254.78,538.17 243.46,534.18
+HAZARD	lighthouse	minefield	213.93	1.53	507.48	Минное поле	219.27,503.42 219.27,511.55 208.59,511.55 208.59,503.42
+HAZARD	lighthouse	minefield	308.47	2.27	497.30	Минное поле	306.32,502.95 311.95,492.36 310.63,491.65 304.99,502.25
+HAZARD	lighthouse	minefield	216.19	0.76	505.30	Минное поле	220.77,500.32 220.77,510.27 211.61,510.27 211.61,500.32
+HAZARD	lighthouse	minefield	238.64	2.47	522.68	Минное поле	243.14,517.64 243.14,527.71 234.13,527.71 234.13,517.64
+HAZARD	lighthouse	minefield	248.83	2.51	528.92	Минное поле	253.52,524.40 253.52,533.44 244.14,533.44 244.14,524.40
+HAZARD	lighthouse	minefield	266.76	2.26	518.12	Минное поле	267.83,524.08 267.19,512.09 265.69,512.17 266.33,524.16
+HAZARD	lighthouse	minefield	308.93	2.40	514.87	Минное поле	313.75,510.13 313.75,519.61 304.10,519.61 304.10,510.13
+HAZARD	lighthouse	minefield	243.18	2.41	534.98	Минное поле	245.69,529.20 245.69,540.77 240.66,540.77 240.66,529.20
+HAZARD	lighthouse	minefield	215.19	0.84	523.58	Минное поле	217.70,517.62 217.70,529.55 212.68,529.55 212.68,517.62
+HAZARD	lighthouse	minefield	199.21	1.24	507.74	Минное поле	205.20,505.34 205.20,510.15 193.23,510.15 193.23,505.34
+HAZARD	lighthouse	minefield	222.01	0.96	529.29	Минное поле	227.66,525.76 227.66,532.82 216.36,532.82 216.36,525.76
+HAZARD	lighthouse	minefield	208.46	1.16	510.86	Минное поле	213.95,507.01 213.95,514.70 202.96,514.70 202.96,507.01
+HAZARD	lighthouse	minefield	248.72	0.56	514.18	Минное поле	242.69,513.61 254.41,516.21 254.74,514.74 243.02,512.15
+HAZARD	lighthouse	minefield	207.57	2.59	524.43	Минное поле	210.66,518.61 210.66,530.25 204.48,530.25 204.48,518.61
+HAZARD	lighthouse	minefield	290.66	2.15	506.02	Минное поле	288.58,511.70 294.08,501.04 292.75,500.35 287.24,511.01
+HAZARD	lighthouse	minefield	243.22	0.58	524.22	Минное поле	241.03,529.85 246.74,519.30 245.42,518.58 239.71,529.14
+HAZARD	lighthouse	minefield	282.66	2.31	515.21	Минное поле	280.25,509.67 283.64,521.18 285.08,520.75 281.69,509.24
+HAZARD	lighthouse	minefield	223.59	1.32	502.72	Минное поле	226.35,496.82 226.35,508.63 220.83,508.63 220.83,496.82
+HAZARD	lighthouse	minefield	258.98	3.06	529.09	Минное поле	262.66,523.53 262.66,534.65 255.30,534.65 255.30,523.53
+HAZARD	lighthouse	minefield	211.00	2.86	527.49	Минное поле	216.18,523.17 216.18,531.81 205.81,531.81 205.81,523.17
+HAZARD	lighthouse	minefield	310.26	2.00	516.46	Минное поле	314.99,511.61 314.99,521.31 305.54,521.31 305.54,511.61
+HAZARD	lighthouse	minefield	247.95	2.40	516.81	Минное поле	253.69,513.52 253.69,520.10 242.20,520.10 242.20,513.52
+HAZARD	lighthouse	minefield	209.80	1.08	511.27	Минное поле	215.63,508.21 215.63,514.34 203.97,514.34 203.97,508.21
+HAZARD	lighthouse	minefield	224.19	0.84	524.48	Минное поле	227.94,518.94 227.94,530.02 220.44,530.02 220.44,518.94
+HAZARD	lighthouse	minefield	234.30	2.46	528.13	Минное поле	230.93,523.14 236.35,533.84 237.69,533.16 232.27,522.46
+HAZARD	lighthouse	minefield	193.47	0.79	514.44	Минное поле	199.25,511.23 199.25,517.65 187.70,517.65 187.70,511.23
+HAZARD	lighthouse	minefield	211.02	1.14	516.54	Минное поле	213.95,510.67 213.95,522.40 208.09,522.40 208.09,510.67
+HAZARD	lighthouse	minefield	223.65	0.72	529.86	Минное поле	228.35,524.99 228.35,534.73 218.95,534.73 218.95,524.99
+HAZARD	lighthouse	minefield	214.88	2.54	512.58	Минное поле	219.67,507.79 219.67,517.37 210.09,517.37 210.09,507.79
+HAZARD	lighthouse	minefield	218.95	0.51	532.24	Минное поле	224.39,529.60 213.02,533.44 213.50,534.86 224.87,531.02
+HAZARD	lighthouse	minefield	288.00	1.87	519.71	Минное поле	294.04,517.63 294.04,521.80 281.97,521.80 281.97,517.63
+HAZARD	lighthouse	minefield	297.03	2.29	514.96	Минное поле	291.62,512.27 301.61,518.91 302.45,517.67 292.46,511.02
+HAZARD	lighthouse	minefield	308.31	2.49	509.17	Минное поле	314.09,510.94 303.14,506.04 302.52,507.41 313.48,512.31
+HAZARD	lighthouse	minefield	271.29	2.31	515.80	Минное поле	265.24,515.57 277.09,517.51 277.33,516.03 265.49,514.09
+HAZARD	lighthouse	minefield	309.28	2.13	508.22	Минное поле	310.57,502.31 306.57,513.63 307.99,514.13 311.99,502.81
+HAZARD	lighthouse	minefield	240.74	1.51	511.24	Минное поле	246.47,507.95 246.47,514.53 235.02,514.53 235.02,507.95
+HAZARD	lighthouse	minefield	234.30	1.28	504.55	Минное поле	237.96,498.97 237.96,510.13 230.65,510.13 230.65,498.97
+HAZARD	lighthouse	minefield	203.78	0.55	503.53	Минное поле	202.80,509.50 206.21,497.99 204.77,497.56 201.36,509.07
+HAZARD	lighthouse	minefield	228.18	1.03	501.61	Минное поле	233.82,498.06 233.82,505.15 222.54,505.15 222.54,498.06
+HAZARD	lighthouse	minefield	229.34	0.47	503.08	Минное поле	229.30,509.12 230.87,497.23 229.38,497.03 227.81,508.93
+HAZARD	lighthouse	minefield	303.29	0.66	500.66	Минное поле	308.12,495.92 308.12,505.41 298.47,505.41 298.47,495.92
+HAZARD	lighthouse	minefield	211.12	0.45	504.21	Минное поле	209.87,510.12 213.79,498.78 212.37,498.29 208.45,509.63
+HAZARD	lighthouse	minefield	237.54	2.33	522.04	Минное поле	238.82,516.14 234.84,527.46 236.26,527.96 240.24,516.64
+HAZARD	lighthouse	minefield	238.86	2.29	510.39	Минное поле	244.71,508.24 244.71,512.53 233.01,512.53 233.01,508.24
+HAZARD	lighthouse	minefield	230.06	0.76	515.84	Минное поле	235.58,512.05 235.58,519.63 224.54,519.63 224.54,512.05
+HAZARD	lighthouse	minefield	219.28	2.42	524.43	Минное поле	223.71,519.33 223.71,529.54 214.86,529.54 214.86,519.33
+HAZARD	lighthouse	minefield	304.96	0.68	490.02	Минное поле	307.03,483.98 307.03,496.05 302.90,496.05 302.90,483.98
+HAZARD	lighthouse	minefield	208.44	1.05	508.63	Минное поле	213.37,503.99 213.37,513.26 203.51,513.26 203.51,503.99
+HAZARD	lighthouse	minefield	256.59	0.42	515.68	Минное поле	251.86,511.92 260.26,520.49 261.33,519.43 252.93,510.87
+HAZARD	lighthouse	minefield	256.74	0.47	527.61	Минное поле	251.82,531.12 262.38,525.42 261.66,524.10 251.10,529.80
+HAZARD	lighthouse	minefield	250.97	0.51	504.76	Минное поле	251.66,510.77 251.78,498.77 250.28,498.76 250.16,510.76
+HAZARD	lighthouse	minefield	242.57	0.35	538.26	Минное поле	245.70,533.09 238.26,542.51 239.44,543.44 246.88,534.02
+HAZARD	lighthouse	minefield	244.67	0.67	527.37	Минное поле	243.39,533.27 247.38,521.95 245.96,521.45 241.98,532.77
+HAZARD	lighthouse	minefield	237.36	0.83	515.49	Минное поле	242.11,510.67 242.11,520.31 232.61,520.31 232.61,510.67
+HAZARD	lighthouse	minefield	284.97	0.86	507.28	Минное поле	289.71,502.45 289.71,512.12 280.23,512.12 280.23,502.45
+HAZARD	lighthouse	minefield	306.07	2.34	499.62	Минное поле	312.09,499.08 300.10,498.66 300.05,500.16 312.04,500.58
+HAZARD	lighthouse	minefield	240.00	2.09	531.49	Минное поле	243.28,525.83 243.28,537.14 236.72,537.14 236.72,525.83
+HAZARD	lighthouse	minefield	245.25	3.02	532.11	Минное поле	250.02,527.87 250.02,536.35 240.47,536.35 240.47,527.87
+HAZARD	lighthouse	minefield	213.32	0.62	536.85	Минное поле	210.04,531.80 215.27,542.59 216.62,541.93 211.39,531.14
+HAZARD	lighthouse	minefield	235.31	0.93	514.91	Минное поле	241.19,512.01 241.19,517.82 229.44,517.82 229.44,512.01
+HAZARD	lighthouse	minefield	223.32	0.80	535.92	Минное поле	226.25,530.05 226.25,541.79 220.39,541.79 220.39,530.05
+HAZARD	lighthouse	minefield	248.02	0.44	536.54	Минное поле	250.10,530.86 244.61,541.53 245.95,542.22 251.44,531.54
+HAZARD	lighthouse	minefield	305.20	2.59	502.80	Минное поле	311.17,500.31 311.17,505.29 299.23,505.29 299.23,500.31
+HAZARD	lighthouse	minefield	307.01	0.51	516.62	Минное поле	313.02,516.23 301.05,515.51 300.96,517.01 312.93,517.73
+HAZARD	lighthouse	minefield	301.04	2.19	509.80	Минное поле	305.75,513.58 297.39,504.97 296.31,506.02 304.68,514.62
+HAZARD	lighthouse	minefield	282.19	2.24	518.74	Минное поле	276.99,515.68 286.49,523.00 287.41,521.81 277.91,514.49
+HAZARD	lighthouse	minefield	212.67	1.63	510.30	Минное поле	215.21,504.39 215.21,516.22 210.12,516.22 210.12,504.39
+HAZARD	lighthouse	minefield	254.46	0.80	524.93	Минное поле	259.18,520.09 259.18,529.78 249.74,529.78 249.74,520.09
+HAZARD	lighthouse	minefield	213.72	0.94	536.95	Минное поле	218.91,532.63 218.91,541.26 208.54,541.26 208.54,532.63
+HAZARD	lighthouse	minefield	227.71	2.41	520.63	Минное поле	226.65,514.67 227.27,526.66 228.77,526.58 228.15,514.60
+HAZARD	lighthouse	minefield	259.36	2.13	514.19	Минное поле	265.31,513.11 253.32,513.77 253.41,515.27 265.39,514.61
+HAZARD	lighthouse	minefield	270.16	2.12	517.50	Минное поле	267.04,512.32 271.92,523.28 273.29,522.67 268.41,511.71
+HAZARD	lighthouse	minefield	271.40	2.31	511.89	Минное поле	277.25,513.34 266.06,509.03 265.52,510.43 276.71,514.74
+HAZARD	lighthouse	minefield	251.64	0.80	514.67	Минное поле	256.70,510.18 256.70,519.15 246.58,519.15 246.58,510.18
+HAZARD	lighthouse	minefield	262.75	2.62	515.91	Минное поле	266.40,510.31 266.40,521.50 259.09,521.50 259.09,510.31
+HAZARD	lighthouse	minefield	237.58	0.57	510.44	Минное поле	242.90,513.33 233.15,506.34 232.27,507.56 242.02,514.55
+HAZARD	lighthouse	minefield	278.63	2.28	519.44	Минное поле	280.21,513.61 275.65,524.71 277.04,525.28 281.60,514.18
+HAZARD	lighthouse	minefield	190.05	1.99	510.92	Минное поле	195.65,507.40 195.65,514.44 184.45,514.44 184.45,507.40
+HAZARD	lighthouse	minefield	193.28	1.65	504.44	Минное поле	197.52,499.25 197.52,509.62 189.05,509.62 189.05,499.25
+HAZARD	lighthouse	minefield	212.72	0.67	511.08	Минное поле	216.60,506.47 207.79,514.60 208.80,515.71 217.62,507.58
+HAZARD	lighthouse	minefield	245.85	1.74	534.73	Минное поле	248.62,528.87 248.62,540.59 243.07,540.59 243.07,528.87
+HAZARD	lighthouse	minefield	243.38	2.35	521.01	Минное поле	247.54,516.65 238.23,524.21 239.18,525.38 248.49,517.82
+HAZARD	lighthouse	minefield	210.79	3.43	518.95	Минное поле	216.68,516.21 216.68,521.69 204.89,521.69 204.89,516.21
+HAZARD	lighthouse	minefield	218.60	2.80	522.65	Минное поле	220.22,516.58 220.22,528.71 216.98,528.71 216.98,516.58
+HAZARD	lighthouse	minefield	224.68	1.43	508.56	Минное поле	230.56,505.69 230.56,511.43 218.81,511.43 218.81,505.69
+HAZARD	lighthouse	minefield	209.57	2.78	514.20	Минное поле	215.45,511.31 215.45,517.10 203.69,517.10 203.69,511.31
+HAZARD	lighthouse	minefield	243.23	0.99	535.64	Минное поле	247.25,530.24 247.25,541.03 239.22,541.03 239.22,530.24
+HAZARD	lighthouse	minefield	248.07	2.74	528.98	Минное поле	251.95,523.51 251.95,534.46 244.20,534.46 244.20,523.51
+HAZARD	lighthouse	minefield	213.37	3.71	531.44	Минное поле	218.47,528.95 218.47,533.92 208.26,533.92 208.26,528.95
+HAZARD	lighthouse	minefield	239.49	0.53	505.03	Минное поле	243.09,509.89 237.21,499.43 235.90,500.17 241.78,510.62
+HAZARD	lighthouse	sniper	-345.99	29.00	-746.75	Снайперская граница	-325.19,-717.02 -312.86,-761.55 -366.79,-776.48 -379.12,-731.96
+HAZARD	lighthouse	sniper	167.09	5.06	520.28	Снайперская граница	137.09,513.53 137.09,527.02 197.09,527.02 197.09,513.53
+HAZARD	lighthouse	sniper	162.43	5.06	538.08	Снайперская граница	134.59,525.58 134.59,550.58 190.27,550.58 190.27,525.58
+HAZARD	lighthouse	sniper	155.33	8.60	-1007.95	Снайперская граница	137.27,-1044.18 121.94,-985.07 173.39,-971.72 188.72,-1030.84
+HAZARD	lighthouse	sniper	57.52	18.90	-988.31	Снайперская граница	30.46,-1018.41 31.45,-957.35 84.59,-958.21 83.60,-1019.27
+HAZARD	lighthouse	sniper	-21.73	27.40	-998.70	Снайперская граница	-86.29,-964.63 43.14,-965.20 42.84,-1032.78 -86.59,-1032.20
+HAZARD	lighthouse	sniper	-338.58	27.20	-817.69	Снайперская граница	-358.50,-781.49 -300.70,-801.19 -318.66,-853.89 -376.46,-834.20
+HAZARD	lighthouse	sniper	-382.43	27.40	-782.02	Снайперская граница	-328.77,-720.74 -337.38,-849.89 -436.10,-843.30 -427.49,-714.16
+HAZARD	lighthouse	sniper	121.36	5.06	525.21	Снайперская граница	101.58,489.08 101.58,561.33 141.14,561.33 141.14,489.08
+HAZARD	lighthouse	sniper	-102.25	20.80	-985.24	Снайперская граница	-144.98,-957.27 -59.55,-957.24 -59.53,-1013.20 -144.95,-1013.23
+HAZARD	lighthouse	sniper	82.97	10.50	-1032.18	Снайперская граница	34.52,-1016.05 117.11,-994.20 131.41,-1048.30 48.83,-1070.15
+HAZARD	lighthouse	sniper	162.96	5.06	503.23	Снайперская граница	134.98,491.96 134.98,514.49 190.94,514.49 190.94,491.96
+HAZARD	lighthouse	sniper	135.57	17.10	-1025.39	Снайперская граница	64.44,-1008.93 189.73,-976.45 206.69,-1041.86 81.40,-1074.34
+SCENE	shoreline	Shoreline	maps/shoreline_preset.bundle
+EXTRACT	shoreline	f7da3681df4ae3bd7b3d5ba0e0f960dc1722d23f	pmc	-214.30	-1.00	-361.80	Тропа скалолаза	
+EXTRACT	shoreline	3475b9df1bf661d3c746ff1a1a8493bae828b939	scav	-256.87	-7.71	-149.78	Подвал администрации	
+EXTRACT	shoreline	cf857a4cc48ed3c8c6dd27f7d55d6348ffbdbc68	pmc	376.36	-55.94	319.25	Тоннель	
+EXTRACT	shoreline	fd880bdc668a7a177b5f2eedde4b40a9661e68b1	pmc	-200.80	-13.35	-358.34	Каменный проход	
+EXTRACT	shoreline	566161efb75d27f6347b9d0f610cd423dcdf319f	scav	-458.15	-54.29	567.29	Маяк	
+EXTRACT	shoreline	40f2f8a82926d016855443fba325070fa8b5dafb	shared	-729.40	-26.00	-255.10	Тропа контрабандистов (совм.)	
+EXTRACT	shoreline	9daba46bc5e06708a54c6274678e34e6bf13de12	scav	461.36	-52.83	120.60	Тупик «Светлый»	
+EXTRACT	shoreline	ef41c42e56e8f67e5835245dd4f66c4ed8684db9	pmc	448.90	-44.70	-254.60	Путь к маяку	
+EXTRACT	shoreline	aa2c447aa7f49a1795efd56aad7ef0670888425f	scav	366.62	-61.13	332.51	Разрушенная дорога	
+EXTRACT	shoreline	818e7812793c8e47a09c62f670ae189c8bd61901	pmc	-855.85	-59.44	476.82	Временный КПП	
+EXTRACT	shoreline	95406652decb52abdd763626e88024931990da7d	scav	-859.05	-42.07	0.49	Дорога на Таможню	
+EXTRACT	shoreline	a048afd75fd279f62ee3da4fb0f38c42d8b7a934	scav	-296.95	-6.63	-100.89	Вход в спортзал восточного крыла	
+EXTRACT	shoreline	a302bfd6b8b040202ce873db7386f930318c3f0b	pmc	-859.05	-42.07	0.49	Дорога на Таможню	
+EXTRACT	shoreline	04d0f85f6abb2d77d803449be6918c26efc58478	pmc	-1025.05	-60.79	297.65	ЖД-мост	
+EXTRACT	shoreline	1c7d8b060c38232059ce879b560a5979d12d7239	scav	477.78	-51.55	-66.83	Забор разрушенного дома	
+EXTRACT	shoreline	aef6de6ce5e7c898a2a6a65c4433e683f4e06baa	pmc	-335.89	-66.12	564.14	Лодка у пирса	
+EXTRACT	shoreline	e9f00531aa0d2933a41d4a6c8446a952736b304d	pmc	-390.96	-2.55	-385.72	Горный бункер	Нужна записка с кодовым словом «Пульс»
+EXTRACT	shoreline	1dc6fca97ac062b2363fe53479748fb0bc6e2d6b	pmc	-543.13	-16.97	-378.59	Дорога к северному В-Экс	Нужно 20 000 ₽
+EXTRACT	shoreline	eeddbe9a8476361059a69eab4c0deeadac93ab5c	pmc	-196.08	-10.27	-360.04	Спуск со скалы	
+TRANSIT	shoreline	lighthouse	416.78	-56.06	-214.15	Переход на Маяк	
+TRANSIT	shoreline		-965.56	-57.48	373.79	Переход на Терминал	
+TRANSIT	shoreline		-195.13	-9.83	-82.93	Переход на Лабиринт?	
+TRANSIT	shoreline		-315.70	-63.66	525.71	Переход на Ледокол	
+LOCK	shoreline	trunk	5a0eb38b86f774153b320eb0	Ключ от автомобиля SMW	SMW	0	157.35	-47.39	133.89
+LOCK	shoreline	door	5d8e15b686f774445103b190	Ключ от склада ГЭС	ГЭС	0	-220.35	-33.85	185.90
+LOCK	shoreline	door	664d3ddfdda2e85aca370d75	Ключ от убежища Ворона	Ворон	0	-239.81	-39.78	197.05
+LOCK	shoreline	door	5a0eb6ac86f7743124037a28	Ключ от задней двери коттеджа	Коттедж	0	102.53	-47.26	102.73
+LOCK	shoreline	door	5d8e15b686f774445103b190	Ключ от склада ГЭС	ГЭС	0	-220.69	-33.85	193.70
+LOCK	shoreline	trunk	5448ba0b4bdc2d02308b456c	Ключ от выхода с Завода	Завод	0	-608.83	-57.66	479.04
+LOCK	shoreline	door	5eff09cd30a7dc22fd1ddfed	Ключ с пометкой от кабинета Санатория	Сан пом.	0	-323.55	-2.70	-79.96
+LOCK	shoreline	door	5a0dc95c86f77452440fc675	Ключ от кабинета 112 западного крыла Санатория	Сан112 З	0	-189.17	-2.70	-85.45
+LOCK	shoreline	door	5a0ea64786f7741707720468	Ключ от кабинета 107 восточного крыла Санатория	Сан107 В	0	-333.77	-2.70	-79.96
+LOCK	shoreline	door	5a0dc45586f7742f6b0b73e3	Ключ от кабинета 104 западного крыла Санатория	Сан104 З	0	-157.43	-2.70	-85.45
+LOCK	shoreline	door	5a145d4786f7744cbb6f4a12	Ключ от номера 306 восточного крыла Санатория	Сан306 В	0	-285.84	3.02	-92.89
+LOCK	shoreline	door	5a144dfd86f77445cb5a0982	Ключ от номера 203 западного крыла Санатория	Сан203 З	0	-229.59	0.13	-92.91
+LOCK	shoreline	door	5a0ea79b86f7741d4a35298e	Ключ от подсобок Санатория	Сан клад.	0	-142.57	3.05	-79.93
+LOCK	shoreline	door	5a13ef7e86f7741290491063	Ключ от номера 301 западного крыла Санатория	Сан301 З	0	-229.20	3.02	-100.17
+LOCK	shoreline	door	5a0ee37f86f774023657a86f	Ключ от номера 221 западного крыла Санатория	Сан221 З	0	-165.47	0.13	-84.50
+LOCK	shoreline	door	5a0eec9686f77402ac5c39f2	Ключ от номера 310 восточного крыла Санатория	Сан310 В	0	-303.40	3.02	-81.46
+LOCK	shoreline	door	5a0ee4b586f7743698200d22	Ключ от номера 206 восточного крыла Санатория	Сан206 В	0	-285.84	0.13	-92.89
+LOCK	shoreline	door	5a0ee34586f774023b6ee092	Ключ от номера 220 западного крыла Санатория	Сан220 З	0	-166.67	0.13	-80.91
+LOCK	shoreline	door	5a0eecf686f7740350630097	Ключ от номера 313 восточного крыла Санатория	Сан313 В	0	-313.85	3.02	-84.48
+LOCK	shoreline	door	5a0ee30786f774023b6ee08f	Ключ от номера 216 западного крыла Санатория	Сан216 З	0	-179.37	0.13	-80.91
+LOCK	shoreline	door	5a13f35286f77413ef1436b0	Ключ от номера 226 восточного крыла Санатория	Сан226 В	0	-351.93	0.13	-84.48
+LOCK	shoreline	door	5a0eee1486f77402aa773226	Ключ от номера 328 восточного крыла Санатория	Сан328 В	0	-357.29	3.02	-79.92
+LOCK	shoreline	door	5a0eed4386f77405112912aa	Ключ от номера 314 восточного крыла Санатория	Сан314 В	0	-318.01	3.02	-84.48
+LOCK	shoreline	door	5a145d7b86f7744cbb6f4a13	Ключ от номера 308 восточного крыла Санатория	Сан308 В	0	-294.37	3.02	-92.89
+LOCK	shoreline	door	5a145ebb86f77458f1796f05	Ключ от номера 316 восточного крыла Санатория	Сан316 В	0	-323.38	3.02	-80.89
+LOCK	shoreline	door	5a13f46386f7741dd7384b04	Ключ от номера 306 западного крыла Санатория	Сан306 З	0	-216.89	3.02	-92.93
+LOCK	shoreline	door	5a13f24186f77410e57c5626	Ключ от номера 222 восточного крыла Санатория	Сан222 В	0	-343.40	0.13	-84.48
+LOCK	shoreline	door	5a13eebd86f7746fd639aa93	Ключ от номера 218 западного крыла Санатория	Сан218 З	0	-174.00	0.13	-84.50
+LOCK	shoreline	door	5a0ec6d286f7742c0b518fb5	Ключ от номера 205 западного крыла Санатория	Сан205 З	0	-221.06	0.13	-92.91
+LOCK	shoreline	door	5a1452ee86f7746f33111763	Ключ от номера 222 западного крыла Санатория	Сан222 З	0	-161.31	0.13	-84.50
+LOCK	shoreline	door	5a13ef0686f7746e5a411744	Ключ от номера 219 западного крыла Санатория	Сан219 З	0	-170.84	0.13	-80.91
+LOCK	shoreline	door	5a144bdb86f7741d374bbde0	Ключ от номера 205 восточного крыла Санатория	Сан205 В	0	-281.68	0.14	-92.89
+LOCK	shoreline	door	679b9716597ba2ed120c3d3f	679b9716597ba2ed120c3d3f		0	-197.04	-5.96	-79.97
+HAZARD	shoreline	minefield	-932.90	-55.20	404.20	Минное поле	-910.62,444.91 -940.31,358.38 -955.18,363.49 -925.49,450.02
+HAZARD	shoreline	minefield	-949.50	-55.20	363.80	Минное поле	-936.69,348.22 -952.08,343.80 -962.31,379.38 -946.92,383.80
+HAZARD	shoreline	minefield	-990.40	-55.20	357.77	Минное поле	-967.14,352.00 -1009.79,343.69 -1013.66,363.54 -971.01,371.85
+HAZARD	shoreline	minefield	-1013.53	-55.20	356.45	Минное поле	-990.60,352.35 -1033.25,344.03 -1036.46,360.55 -993.81,368.87
+HAZARD	shoreline	minefield	-889.70	-55.20	450.20	Минное поле	-859.73,454.11 -908.28,426.36 -919.67,446.29 -871.12,474.04
+HAZARD	shoreline	minefield	499.96	-39.93	-72.70	Минное поле	523.72,9.98 526.36,-154.56 476.21,-155.37 473.56,9.17
+HAZARD	shoreline	minefield	-699.44	-29.51	-273.50	Минное поле	-695.59,-244.11 -668.35,-261.52 -703.29,-302.89 -730.52,-285.49
+HAZARD	shoreline	minefield	-691.55	-4.03	-375.47	Минное поле	-657.81,-403.37 -726.51,-401.82 -725.28,-347.57 -656.58,-349.12
+HAZARD	shoreline	minefield	-599.73	-4.03	-372.15	Минное поле	-563.77,-399.56 -636.12,-398.99 -635.70,-344.73 -563.35,-345.30
+HAZARD	shoreline	minefield	-744.83	-29.51	-241.65	Минное поле	-771.83,-245.23 -769.34,-221.44 -717.83,-238.08 -720.32,-261.86
+HAZARD	shoreline	minefield	105.44	-27.03	-403.98	Минное поле	195.24,-408.92 29.15,-451.60 15.64,-399.04 181.74,-356.36
+HAZARD	shoreline	minefield	-635.50	-4.03	-357.41	Минное поле	-628.20,-361.33 -639.87,-364.45 -642.80,-353.50 -631.13,-350.37
+HAZARD	shoreline	minefield	498.17	-39.93	136.21	Минное поле	530.05,180.38 515.93,84.71 466.30,92.04 480.42,187.70
+HAZARD	shoreline	minefield	-787.17	-24.60	-164.41	Минное поле	-804.18,-250.74 -836.45,-91.50 -770.15,-78.07 -737.89,-237.31
+HAZARD	shoreline	minefield	239.46	-27.03	-342.42	Минное поле	291.23,-362.26 195.55,-376.26 187.69,-322.57 283.37,-308.57
+HAZARD	shoreline	minefield	494.54	-39.93	50.37	Минное поле	518.84,99.12 520.40,2.43 470.24,1.62 468.69,98.31
+HAZARD	shoreline	minefield	-648.10	-4.03	-373.78	Минное поле	-634.56,-388.92 -662.01,-388.59 -661.65,-358.63 -634.19,-358.97
+HAZARD	shoreline	minefield	-737.33	-15.23	-308.61	Минное поле	-692.73,-360.35 -801.07,-330.52 -781.93,-256.87 -673.59,-286.70
+HAZARD	shoreline	minefield	-554.85	-4.03	-417.79	Минное поле	-481.47,-469.78 -644.78,-417.47 -628.23,-365.79 -464.92,-418.11
+HAZARD	shoreline	minefield	-765.04	-24.60	-275.82	Минное поле	-793.04,-318.50 -786.98,-229.74 -737.04,-233.15 -743.10,-321.91
+HAZARD	shoreline	sniper	-918.88	-56.47	307.27	Снайперская граница	-898.06,223.67 -991.15,354.17 -939.70,390.87 -846.61,260.37
+HAZARD	shoreline	sniper	-963.55	-56.47	366.84	Снайперская граница	-976.72,348.18 -985.38,373.55 -950.38,385.50 -941.72,360.13
+HAZARD	shoreline	sniper	-969.08	-56.47	288.17	Снайперская граница	-962.08,202.30 -1032.80,346.16 -976.08,374.04 -905.36,230.18
+HAZARD	shoreline	sniper	-879.48	-56.47	400.77	Снайперская граница	-941.30,369.44 -860.99,467.57 -817.66,432.10 -897.97,333.97
+HAZARD	shoreline	sniper	110.83	-31.10	-418.86	Снайперская граница	36.74,-422.39 161.38,-364.58 184.92,-415.34 60.28,-473.15
+HAZARD	shoreline	sniper	190.50	-33.70	-382.45	Снайперская граница	134.40,-366.26 223.90,-334.57 246.59,-398.65 157.10,-430.34
+HAZARD	shoreline	sniper	236.43	-27.60	-357.20	Снайперская граница	198.57,-383.52 191.49,-346.91 274.28,-330.89 281.37,-367.50
+HAZARD	shoreline	sniper	-556.20	-8.80	-410.71	Снайперская граница	-553.29,-374.40 -521.24,-400.48 -559.11,-447.02 -591.16,-420.94
+HAZARD	shoreline	sniper	-577.58	-10.20	-385.42	Снайперская граница	-584.84,-350.23 -544.75,-370.83 -570.33,-420.60 -610.41,-400.00
+HAZARD	shoreline	sniper	-512.05	-3.70	-426.87	Снайперская граница	-546.11,-430.48 -529.22,-397.23 -477.98,-423.26 -494.88,-456.51
+SCENE	reserve	RezervBase	maps/rezerv_base_preset.bundle
+EXTRACT	reserve	bd1ef03f5270eb97daeb05b6e4f206895c17860d	shared	140.83	-3.92	-146.25	Бронированный поезд	
+EXTRACT	reserve	493cc117068458f12944b1b83710116395831e21	scav	-35.26	-5.15	-180.12	Труба отопления	
+EXTRACT	reserve	1cef4b3cdf682c528a33c165f1e57fff82f7898e	pmc	36.53	-5.97	-221.56	Выход в Лес	Нужна карта минных полей (Резерв)
+EXTRACT	reserve	4603ee6acd4e4873aadc865fc476e0c0e3b4c724	scav	-261.43	-6.34	48.52	Дыра в стене у гор	
+EXTRACT	reserve	c22a209b9f46247ff2d5376595377db3908d53fa	pmc	-9.24	20.93	208.43	Спуск со скалы	
+EXTRACT	reserve	78919c46c8d06b4ea7790a701b383e1cc0dda28e	shared	40.18	-5.12	76.45	Колодец канализации	
+EXTRACT	reserve	b166214093a289801ff6e25389caabe8c83792a5	pmc	-121.48	-17.00	172.25	Д-2	
+EXTRACT	reserve	037fb35378864fe476e2b1bb8b6a613ee8ac7101	scav	61.97	-4.43	134.31	Забор КПП	
+EXTRACT	reserve	819ea4a9c6d61f208739c3cf866c6a17c79b4707	shared	61.92	-5.26	-190.54	Гермодверь бункера	Нужен рубильник гермодвери бункера
+EXTRACT	reserve	c5ec07b1e95683ea53288f219183662c035bc507	shared	-127.90	-3.28	-142.59	Земли диких (совм.)	
+EXTRACT	reserve	3a5be2ffaa91dc56af778ea406023197d32b33c7	scav	120.78	-10.27	-120.35	Гермодверь депо	
+TRANSIT	reserve	customs	-195.85	-4.54	-115.66	Переход на Таможню	
+TRANSIT	reserve	woods	215.99	-6.34	-202.36	Переход на Лес	
+TRANSIT	reserve	lighthouse	238.75	-6.25	-124.28	Переход на Маяк	
+LOCK	reserve	door	5d80c88d86f77440556dbf07	Ключ РБ-АМ	РБ-АМ	0	-133.29	-5.14	-16.09
+LOCK	reserve	door	5d80c78786f774403a401e3e	Ключ РБ-АК	РБ-АК	0	-134.62	-2.14	-12.83
+LOCK	reserve	door	5d95d6be86f77424444eb3a7	Ключ РБ-ПСВ2	РБ-ПСВ2	0	43.00	-11.13	-114.10
+LOCK	reserve	door	5d80cb5686f77440545d1286	Ключ РБ-ПСВ1	РБ-ПСВ1	0	50.82	-11.10	-91.87
+LOCK	reserve	door	5d80cb3886f77440556dbf09	Ключ РБ-ПСП1	РБ-ПСП1	0	80.91	-11.13	-124.27
+LOCK	reserve	door	5d95d6be86f77424444eb3a7	Ключ РБ-ПСВ2	РБ-ПСВ2	0	38.39	-11.13	-138.20
+LOCK	reserve	door	5d80cb3886f77440556dbf09	Ключ РБ-ПСП1	РБ-ПСП1	0	71.11	-11.13	-146.96
+LOCK	reserve	door	5d95d6fa86f77424484aa5e9	Ключ РБ-ПСП2	РБ-ПСП2	0	83.53	-11.10	-100.63
+LOCK	reserve	door	5d80c60f86f77440373c4ece	Ключ РБ-БК (Меченый)	РБ-БК Меч	0	-157.88	-8.16	72.87
+LOCK	reserve	door	5d80ccac86f77470841ff452	Ключ РБ-ОРБ1	РБ-ОРБ1	0	-122.86	3.44	97.52
+LOCK	reserve	door	5d80c6fc86f774403a401e3c	Ключ РБ-ТБ	РБ-ТБ	0	-162.77	-8.15	65.72
+LOCK	reserve	door	5d80ccdd86f77474f7575e02	Ключ РБ-ОРБ2	РБ-ОРБ2	0	-123.02	-2.36	98.54
+LOCK	reserve	door	5d80cd1a86f77402aa362f42	Ключ РБ-ОРБ3	РБ-ОРБ3	0	-170.24	-2.36	33.98
+LOCK	reserve	door	5d80c6c586f77440351beef1	Ключ РБ-ОБ	РБ-ОБ	0	-167.81	0.53	34.48
+LOCK	reserve	door	5d947d4e86f774447b415895	Ключ РБ-КСМ	РБ-КСМ	0	-60.01	-2.69	-34.51
+LOCK	reserve	door	5d947d3886f774447b415893	Ключ РБ-СМП	РБ-СМП	0	-78.73	-2.69	-29.46
+LOCK	reserve	door	5d9f1fa686f774726974a992	Ключ РБ-СТ	РБ-СТ	0	100.78	-5.60	43.67
+LOCK	reserve	door	5d8e0e0e86f774321140eb56	Ключ РБ-КПРЛ	РБ-КПРЛ	0	-40.45	19.66	173.89
+LOCK	reserve	door	5d8e0e0e86f774321140eb56	Ключ РБ-КПРЛ	РБ-КПРЛ	0	-44.29	19.65	171.66
+LOCK	reserve	door	5d80c66d86f774405611c7d6	Ключ РБ-АО	РБ-АО	0	194.76	-5.80	-203.55
+LOCK	reserve	door	5d80c62a86f7744036212b3f	Ключ РБ-ВО (Меченый)	РБ-ВО Меч	0	189.65	-5.80	-224.79
+LOCK	reserve	door	5d8e0db586f7744450412a42	Ключ РБ-КОРЛ	РБ-КОРЛ	0	-2.51	23.42	174.91
+LOCK	reserve	door	5ede7b0c6d23e5473e6e8c66	Ключ РБ-РЛСА	РБ-РЛСА	0	-10.97	23.42	180.64
+LOCK	reserve	door	5da46e3886f774653b7a83fe	Ключ РБ-РС	РБ-РС	0	-0.71	23.42	182.25
+LOCK	reserve	door	5d8e3ecc86f774414c78d05e	Ключ РБ-ГН	РБ-ГН	0	-62.89	-9.72	31.46
+LOCK	reserve	door	5d80c8f586f77440373c4ed0	Ключ РБ-ОП	РБ-ОП	0	-68.48	-9.73	22.41
+LOCK	reserve	door	5da5cdcd86f774529238fb9b	Ключ РБ-РХ	РБ-РХ	0	-51.43	0.34	19.70
+LOCK	reserve	door	5d80c95986f77440351beef3	Ключ РБ-МП12	РБ-МП12	0	8.25	-5.85	-17.52
+LOCK	reserve	door	5d80ca9086f774403a401e40	Ключ РБ-МП21	РБ-МП21	0	10.97	-2.99	-7.39
+LOCK	reserve	door	5d80c93086f7744036212b41	Ключ РБ-МП11	РБ-МП11	0	8.27	-3.00	-17.48
+LOCK	reserve	door	5d80cab086f77440535be201	Ключ РБ-МП22	РБ-МП22	0	87.59	-3.01	-37.00
+LOCK	reserve	door	5d80cbd886f77470855c26c2	Ключ РБ-МП13	РБ-МП13	0	87.58	-5.83	-37.02
+LOCK	reserve	door	5ede7a8229445733cb4c18e2	Ключ РБ-ПКПМ (Меченый)	РБ-ПКПМ Меч	0	-120.25	-13.48	27.70
+LOCK	reserve	door	68e9654d72488961110dbf69	68e9654d72488961110dbf69		0	-99.61	-13.48	16.55
+SWITCH	reserve	2c4a9ff1d031afefbd0965b189f58e3834cdb367	-60.76	-5.55	78.23	Выключатель бункера герметичных дверей
+SWITCH	reserve	9cad024bc31223f02f7296c3cb1834c5f6fa2fe2	-117.18	-12.95	22.67	Выключатель питания Д-2
+SWITCH	reserve	fa1f22e776e4724582eb1dbb18ae864a9303cc5a	-117.45	-16.98	168.55	Выключатель двери D-2
+HAZARD	reserve	minefield	82.83	-22.08	-298.23	Минное поле	178.37,-382.51 -42.27,-322.33 -12.70,-213.94 207.94,-274.12
+HAZARD	reserve	sniper	267.84	-2.00	-137.41	Снайперская граница	222.12,-192.15 255.62,-67.13 313.57,-82.66 280.07,-207.68
+HAZARD	reserve	sniper	286.15	-2.00	-62.36	Снайперская граница	256.02,-67.23 262.50,-43.08 316.28,-57.49 309.80,-81.64
+HAZARD	reserve	sniper	243.63	-2.00	-221.03	Снайперская граница	210.63,-236.10 222.59,-191.47 276.64,-205.96 264.68,-250.58
+SCENE	interchange	Interchange	maps/shopping_mall.bundle
+EXTRACT	interchange	4cf9e8c499daa3f18291b2fce601e6dd0be66882	scav	474.57	19.92	-433.74	Ж/д выход	
+EXTRACT	interchange	7bdf4ff52b59f4bb8d60cc0ec90a932596b0f6ac	pmc	-47.73	22.97	44.06	Выход через сейф-рум	Нужен рубильник разблокировки сейф-рума / Нужен рубильник сейф-рума
+EXTRACT	interchange	714a00d27d6ac36ca35a714c54b5517b32373914	pmc	474.82	20.92	-433.99	Ж/д выход	
+EXTRACT	interchange	56bd754c4ce1864b212e908114bd6190940e01c2	pmc	-321.56	22.45	266.74	КПП МЧС	
+EXTRACT	interchange	44bd9f5882e7a6044c3d6e15abb6560306575d96	shared	-97.48	18.12	-73.09	Лагерь диких (совм.)	
+EXTRACT	interchange	1e65f8bedbd9322074ae387892f0972883bdb794	pmc	613.90	27.90	71.30	Проход к реке (фальшфейер)	
+EXTRACT	interchange	f60ee7a996094e3a9c0cb1155a6e20558a4386db	scav	-321.56	24.29	266.74	КПП МЧС	
+EXTRACT	interchange	12448fe61862391cd784b298a6c3081f24de39d6	pmc	-302.89	21.65	-367.73	В-Экс у электростанции	Нужно 20 000 ₽
+EXTRACT	interchange	9aa4d38482dc1996ba1f191e2f897e193e05f982	pmc	-219.92	13.79	-37.02	Дыра в заборе	
+TRANSIT	interchange	customs	280.26	23.28	435.08	Переход на Таможню	
+TRANSIT	interchange	streets-of-tarkov	271.85	24.10	-453.65	Переход на Улицы Таркова	
+LOCK	interchange	door	68cc09872bdcc15c010c2668	68cc09872bdcc15c010c2668		0	-203.90	18.64	-355.38
+LOCK	interchange	door	5ad5d49886f77455f9731921	Ключ от подсобки на электрической подстанции	ЭП подс.	0	-223.11	22.55	-271.35
+LOCK	interchange	door	664d3dd590294949fe2d81b7	Ключ от убежища Злыдня	Злыдень	0	-199.79	22.34	-348.21
+LOCK	interchange	door	5ad5d64486f774079b080af8	Ключ от аптеки НекрусФарм	Аптека	0	68.54	22.49	-255.45
+LOCK	interchange	door	5ad5cfbd86f7742c825d6104	Ключ от офиса службы логистики OLI	OLI лог.	0	83.20	28.12	115.67
+LOCK	interchange	door	5ad5d20586f77449be26d877	Ключ от подсобки OLI	OLI подс.	0	-102.82	28.12	80.48
+LOCK	interchange	door	5ad5ccd186f774446d5706e9	Ключ от офиса администрации OLI	OLI офис	0	85.18	28.12	104.64
+LOCK	interchange	door	5ad5db3786f7743568421cce	Ключ от медицинского центра службы МЧС	МЧС	0	34.14	28.48	-108.29
+LOCK	interchange	door	5ad5db3786f7743568421cce	Ключ от медицинского центра службы МЧС	МЧС	0	24.14	28.48	-112.86
+LOCK	interchange	door	5ad5db3786f7743568421cce	Ключ от медицинского центра службы МЧС	МЧС	0	6.73	28.48	-107.30
+LOCK	interchange	door	5ad5d7d286f77450166e0a89	Ключ от наружной двери Kiba Arms	KIBA нар.	0	-9.44	28.24	-33.71
+LOCK	interchange	door	5e42c81886f7742a01529f57	Ключ-карта от Объекта #11SR	#11SR	0	-51.91	22.29	45.84
+LOCK	interchange	door	5e42c83786f7742a021fdf3c	Ключ-карта от Объекта #21WS	#21WS	0	140.20	25.21	263.32
+LOCK	interchange	door	5addaffe86f77470b455f900	Ключ от внутренней двери Kiba Arms	KIBA внутр.	0	-9.89	28.24	-33.77
+LOCK	interchange	door	5e42c71586f7747f245e1343	Ключ от медицинского склада в УЛЬТРА	УЛЬТРА мед.	0	67.53	37.60	40.89
+SWITCH	interchange	b6ebc39ee29cb6659334df309194b696bbfef555	-201.11	23.19	-357.83	Главный выключатель питания ТЦ
+SWITCH	interchange	6b9023f26446d73433823e872e6d69688083beaf	-46.55	37.35	-55.20	Выключатель сигнализации (не Киба)
+SWITCH	interchange	7850544cf54bb60c9d259b6b0583f53082637bf3	-67.13	27.95	53.74	Выключатель сигнализации (Киба)
+SWITCH	interchange	42d13e53ae13417e3ee1dab2606e9b2fa4ff6147	-50.62	22.63	45.62	Выключатель эксфила бункера
+SWITCH	interchange	5173fd12df8e7445613e130233e235a94d94b70d	-51.55	36.86	-125.44	Выключатель разблокировки эксфила бункера
+SWITCH	interchange	a91897cf1f9ab86c1376fec5fdf8a921e491a1a4	-47.70	22.89	42.62	Выключатель контейнера Объект 14
+HAZARD	interchange	minefield	588.30	28.42	263.69	Минное поле	563.80,349.88 600.00,351.41 612.80,177.50 576.60,175.98
+HAZARD	interchange	minefield	591.34	28.42	4.94	Минное поле	546.78,64.30 646.33,54.78 635.89,-54.41 536.34,-44.90
+HAZARD	interchange	minefield	315.52	37.10	-530.18	Минное поле	290.52,-555.18 290.52,-505.18 340.52,-505.18 340.52,-555.18
+HAZARD	interchange	minefield	591.11	28.42	380.00	Минное поле	565.85,360.48 560.78,389.93 616.38,399.52 621.45,370.07
+HAZARD	interchange	minefield	594.33	28.42	-327.40	Минное поле	544.33,-227.40 644.33,-227.40 644.33,-427.40 544.33,-427.40
+HAZARD	interchange	minefield	590.42	28.42	-131.68	Минное поле	536.07,-33.98 635.97,-29.58 644.77,-229.39 544.86,-233.79
+HAZARD	interchange	minefield	592.73	28.42	130.35	Минное поле	576.45,180.97 612.63,179.66 609.01,79.73 572.83,81.04
+HAZARD	interchange	sniper	-430.14	22.90	46.38	Снайперская граница	-454.54,8.50 -462.20,78.04 -405.74,84.26 -398.08,14.73
+HAZARD	interchange	sniper	587.35	34.37	72.83	Снайперская граница	532.81,64.78 537.71,96.81 641.90,80.88 637.00,48.86
+HAZARD	interchange	sniper	-431.22	22.90	-142.86	Снайперская граница	-438.63,-196.68 -482.45,-124.77 -423.80,-89.03 -379.98,-160.94
+HAZARD	interchange	sniper	-433.28	27.20	-74.79	Снайперская граница	-402.69,-40.89 -408.05,-112.84 -463.86,-108.68 -458.50,-36.73
+HAZARD	interchange	sniper	589.87	34.10	122.25	Снайперская граница	540.51,89.68 544.16,159.78 639.23,154.83 635.59,84.73
+HAZARD	interchange	sniper	-334.17	27.20	-395.43	Снайперская граница	-305.36,-360.01 -307.03,-432.14 -362.97,-430.85 -361.30,-358.72
+HAZARD	interchange	sniper	-427.71	27.10	-11.07	Снайперская граница	-454.35,23.05 -398.27,20.67 -401.06,-45.20 -457.15,-42.82
+HAZARD	interchange	sniper	-429.64	27.20	111.14	Снайперская граница	-397.62,143.68 -406.09,72.03 -461.67,78.60 -453.20,150.25
+HAZARD	interchange	sniper	-352.17	27.20	-221.75	Снайперская граница	-340.05,-174.37 -306.03,-237.99 -364.29,-269.14 -398.30,-205.51
+HAZARD	interchange	sniper	-335.43	22.90	-273.93	Снайперская граница	-362.16,-314.01 -374.00,-245.06 -308.71,-233.85 -296.87,-302.80
+HAZARD	interchange	sniper	-330.17	27.10	-329.14	Снайперская граница	-353.43,-292.62 -297.83,-300.36 -306.92,-365.66 -362.52,-357.92
+HAZARD	interchange	sniper	567.70	34.50	151.93	Снайперская граница	590.86,121.35 541.43,123.98 544.54,182.50 593.97,179.87
+HAZARD	interchange	sniper	584.09	32.50	330.46	Снайперская граница	558.32,304.92 554.13,350.93 609.86,355.99 614.04,309.98
+HAZARD	interchange	sniper	-428.53	27.10	169.29	Снайперская граница	-457.16,201.77 -401.03,202.73 -399.91,136.81 -456.04,135.85
+HAZARD	interchange	sniper	-382.67	27.10	-181.26	Снайперская граница	-425.89,-183.80 -392.06,-139.00 -339.44,-178.72 -373.27,-223.53
+HAZARD	interchange	sniper	-428.56	28.10	228.78	Снайперская граница	-456.78,193.65 -457.14,263.61 -400.34,263.90 -399.98,193.95
+HAZARD	interchange	sniper	580.98	30.75	375.98	Снайперская граница	609.30,392.27 609.47,359.97 552.67,359.68 552.50,391.98
+HAZARD	interchange	sniper	578.78	30.50	352.63	Снайперская граница	606.37,336.40 556.89,329.26 551.18,368.85 600.66,375.99
+SCENE	streets-of-tarkov	TarkovStreets	maps/city_preset.bundle
+EXTRACT	streets-of-tarkov	51cfcc623bcf29fa75c44fe4997e4b130ffbba34	pmc	216.12	3.44	272.70	Обрушившийся кран	
+EXTRACT	streets-of-tarkov	62268c2eccf21f2a38b8ad9c7a18fcdd470b6ff3	pmc	312.74	6.80	405.96	Место крушения	
+EXTRACT	streets-of-tarkov	faaa78ad8ea79ae073fc497da44fedc3cc0364be	pmc	-245.41	6.17	344.82	Повреждённый дом	
+EXTRACT	streets-of-tarkov	177bd2a8abcb68ca8d1964d6c5efdfeeb3f6abb8	scav	104.84	0.13	-161.17	Парковка ЖК Cardinal	
+EXTRACT	streets-of-tarkov	b89e9f9cc4529c5ba4b2487c6a5331c694d0d22a	scav	-249.01	2.57	243.80	Вход в катакомбы	
+EXTRACT	streets-of-tarkov	85a39576dc7f2aab49bf944f4f272464758d0e56	shared	-114.28	-2.05	64.88	Подвал «Пайнвуд» (совм.)	
+EXTRACT	streets-of-tarkov	9ab4ef82011a4ebdb53413d61c806c12d731ebd4	scav	-163.82	1.59	-5.66	Выход у ТЦ Климова	
+EXTRACT	streets-of-tarkov	321358e7c712157a0692f8212c0ce644a85d8d9a	pmc	-44.74	11.04	-72.15	Лифт здания на стилобате	
+EXTRACT	streets-of-tarkov	d93214582e40ec0c37a7f55ba8777447f43e9b2f	pmc	-263.41	6.50	43.19	Улица Климова (фальшфейер)	
+EXTRACT	streets-of-tarkov	91ef53b9da2e2c8d3dab3a51536d24d149af44c5	scav	259.57	-3.93	48.72	У арки Камчатской	
+EXTRACT	streets-of-tarkov	dfe286a04cab0aa9063256c15fb11f9d1af61383	pmc	-150.51	2.55	500.13	Двор	
+EXTRACT	streets-of-tarkov	d40366cc1831e903e3c9ddb3a28063a7baa45a6a	scav	-124.13	3.11	423.93	Вентиляционная шахта	
+EXTRACT	streets-of-tarkov	dd263ba81dc18be1d7e25f213b19481699c0a898	pmc	213.12	-0.74	-104.96	КПП «Экспо»	
+EXTRACT	streets-of-tarkov	503af4b68570318227939024660b81dceb9f4794	pmc	75.99	-0.60	50.01	Подвал контрабандистов	Нужна записка с кодовым словом «Оникс»
+EXTRACT	streets-of-tarkov	6ba57e258ce3f2d026ef5aa22e2c8b046e427f2d	pmc	-267.04	-1.53	219.48	Сточная река	
+EXTRACT	streets-of-tarkov	f44cf9cd1192e55035944c19fb2745c9c8c58692	pmc	211.34	-8.16	82.31	КПП диких	
+EXTRACT	streets-of-tarkov	e565f6d911f327638f03bdd00990cdd8585a4f80	pmc	-2.19	3.20	461.23	Такси на Приморском (В-Экс)	Нужно 20 000 ₽
+EXTRACT	streets-of-tarkov	1adaba531eb66eae1ef23896862a3681ed23a67f	scav	276.11	5.36	345.39	Колодец канализации	
+TRANSIT	streets-of-tarkov	ground-zero	-258.04	3.19	104.69	Переход на Эпицентр	
+TRANSIT	streets-of-tarkov	interchange	290.55	4.39	501.98	Переход на Развязку	
+TRANSIT	streets-of-tarkov		209.52	-7.38	82.40	Переход на Лабораторию	
+LOCK	streets-of-tarkov	door	63a39f08cd6db0635c197600	Ключ от номера 215 в отеле Pinewood	Pnwd 215	0	-67.01	6.02	59.32
+LOCK	streets-of-tarkov	door	6582dbf0b8d7830efc45016f	Ключ от комнаты для расслаблений	Расслаб.	0	-208.16	4.29	295.53
+LOCK	streets-of-tarkov	door	63a3a93f8a56922e82001f5d	Ключ от заброшенного завода (Меченый)	Брош Зав Меч	0	-133.47	9.71	272.93
+LOCK	streets-of-tarkov	door	63a71ed21031ac76fe773c7f	Ключ от малого кабинета в финучреждении	Фин. ключ	0	-186.39	3.72	229.27
+LOCK	streets-of-tarkov	door	63a39667c9b3aa4b61683e98	Ключ от кабинета в финучреждении	Фин.	0	-168.11	7.12	230.03
+LOCK	streets-of-tarkov	door	6398fd8ad3de3849057f5128	Ключ от запасного убежища	Убежище	0	-130.73	3.38	391.63
+LOCK	streets-of-tarkov	trunk	5448ba0b4bdc2d02308b456c	Ключ от выхода с Завода	Завод	0	-149.90	4.08	415.15
+LOCK	streets-of-tarkov	door	63a39f6e64283b5e9c56b289	Ключ от железной решетки	Решетка	0	131.17	10.58	227.64
+LOCK	streets-of-tarkov	door	63a39f6e64283b5e9c56b289	Ключ от железной решетки	Решетка	0	132.49	10.58	225.10
+LOCK	streets-of-tarkov	door	63a39f6e64283b5e9c56b289	Ключ от железной решетки	Решетка	0	126.37	10.59	227.64
+LOCK	streets-of-tarkov	door	63a39fd1c9b3aa4b61683efb	Ключ от лестничной площадки	ЛП	0	108.40	7.46	224.57
+LOCK	streets-of-tarkov	door	63a39fc0af870e651d58e6ae	Ключ от квартиры на Чеканной 15	Чекан 15	0	107.05	7.52	227.63
+LOCK	streets-of-tarkov	door	63a39e1d234195315d4020bd	Ключ от перехода на Приморском 46-48	Пер.46-48	0	49.55	12.76	147.77
+LOCK	streets-of-tarkov	door	63a71eb5b7f4570d3a29316b	Ключ от комнаты в квартире на Приморском 48	Прим 48	0	45.34	6.74	151.02
+LOCK	streets-of-tarkov	door	64ccc2111779ad6ba200a139	Ключ от кассовой зоны Tarbank	Tarbank	0	66.96	3.84	231.54
+LOCK	streets-of-tarkov	door	64ccc2111779ad6ba200a139	Ключ от кассовой зоны Tarbank	Tarbank	0	68.87	3.84	231.54
+LOCK	streets-of-tarkov	door	63a39dfe3901f439517cafba	Ключ от квартиры 8 на Змейском 3	Зм Кв. 8	0	104.27	5.00	129.21
+LOCK	streets-of-tarkov	door	68e960db934bf7b02d005dab	68e960db934bf7b02d005dab		0	101.20	1.49	129.43
+LOCK	streets-of-tarkov	door	63a39e49cd6db0635c1975fc	Ключ от архива	Архив	0	80.08	4.94	138.53
+LOCK	streets-of-tarkov	door	63a39df18a56922e82001f25	Ключ от квартиры 20 на Змейском 5	Зм Кв. 20	0	124.25	14.60	143.39
+LOCK	streets-of-tarkov	trunk	5448ba0b4bdc2d02308b456c	Ключ от выхода с Завода	Завод	0	185.14	5.07	307.00
+LOCK	streets-of-tarkov	door	63a39cb1c9b3aa4b61683ee2	Ключ от времянки на стройке	Стройка	0	181.88	6.86	312.12
+LOCK	streets-of-tarkov	door	63a399193901f439517cafb6	Ключ от кабинета директора автосалона	LexOs	0	66.86	7.94	310.66
+LOCK	streets-of-tarkov	door	63a397d3af870e651d58e65b	Ключ от закрытой секции автосалона	LexOs секц	0	63.46	7.88	301.06
+LOCK	streets-of-tarkov	door	63a39fdf1e21260da44a0256	Ключ от двери в контейнере	Контейнер	0	83.20	3.71	296.52
+LOCK	streets-of-tarkov	trunk	5448ba0b4bdc2d02308b456c	Ключ от выхода с Завода	Завод	0	98.78	3.80	332.94
+LOCK	streets-of-tarkov	trunk	5448ba0b4bdc2d02308b456c	Ключ от выхода с Завода	Завод	0	100.59	3.62	337.27
+LOCK	streets-of-tarkov	door	64ce572331dd890873175115	Ключ от офисов OOO "Аспект"	Аспект	0	55.03	3.92	332.65
+LOCK	streets-of-tarkov	door	63a39ce4cd6db0635c1975fa	Ключ от кабинета начальника отдела снабжения	Снабж	0	57.62	6.85	334.71
+LOCK	streets-of-tarkov	door	63a71e922b25f7513905ca20	Ключ от квартиры 64 в Concordia	Conc 64	0	272.70	7.43	378.94
+LOCK	streets-of-tarkov	door	64ccc1ec1779ad6ba200a137	Ключ от домашнего кинотеатра в квартире 8 в Concordia	Concd кино	0	217.97	10.40	400.56
+LOCK	streets-of-tarkov	door	63a71e781031ac76fe773c7d	Ключ от комнаты в квартире 8 в Concordia	Conc 8	0	224.33	10.42	400.56
+LOCK	streets-of-tarkov	door	63a71e86b7f4570d3a293169	Ключ от комнаты в квартире 64 в Concordia	Conc оф.	0	274.57	7.40	383.69
+LOCK	streets-of-tarkov	door	64ccc1f4ff54fb38131acf27	Ключ от комнаты в квартире 63 в Concordia	Conc 63	0	268.49	7.40	387.51
+LOCK	streets-of-tarkov	door	64ccc1d4a0f13c24561edf27	Ключ от комнаты в квартире 34 в Concordia	Conc 34	0	227.95	10.41	406.05
+LOCK	streets-of-tarkov	door	63a39c7964283b5e9c56b280	Ключ от комнаты охраны в Concordia	Conc охр.	0	211.01	-0.21	406.72
+LOCK	streets-of-tarkov	door	63a39c69af870e651d58e6aa	Ключ директора магазина	Магазин	0	119.95	7.78	290.83
+LOCK	streets-of-tarkov	trunk	5448ba0b4bdc2d02308b456c	Ключ от выхода с Завода	Завод	0	193.63	4.59	458.73
+LOCK	streets-of-tarkov	trunk	5448ba0b4bdc2d02308b456c	Ключ от выхода с Завода	Завод	0	192.35	4.41	463.25
+LOCK	streets-of-tarkov	trunk	68e63b56ad8cba49190ea529	68e63b56ad8cba49190ea529		0	23.41	2.54	105.85
+LOCK	streets-of-tarkov	trunk	68e63b56ad8cba49190ea529	68e63b56ad8cba49190ea529		0	22.99	1.53	109.18
+LOCK	streets-of-tarkov	trunk	61aa5ba8018e9821b7368da9	Ключ от второго сейфа в коттедже USEC	USEC 2	0	-67.94	5.32	53.50
+LOCK	streets-of-tarkov	trunk	61aa5ba8018e9821b7368da9	Ключ от второго сейфа в коттедже USEC	USEC 2	0	-77.53	5.40	53.20
+LOCK	streets-of-tarkov	trunk	61aa5ba8018e9821b7368da9	Ключ от второго сейфа в коттедже USEC	USEC 2	0	-49.45	5.27	64.03
+LOCK	streets-of-tarkov	door	68e96180901b9b10270f1eed	68e96180901b9b10270f1eed		0	-57.49	10.27	-145.65
+LOCK	streets-of-tarkov	door	64ccc1fe088064307e14a6f7	Ключ от кабинета директора ресторана "Белуга"	Белуга дир.	0	-27.81	10.64	-60.69
+LOCK	streets-of-tarkov	door	64ccc1fe088064307e14a6f7	Ключ от кабинета директора ресторана "Белуга"	Белуга дир.	0	-19.63	10.64	-64.20
+LOCK	streets-of-tarkov	door	68c14b734a7e0bada00f8fd4	68c14b734a7e0bada00f8fd4		0	145.19	4.14	-36.15
+LOCK	streets-of-tarkov	door	68c165f1903341d88b092b2a	68c165f1903341d88b092b2a		0	106.79	5.84	-24.19
+LOCK	streets-of-tarkov	trunk	61aa5ba8018e9821b7368da9	Ключ от второго сейфа в коттедже USEC	USEC 2	0	147.10	3.45	-34.92
+LOCK	streets-of-tarkov	door	67ee7680562d5057e60ccc3a	67ee7680562d5057e60ccc3a		0	132.02	4.14	-24.66
+LOCK	streets-of-tarkov	door	68c165f1903341d88b092b2a	68c165f1903341d88b092b2a		0	121.50	5.78	-35.00
+LOCK	streets-of-tarkov	door	64ccc24de61ea448b507d34d	Ключ от оружейной охраны TerraGroup	Оруж TG	0	60.71	1.29	-79.95
+LOCK	streets-of-tarkov	door	64ccc206793ca11c8f450a38	Ключ от переговорки TerraGroup	Перег. TG	0	46.69	1.30	-59.41
+LOCK	streets-of-tarkov	door	64ccc25f95763a1ae376e447	Ключ от странной комнаты (Меченый)	Чек 13 Меч	0	186.18	0.85	227.44
+LOCK	streets-of-tarkov	door	68e95d71a3d110355b03e529	68e95d71a3d110355b03e529		0	226.73	-2.98	68.00
+LOCK	streets-of-tarkov	door	64d4b23dc1b37504b41ac2b6	Ржавый окровавленный ключ	Ржавый	0	177.72	6.86	78.85
+LOCK	streets-of-tarkov	door	64ccc268c41e91416064ebc7	Ключ от кабинета физрука	Физрук	0	207.95	1.39	140.71
+LOCK	streets-of-tarkov	door	64ccc246ff54fb38131acf29	Ключ от кабинета лучевой диагностики	Рентген	0	185.00	2.83	100.69
+LOCK	streets-of-tarkov	door	6582dc4b6ba9e979af6b79f4	Ключ от проходной в академии МВД	МВД	0	-250.48	3.98	131.55
+LOCK	streets-of-tarkov	door	6582dc5740562727a654ebb1	Ключ от офиса в агенстве недвижимости	Недвиж.	0	-62.38	7.91	460.34
+LOCK	streets-of-tarkov	trunk	61aa5ba8018e9821b7368da9	Ключ от второго сейфа в коттедже USEC	USEC 2	0	174.02	1.14	163.48
+LOCK	streets-of-tarkov	door	6582dbe43a2e5248357dbe9a	Ключ от комнаты для серьезных переговоров	Переговорка	0	165.19	1.81	165.05
+HAZARD	streets-of-tarkov	minefield	90.44	3.27	262.33	Минное поле	92.92,263.15 88.83,260.27 87.96,261.50 92.05,264.38
+HAZARD	streets-of-tarkov	minefield	85.24	3.17	263.11	Минное поле	82.80,264.04 87.79,263.69 87.69,262.19 82.70,262.54
+HAZARD	streets-of-tarkov	minefield	106.71	3.74	311.00	Минное поле	106.29,308.42 105.63,313.38 107.12,313.57 107.78,308.62
+HAZARD	streets-of-tarkov	minefield	105.06	3.26	326.14	Минное поле	106.45,323.52 106.45,328.76 103.66,328.76 103.66,323.52
+HAZARD	streets-of-tarkov	minefield	105.71	3.49	364.56	Минное поле	107.02,361.94 107.02,367.17 104.39,367.17 104.39,361.94
+HAZARD	streets-of-tarkov	minefield	101.16	3.24	262.74	Минное поле	98.64,263.41 103.64,263.58 103.69,262.08 98.69,261.91
+HAZARD	streets-of-tarkov	minefield	45.95	3.04	265.49	Минное поле	47.25,267.75 46.11,262.88 44.65,263.23 45.79,268.09
+HAZARD	streets-of-tarkov	minefield	39.85	3.04	270.91	Минное поле	37.27,270.50 41.78,272.67 42.43,271.31 37.92,269.15
+HAZARD	streets-of-tarkov	minefield	105.67	4.04	292.99	Минное поле	105.08,295.53 107.57,291.19 106.26,290.45 103.78,294.79
+HAZARD	streets-of-tarkov	minefield	50.11	3.05	267.58	Минное поле	47.82,268.82 52.71,267.81 52.41,266.34 47.51,267.35
+HAZARD	streets-of-tarkov	minefield	69.91	3.10	262.09	Минное поле	68.08,263.95 72.47,261.54 71.74,260.23 67.36,262.63
+HAZARD	streets-of-tarkov	minefield	62.09	3.08	350.11	Минное поле	64.45,348.99 59.51,349.74 59.73,351.23 64.68,350.48
+HAZARD	streets-of-tarkov	minefield	61.03	3.06	263.34	Минное поле	58.62,264.34 63.59,263.84 63.44,262.34 58.47,262.85
+HAZARD	streets-of-tarkov	minefield	46.42	2.99	269.78	Минное поле	48.86,268.86 43.87,269.21 43.98,270.71 48.96,270.35
+HAZARD	streets-of-tarkov	minefield	105.37	3.95	307.84	Минное поле	104.11,305.55 105.16,310.44 106.63,310.13 105.58,305.24
+HAZARD	streets-of-tarkov	minefield	43.73	3.70	267.19	Минное поле	46.14,268.19 42.27,265.03 41.32,266.19 45.20,269.36
+HAZARD	streets-of-tarkov	minefield	106.08	3.47	338.29	Минное поле	107.50,335.66 107.50,340.91 104.66,340.91 104.66,335.66
+HAZARD	streets-of-tarkov	minefield	44.03	3.05	272.86	Минное поле	45.63,270.80 41.56,273.70 42.43,274.92 46.50,272.03
+HAZARD	streets-of-tarkov	minefield	39.01	3.18	272.91	Минное поле	41.61,272.71 36.73,271.64 36.41,273.11 41.29,274.18
+HAZARD	streets-of-tarkov	minefield	106.94	4.04	292.78	Минное поле	108.26,295.03 107.07,290.18 105.61,290.53 106.80,295.39
+HAZARD	streets-of-tarkov	minefield	41.05	3.05	269.86	Минное поле	38.44,269.78 43.19,271.36 43.66,269.93 38.92,268.36
+HAZARD	streets-of-tarkov	minefield	59.92	7.63	323.19	Минное поле	61.66,320.58 61.66,325.80 58.19,325.80 58.19,320.58
+HAZARD	streets-of-tarkov	minefield	93.58	3.20	364.78	Минное поле	91.01,364.32 95.47,366.58 96.15,365.24 91.69,362.98
+HAZARD	streets-of-tarkov	minefield	42.04	3.02	278.09	Минное поле	43.48,275.91 39.64,279.12 40.60,280.27 44.44,277.07
+HAZARD	streets-of-tarkov	minefield	50.70	3.22	329.91	Минное поле	53.14,328.98 48.15,329.34 48.26,330.84 53.25,330.48
+HAZARD	streets-of-tarkov	minefield	59.22	8.18	318.42	Минное поле	61.85,316.95 61.85,319.88 56.58,319.88 56.58,316.95
+HAZARD	streets-of-tarkov	minefield	94.91	3.67	369.40	Минное поле	97.21,367.06 97.21,371.75 92.60,371.75 92.60,367.06
+HAZARD	streets-of-tarkov	minefield	98.25	3.02	365.32	Минное поле	100.19,363.58 95.66,365.71 96.30,367.07 100.83,364.94
+HAZARD	streets-of-tarkov	minefield	64.24	3.06	261.51	Минное поле	61.63,261.56 66.45,262.91 66.85,261.46 62.04,260.11
+HAZARD	streets-of-tarkov	minefield	46.21	3.04	311.62	Минное поле	45.35,309.16 45.57,314.16 47.07,314.09 46.85,309.09
+HAZARD	streets-of-tarkov	minefield	99.63	3.13	368.41	Минное поле	102.15,369.09 97.91,366.45 97.11,367.72 101.36,370.37
+HAZARD	streets-of-tarkov	minefield	59.19	8.69	318.84	Минное поле	61.83,317.12 61.83,320.57 56.56,320.57 56.56,317.12
+HAZARD	streets-of-tarkov	minefield	103.75	3.58	362.85	Минное поле	101.55,361.47 104.83,365.24 105.97,364.26 102.69,360.49
+HAZARD	streets-of-tarkov	minefield	51.77	3.05	327.21	Минное поле	53.52,325.28 49.24,327.86 50.02,329.15 54.30,326.57
+HAZARD	streets-of-tarkov	minefield	51.70	3.07	323.70	Минное поле	54.26,324.17 49.81,321.89 49.13,323.23 53.58,325.51
+HAZARD	streets-of-tarkov	minefield	40.84	2.95	275.46	Минное поле	43.40,274.95 38.42,274.47 38.28,275.97 43.26,276.45
+HAZARD	streets-of-tarkov	minefield	47.45	3.04	318.21	Минное поле	49.05,320.27 47.25,315.60 45.85,316.14 47.65,320.81
+HAZARD	streets-of-tarkov	minefield	45.58	3.46	281.88	Минное поле	45.44,279.28 44.25,284.13 45.71,284.49 46.90,279.64
+HAZARD	streets-of-tarkov	minefield	48.60	2.99	266.77	Минное поле	49.89,269.04 48.76,264.17 47.30,264.51 48.43,269.38
+HAZARD	streets-of-tarkov	minefield	45.62	3.03	299.95	Минное поле	45.83,297.34 44.01,302.00 45.41,302.55 47.23,297.89
+HAZARD	streets-of-tarkov	minefield	44.64	3.11	291.59	Минное поле	47.07,290.62 42.09,291.06 42.22,292.55 47.20,292.12
+HAZARD	streets-of-tarkov	minefield	95.64	3.24	262.80	Минное поле	93.71,264.55 98.23,262.41 97.58,261.05 93.06,263.19
+HAZARD	streets-of-tarkov	minefield	46.84	2.99	268.69	Минное поле	45.37,270.85 49.25,267.70 48.30,266.53 44.42,269.69
+HAZARD	streets-of-tarkov	sniper	-262.28	10.40	438.67	Снайперская граница	-318.04,465.58 -207.04,466.63 -206.52,411.75 -317.52,410.70
+HAZARD	streets-of-tarkov	sniper	80.88	14.60	0.03	Снайперская граница	39.65,-30.50 39.65,30.56 121.23,30.57 121.23,-30.50
+HAZARD	streets-of-tarkov	sniper	5.13	17.00	497.24	Снайперская граница	20.04,463.57 -9.24,463.34 -9.78,530.91 19.50,531.14
+HAZARD	streets-of-tarkov	sniper	16.34	10.40	472.36	Снайперская граница	33.09,462.89 -0.17,462.46 -0.42,481.83 32.85,482.26
+HAZARD	streets-of-tarkov	sniper	-253.61	10.40	42.73	Снайперская граница	-301.01,92.25 -191.80,72.37 -206.21,-6.79 -315.42,13.09
+HAZARD	streets-of-tarkov	sniper	-71.90	8.50	0.60	Снайперская граница	-103.42,-24.80 -92.71,35.32 -40.38,26.00 -51.09,-34.12
+HAZARD	streets-of-tarkov	sniper	306.62	2.16	8.47	Снайперская граница	362.35,-14.86 251.35,-15.91 250.90,31.80 361.90,32.85
+HAZARD	streets-of-tarkov	sniper	9.48	17.64	-8.72	Снайперская граница	-55.58,24.41 73.85,25.71 74.53,-41.86 -54.90,-43.16
+HAZARD	streets-of-tarkov	sniper	218.59	4.08	-197.72	Снайперская граница	274.39,-229.80 163.39,-230.85 162.78,-165.63 273.78,-164.58
+HAZARD	streets-of-tarkov	sniper	274.01	10.40	246.43	Снайперская граница	329.63,235.04 218.63,233.99 218.40,257.83 329.40,258.88
+HAZARD	streets-of-tarkov	sniper	-13.53	8.50	491.63	Снайперская граница	-6.42,522.29 -5.40,461.23 -20.64,460.97 -21.66,522.03
+HAZARD	streets-of-tarkov	sniper	-13.40	11.90	-11.35	Снайперская граница	-48.98,30.65 34.98,14.91 22.19,-53.34 -61.78,-37.60
+HAZARD	streets-of-tarkov	sniper	-150.00	17.00	20.60	Снайперская граница	-207.40,65.71 -80.17,41.91 -92.60,-24.51 -219.83,-0.71
+SCENE	factory	factory4_night	maps/factory_night_preset.bundle
+EXTRACT	factory	51ab65d13d6e1b2ffcd590d1fee5bef867f1738d	pmc	58.71	1.59	60.87	Ворота 3	
+EXTRACT	factory	c3c1ddd12a9034eb3f5db817c25f0b20217760fa	pmc	-15.72	-1.65	40.11	Бункерная дверь с камерой	
+EXTRACT	factory	f643c220960ee838cb19cccb0ecce4288af427cf	pmc	17.83	8.73	39.89	Офисное окно	
+SCENE	lab	laboratory	maps/laboratory_preset.bundle
+EXTRACT	lab	e4449767a7b69f57de8efbd2cf7dd5ee11a8468d	pmc	-170.49	5.54	-218.87	Ангар	Требуется подача питания / активация
+EXTRACT	lab	9f0ea7a638bbcc3e2d855a66ef7a9f643cc06265	shared	-112.30	-3.11	-344.04	Лифт медблока	Требуется подача питания / активация
+EXTRACT	lab	bb32a5dbbe8116e0765ed80a5ec7980e47676dc6	pmc	-145.06	-2.46	-396.83	Вентиляционная шахта	Требуется подача питания / активация
+EXTRACT	lab	aecf93f8def45d42877594c4170f5a71b5b41b39	shared	-111.79	5.38	-408.55	Грузовой лифт	Требуется подача питания / активация
+EXTRACT	lab	718b3e098cf256525a98ad84c481876082391b18	shared	-282.69	-2.81	-334.73	Центральный лифт	Требуется подача питания / активация
+EXTRACT	lab	99477cb352520521b92ba91a2c1cfd7fc219ad26	pmc	-231.46	6.19	-457.77	Парковка	Требуется подача питания / активация
+EXTRACT	lab	70e59e240344a72e8dbb151c370f32851997fd50	pmc	-122.89	-3.66	-258.32	Накопительный коллектор	Требуется подача питания / активация
+TRANSIT	lab	streets-of-tarkov	-170.14	1.18	-420.56	Переход на Улицы Таркова	
+LOCK	lab	door	5c1e2a1e86f77431ea0ea84c	Ключ от офиса управляющего в TerraGroup Labs	TGL ОУ	0	-165.25	5.16	-349.22
+LOCK	lab	door	5c1e2a1e86f77431ea0ea84c	Ключ от офиса управляющего в TerraGroup Labs	TGL ОУ	0	-165.24	5.15	-338.10
+LOCK	lab	door	5c1e2d1f86f77431e9280bee	Ключ от оружейной тест-зоны в TerraGroup Labs	TGL ТЗО	0	-179.86	1.38	-310.33
+LOCK	lab	door	5c1e2d1f86f77431e9280bee	Ключ от оружейной тест-зоны в TerraGroup Labs	TGL ТЗО	0	-181.97	1.38	-318.21
+LOCK	lab	door	6a33c17933cff6b88c08902e	6a33c17933cff6b88c08902e		0	-135.83	1.05	-336.91
+LOCK	lab	door	5c1f79a086f7746ed066fb8f	Ключ от кладовой арсенала охраны в TerraGroup Labs	TGL КА	0	-250.84	5.10	-326.76
+LOCK	lab	door	5c1d0f4986f7744bb01837fa	Ключ-карта TerraGroup Labs (Черная)	Черная	0	-268.85	5.47	-372.50
+LOCK	lab	door	5efde6b4f5448336730dbd61	Ключ-карта с синей маркировкой	Ключ-карта	0	-130.27	5.16	-339.94
+LOCK	lab	door	5c1d0f4986f7744bb01837fa	Ключ-карта TerraGroup Labs (Черная)	Черная	0	-261.39	5.16	-372.85
+LOCK	lab	door	5c1d0efb86f7744baf2e7b7b	Ключ-карта TerraGroup Labs (Красная)	Красная	0	-257.22	5.25	-322.93
+LOCK	lab	door	5c1d0dc586f7744baf2e7b79	Ключ-карта TerraGroup Labs (Зеленая)	Зеленая	0	-135.90	5.19	-346.97
+LOCK	lab	door	5c1d0d6d86f7744bb2683e1f	Ключ-карта TerraGroup Labs (Желтая)	Желтая	0	-212.69	5.15	-376.54
+LOCK	lab	door	5c1d0f4986f7744bb01837fa	Ключ-карта TerraGroup Labs (Черная)	Черная	0	-128.79	1.41	-349.92
+LOCK	lab	door	5c1d0c5f86f7744bb2683cf0	Ключ-карта TerraGroup Labs (Синяя)	Синяя	0	-123.23	1.04	-406.52
+LOCK	lab	door	5c1e495a86f7743109743dfb	Ключ-карта TerraGroup Labs (Фиолетовая)	Фиолет.	0	-261.99	5.15	-317.24
+LOCK	lab	door	6711039f9e648049e50b3307	Ключ-карта от жилого модуля TerraGroup Labs	Ж. модуль	0	-117.32	1.13	-439.54
+LOCK	lab	door	5c1d0f4986f7744bb01837fa	Ключ-карта TerraGroup Labs (Черная)	Черная	0	-132.89	1.41	-348.72
+SWITCH	lab	014e9122e0fad99bcff6f93161712c3c6e1a2a75	-124.76	-2.32	-313.81	Кнопка питания медицинского лифта
+SWITCH	lab	72848c177c54e2913e7d0259f23fba929d14ebf5	-281.02	-2.84	-335.48	Кнопка вызова основного лифта
+SWITCH	lab	d1d16f043cea7be35b2729c5e1e1dd648c6dee13	-114.11	-2.85	-343.20	Кнопка вызова медицинского лифта
+SWITCH	lab	40ec0101fbf68e6d1b762a72080b9b9b9c91f6f1	-170.18	5.18	-281.51	Выключатель ворот ангара
+SWITCH	lab	8e6aa12e37d1b09a56e1ae19ab203832b0e78df9	-114.04	5.31	-406.43	Кнопка вызова грузового лифта
+SWITCH	lab	558a518a272f611d2e6879b917adb407f428977f	-112.38	5.35	-406.81	Кнопка эксфила грузового лифта
+SWITCH	lab	911ef57b76415c1d42fdba3b5c8fdb587dd229a7	-271.44	-2.38	-366.10	Кнопка питания основного лифта
+SWITCH	lab	e7096cec97efb58f59f78f048792235f89318a94	-129.52	-6.76	-244.76	Переключатель уровня воды
+SWITCH	lab	89170f110a27deb607f63b2382f28c25ba75e861	-282.36	-2.91	-335.86	Кнопка эксфила основного лифта
+SWITCH	lab	07fe694c3915c1363b5fa1faa604c68fe5849aba	-243.44	5.08	-382.51	Выключатель ворот парковки
+SWITCH	lab	a948c3ba250ffcaaa508230d0b3392bf09cb6964	-136.76	-2.83	-254.51	Кнопка насоса сточных вод
+SWITCH	lab	c39cf1e7caac3b830c00b539ee12dfddeb061e2b	-121.01	-2.84	-353.55	Кнопка питания грузового лифта
+SWITCH	lab	5077fd224eb1bb588b65e4d3c0b4b5719bdebb66	-112.80	-2.85	-342.76	Кнопка эксфила медицинского лифта
+SWITCH	lab	d5f297a1f5aee9dc19f1e4f54946850b99dca5e9	-220.76	5.25	-381.26	Выключатель сигнализации
+SWITCH	lab	5e017c1cab122d7b6dcccf32f6d7fdb152aa7027	-112.41	1.06	-435.43	Containment Block Power Switch
+SCENE	ground-zero	Sandbox	maps/sandbox_preset.bundle
+EXTRACT	ground-zero	58b21021d80db728cd7db688a00677980593bf85	shared	-16.12	14.76	335.06	Лестница в подвал Накатани	
+EXTRACT	ground-zero	d36aaa1e0306978ca39f00edec5b4195bf7a57da	shared	25.22	24.51	-79.54	КПП диких (совм.)	
+EXTRACT	ground-zero	c0be13ca1d5b12f54c2f615533bcb137d26a98ff	pmc	190.80	17.64	133.39	Офис продаж Tartowers	Нужна записка с кодовым словом «Адаптация»
+EXTRACT	ground-zero	b8427fbbffcf849ead5619fcc6c4d19225468f28	shared	-113.71	-2.93	65.63	Подвал «Пайнвуд» (совм.)	
+EXTRACT	ground-zero	22f281b913a76b31fe574b792b65c115fd8bb656	pmc	218.23	17.99	-38.51	Проспект Мира (фальшфейер)	
+EXTRACT	ground-zero	495c627fb5f7498fb7621bf193f16b74e1c952b9	pmc	-527.87	1.68	288.23	КПП ООН	
+EXTRACT	ground-zero	af20846a32f03fec90986c60eb732da7b87f72b0	shared	151.63	24.66	-97.46	КПП Emercom	
+EXTRACT	ground-zero	47e9492ade77358f16b17e94f44e09fa50b82276	scav	220.43	20.54	-705.80	Бункер диких	
+EXTRACT	ground-zero	e858220a780a95ffbb923225d7649aa134df8836	pmc	-19.51	23.71	114.94	Полицейский кордон (В-Экс)	Нужно 20 000 ₽
+TRANSIT	ground-zero	streets-of-tarkov	229.60	16.99	65.36	Переход на Улицы Таркова	
+LOCK	ground-zero	door	658199972dc4e60f6d556a2f	Ключ от подсобки на подземной парковке	Подсобка	0	107.05	13.50	50.64
+LOCK	ground-zero	trunk	5448ba0b4bdc2d02308b456c	Ключ от выхода с Завода	Завод	0	80.03	15.74	147.80
+LOCK	ground-zero	trunk	5448ba0b4bdc2d02308b456c	Ключ от выхода с Завода	Завод	0	264.95	17.95	56.14
+LOCK	ground-zero	door	6581998038c79576a2569e11	Ключ от банковской кассы Unity Credit	UC касса	0	58.24	24.50	172.44
+LOCK	ground-zero	door	658199a0490414548c0fa83b	Ключ от туалета в ресторане Horse	Туалет	0	120.07	25.44	149.38
+LOCK	ground-zero	door	658199aa38c79576a2569e13	Ключ от офиса учёных TerraGroup	Офис TerraGroup	0	-17.98	30.71	58.55
+HAZARD	ground-zero	minefield	220.81	15.65	133.91	Минное поле	205.08,130.34 203.12,140.08 236.53,137.47 238.49,127.73
+HAZARD	ground-zero	minefield	222.76	15.65	175.47	Минное поле	183.38,215.47 257.48,210.10 262.15,135.46 188.04,140.84
+HAZARD	ground-zero	minefield	-46.04	33.19	30.50	Минное поле	-49.78,32.59 -42.52,32.07 -42.29,28.41 -49.56,28.94
+HAZARD	ground-zero	minefield	59.83	23.90	170.88	Минное поле	60.48,170.03 58.99,170.23 59.19,171.72 60.68,171.52
+HAZARD	ground-zero	minefield	-46.55	33.28	30.73	Минное поле	-43.70,28.60 -43.70,32.86 -49.40,32.86 -49.40,28.60
+HAZARD	ground-zero	sniper	227.85	27.14	-42.09	Снайперская граница	203.02,-107.96 202.66,23.65 252.69,23.78 253.05,-107.83
+HAZARD	ground-zero	sniper	-88.15	31.41	137.46	Снайперская граница	-152.27,181.74 -23.05,180.28 -24.04,93.18 -153.25,94.64
+HAZARD	ground-zero	sniper	-45.80	31.41	295.74	Снайперская граница	-85.01,315.08 -6.16,314.19 -6.59,276.40 -85.44,277.29
+HAZARD	ground-zero	sniper	-69.20	31.41	289.20	Снайперская граница	-108.31,317.21 -29.46,316.31 -30.09,261.19 -108.94,262.09
+SCENE	ground-zero	Sandbox_high	maps/sandbox_high_preset.bundle
+EXTRACT	ground-zero	c812e0bac1d630c34af374428e34cf10dc344e9b	pmc	151.62	24.66	-97.46	Пункт МЧС	
+EXTRACT	ground-zero	4fdf4eeb9e65607d68760103109e9e72dd5d816e	pmc	25.22	24.51	-79.54	Блокпост Диких (Совм.)	
+EXTRACT	ground-zero	1bb328c35dbf9c2127defe6df5a48c630ece92a1	pmc	-16.12	14.76	335.06	Спуск в подвал в Nakatani	

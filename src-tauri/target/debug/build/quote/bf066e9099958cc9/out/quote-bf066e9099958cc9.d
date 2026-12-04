@@ -1,0 +1,13 @@
+R:\src-tauri\target\debug\build\quote/bf066e9099958cc9\out\quote-bf066e9099958cc9.d: R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\lib.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\ext.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\format.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\ident_fragment.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\to_tokens.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\runtime.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\spanned.rs
+
+R:\src-tauri\target\debug\build\quote/bf066e9099958cc9\out\libquote-bf066e9099958cc9.rlib: R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\lib.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\ext.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\format.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\ident_fragment.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\to_tokens.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\runtime.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\spanned.rs
+
+R:\src-tauri\target\debug\build\quote/bf066e9099958cc9\out\libquote-bf066e9099958cc9.rmeta: R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\lib.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\ext.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\format.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\ident_fragment.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\to_tokens.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\runtime.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\spanned.rs
+
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\lib.rs:
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\ext.rs:
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\format.rs:
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\ident_fragment.rs:
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\to_tokens.rs:
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\runtime.rs:
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\spanned.rs:

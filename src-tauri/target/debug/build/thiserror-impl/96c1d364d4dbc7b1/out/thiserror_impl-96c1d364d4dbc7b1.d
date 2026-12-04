@@ -1,0 +1,17 @@
+R:\src-tauri\target\debug\build\thiserror-impl/96c1d364d4dbc7b1\out\thiserror_impl-96c1d364d4dbc7b1.d: R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\lib.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\ast.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\attr.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\expand.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\fallback.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\fmt.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\generics.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\prop.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\scan_expr.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\unraw.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\valid.rs
+
+R:\src-tauri\target\debug\build\thiserror-impl/96c1d364d4dbc7b1\out\thiserror_impl-96c1d364d4dbc7b1.dll: R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\lib.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\ast.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\attr.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\expand.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\fallback.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\fmt.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\generics.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\prop.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\scan_expr.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\unraw.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\valid.rs
+
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\lib.rs:
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\ast.rs:
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\attr.rs:
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\expand.rs:
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\fallback.rs:
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\fmt.rs:
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\generics.rs:
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\prop.rs:
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\scan_expr.rs:
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\unraw.rs:
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.21\src\valid.rs:
+
+# env-dep:CARGO_PKG_VERSION_PATCH=21

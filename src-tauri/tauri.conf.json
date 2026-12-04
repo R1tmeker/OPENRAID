@@ -1,0 +1,34 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "OpenRaid",
+  "version": "2.0.0",
+  "identifier": "com.openraid.app",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "OpenRaid — помощник для Escape from Tarkov",
+        "width": 1440,
+        "height": 920,
+        "minWidth": 720,
+        "minHeight": 520,
+        "center": true,
+        "decorations": true,
+        "theme": "Dark"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "../data/openraid.ico"
+    ]
+  }
+}

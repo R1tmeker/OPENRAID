@@ -1,0 +1,60 @@
+{
+  "generatedUtc": "2026-12-04 08:16 UTC",
+  "schemaVersion": 2,
+  "sources": {
+    "sptQuests": 504,
+    "tarkovDevPvp": 506,
+    "tarkovDevPve": 502,
+    "unionUniqueIds": 598,
+    "extraFromTarkovDev": 94,
+    "pvpOnlyInTarkovDev": 27,
+    "pveOnlyInTarkovDev": 23
+  },
+  "quests": {
+    "total": 598,
+    "uniqueIds": 598,
+    "withRussianName": 598,
+    "unlocalizedFallback": 0,
+    "withObjectives": 598,
+    "withoutObjectives": 0,
+    "withRequirements": 598,
+    "withWikiUrl": 529,
+    "byLocationKind": {
+      "specificMap": 303,
+      "multiMap": 34,
+      "anyMap": 152,
+      "offRaid": 77,
+      "unknownMap": 32
+    },
+    "prereqCycles": 0
+  },
+  "assets": {
+    "questArt": {
+      "totalQuests": 598,
+      "localValid": 469,
+      "localInvalid": 0,
+      "remoteTarkovDevUrl": 529,
+      "coveredLocalOrRemote": 588,
+      "missingBoth": 10
+    },
+    "maps": {
+      "totalMaps": 10,
+      "floorPngsValid": 43,
+      "floorPngsMissing": [],
+      "thumbsValid": 10,
+      "thumbsMissing": []
+    },
+    "traders": {
+      "total": 11,
+      "valid": 11,
+      "missing": []
+    },
+    "bosses": {
+      "localPortraitsValid": 23
+    },
+    "items": {
+      "totalCatalogItems": 4707,
+      "iconsMode": "on-demand verified cache (assets.tarkov.dev)"
+    }
+  }
+}

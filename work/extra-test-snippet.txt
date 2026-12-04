@@ -1,0 +1,15 @@
+#[cfg(test)]
+mod coverage_tests {
+    use super::*;
+    #[test]
+    fn additional_quests_and_objectives_load_without_duplicates() {
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("data");
+        let data = load_data_store_from(&path);
+        let extra = data.quests.iter().find(|q| q.id == "61e6e60c5ca3b3783662be27").expect("extra quest");
+        assert!(!extra.objectives.is_empty());
+        assert!(extra.requirements.as_ref().map(|r| !r.other_uncertain.is_empty()).unwrap_or(false));
+        let ids: HashSet<_> = data.quests.iter().map(|q| q.id.as_str()).collect();
+        assert_eq!(ids.len(), data.quests.len());
+        assert!(data.quests.len() >= 575);
+    }
+}

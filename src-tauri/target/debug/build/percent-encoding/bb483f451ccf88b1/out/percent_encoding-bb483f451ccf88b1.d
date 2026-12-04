@@ -1,0 +1,8 @@
+C:\Users\vlad-\Documents\Проект по умолчанию\OpenRaid\src-tauri\target\debug\build\percent-encoding/bb483f451ccf88b1\out\percent_encoding-bb483f451ccf88b1.d: c:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\percent-encoding-2.3.2\src\lib.rs c:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\percent-encoding-2.3.2\src\ascii_set.rs
+
+C:\Users\vlad-\Documents\Проект по умолчанию\OpenRaid\src-tauri\target\debug\build\percent-encoding/bb483f451ccf88b1\out\libpercent_encoding-bb483f451ccf88b1.rlib: c:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\percent-encoding-2.3.2\src\lib.rs c:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\percent-encoding-2.3.2\src\ascii_set.rs
+
+C:\Users\vlad-\Documents\Проект по умолчанию\OpenRaid\src-tauri\target\debug\build\percent-encoding/bb483f451ccf88b1\out\libpercent_encoding-bb483f451ccf88b1.rmeta: c:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\percent-encoding-2.3.2\src\lib.rs c:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\percent-encoding-2.3.2\src\ascii_set.rs
+
+c:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\percent-encoding-2.3.2\src\lib.rs:
+c:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\percent-encoding-2.3.2\src\ascii_set.rs:

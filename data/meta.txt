@@ -1,0 +1,9 @@
+version=2
+built=2026-12-04 08:16 UTC
+quests=598
+quests_spt=504
+quests_extra=94
+objectives=1745
+items=4707
+maps=10
+sources=SPT server database, tarkov.dev (PvP + PvE), Tarkov Wiki (on-demand CC BY-SA)

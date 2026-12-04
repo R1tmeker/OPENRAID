@@ -1,0 +1,12 @@
+R:\src-tauri\target\x86_64-pc-windows-gnullvm\debug\build\writeable/8d390da90b49e2d0\out\writeable-8d390da90b49e2d0.d: R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\lib.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\cmp.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\concat.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\impls.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\ops.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\parts_write_adapter.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\replace.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\try_writeable.rs
+
+R:\src-tauri\target\x86_64-pc-windows-gnullvm\debug\build\writeable/8d390da90b49e2d0\out\libwriteable-8d390da90b49e2d0.rmeta: R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\lib.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\cmp.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\concat.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\impls.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\ops.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\parts_write_adapter.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\replace.rs R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\try_writeable.rs
+
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\lib.rs:
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\cmp.rs:
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\concat.rs:
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\impls.rs:
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\ops.rs:
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\parts_write_adapter.rs:
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\replace.rs:
+R:\.cargo-home\registry\src\index.crates.io-1949cf8c6b5b557f\writeable-0.6.4\src\try_writeable.rs:
