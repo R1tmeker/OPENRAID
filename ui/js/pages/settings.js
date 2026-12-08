@@ -1,12 +1,65 @@
 import { esc, invoke, showToast, showModal, closeModal } from '../api.js';
+import { cacheWikiPhotos, wikiPhotoTargets } from '../wiki-offline.js';
 import { applyTheme, saveConfig, switchProfile, updateSidebarFooter, navigate } from '../app.js';
 
 const THEMES = [
-  { key: 'olive', name: 'Олива', desc: 'Классический тактический оливковый', colors: ['#0b0e0a', '#192017', '#acd068'] },
-  { key: 'blackmc', name: 'Чёрный мультикам', desc: 'Тёмный графит и холодный стальной', colors: ['#090b0f', '#171d26', '#88b2d6'] },
-  { key: 'metal', name: 'Металл', desc: 'Оружейная сталь и нейтральный контраст', colors: ['#0e1014', '#1e232c', '#c4cedc'] },
-  { key: 'telnyashka', name: 'Тельняшка', desc: 'Глубокий тёмно-синий и голубой акцент', colors: ['#080c13', '#151f2e', '#56b2f2'] },
+  { key: 'olive', name: 'Олива', desc: 'Тёмный уголь и тёплый янтарный акцент', colors: ['#0b0d0a', '#171b13', '#e0a040'] },
+  { key: 'blackmc', name: 'Чёрный мультикам', desc: 'Тёмный графит и холодный стальной', colors: ['#080a0e', '#141922', '#5a96dc'] },
+  { key: 'metal', name: 'Металл', desc: 'Оружейная сталь и нейтральный контраст', colors: ['#0d0f13', '#1c2027', '#9fb4c8'] },
+  { key: 'telnyashka', name: 'Тельняшка', desc: 'Глубокий тёмно-синий и голубой акцент', colors: ['#070b12', '#121b2b', '#549eee'] },
 ];
+
+function renderWikiDownloader(container, store) {
+  const root = container.querySelector('#st-wiki-offline');
+  if (!root) return;
+  const job = store.wikiPhotoJob ??= { run: null, progress: null, quests: true, exits: true };
+  const quests = root.querySelector('#st-wiki-quests');
+  const exits = root.querySelector('#st-wiki-exits');
+  const start = root.querySelector('#st-wiki-start');
+  const stop = root.querySelector('#st-wiki-stop');
+  const results = root.querySelector('#st-wiki-results');
+  quests.checked = job.quests;
+  exits.checked = job.exits;
+
+  const refresh = () => {
+    if (!root.isConnected) return;
+    quests.disabled = exits.disabled = Boolean(job.run);
+    start.disabled = Boolean(job.run) || (!job.quests && !job.exits);
+    stop.hidden = !job.run;
+    const p = job.progress;
+    if (!p) {
+      const queued = wikiPhotoTargets(store.data, job).length;
+      results.textContent = queued ? `В очереди: ${queued}. Уже сохранённые фото повторно не скачиваются.` : 'Выберите, какие фотографии сохранить.';
+      return;
+    }
+    const label = { running: 'Загрузка', complete: 'Готово', stopped: 'Остановлено', paused: 'Приостановлено' }[p.phase];
+    results.textContent = `${label}: ${p.done} из ${p.total}. С фото: ${p.available}; снимков: ${p.photos}; без фото: ${p.missing}.`
+      + (p.current ? ` Сейчас: ${p.current}.` : '') + (p.reason ? ` ${p.reason}` : '');
+  };
+  job.refreshView = refresh;
+  quests.addEventListener('change', () => { job.quests = quests.checked; job.progress = null; refresh(); });
+  exits.addEventListener('change', () => { job.exits = exits.checked; job.progress = null; refresh(); });
+  stop.addEventListener('click', () => { job.run?.abort(); stop.disabled = true; });
+  start.addEventListener('click', async () => {
+    if (job.run) return;
+    const targets = wikiPhotoTargets(store.data, job);
+    if (!targets.length) return;
+    const controller = new AbortController();
+    job.run = controller;
+    stop.disabled = false;
+    refresh();
+    try {
+      await cacheWikiPhotos(targets, {
+        invoke, signal: controller.signal,
+        report: (progress) => { job.progress = progress; job.refreshView?.(); },
+      });
+    } finally {
+      job.run = null;
+      job.refreshView?.();
+    }
+  });
+  refresh();
+}
 
 export function renderSettings(container, store) {
   const { config, data, appDataDir } = store;
@@ -122,6 +175,18 @@ export function renderSettings(container, store) {
         </div>
       </div>
 
+      <div class="card wiki-offline-card" id="st-wiki-offline">
+        <div class="card-title">Фото Wiki офлайн</div>
+        <div class="card-sub">Фотографии квестов и выходов сохраняются в локальный кэш при открытии. Здесь можно заранее загрузить всё, что доступно из базы.</div>
+        <div class="header-actions">
+          <label><input id="st-wiki-quests" type="checkbox" checked /> Квесты со ссылкой на Wiki</label>
+          <label><input id="st-wiki-exits" type="checkbox" checked /> Выходы</label>
+          <button type="button" class="btn btn-accent" id="st-wiki-start">Скачать фото</button>
+          <button type="button" class="btn" id="st-wiki-stop" hidden>Остановить</button>
+        </div>
+        <div class="muted" id="st-wiki-results" aria-live="polite"></div>
+      </div>
+
       <div class="card">
         <div class="card-title">Горячие клавиши и управление</div>
         <div class="card-sub" style="margin-bottom:12px">Быстрая навигация и инструменты на тактической карте</div>
@@ -193,6 +258,8 @@ export function renderSettings(container, store) {
     showToast('Пути сохранены');
   });
 
+  renderWikiDownloader(container, store);
+
   const fmtMb = (b) => (b / 1048576).toFixed(1) + ' МБ';
   invoke('get_diagnostics').then((d) => {
     const box = container.querySelector('#st-about');
@@ -207,6 +274,10 @@ export function renderSettings(container, store) {
   }).catch(() => {});
 
   const clearCache = async (scope) => {
+    if (scope === 'photos' && store.wikiPhotoJob?.run) {
+      showToast('Сначала остановите загрузку фотографий.');
+      return;
+    }
     try {
       const r = await invoke('clear_media_cache', { scope });
       showToast(`Удалено файлов: ${r.removedFiles}`);

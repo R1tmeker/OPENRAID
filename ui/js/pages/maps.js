@@ -1,7 +1,13 @@
-import { esc, fmtRub, dataUrl, mapThumbUrl, itemIconUrl, questArtUrl, invoke, showModal, showToast, captureScrolls, restoreScrolls, renderQuestPhotos } from '../api.js';
+import { esc, fmtRub, dataUrl, mapThumbUrl, itemIconUrl, questArtUrl, markerIconUrl, mapTextureUrl, invoke, showModal, closeModal, showToast, captureScrolls, restoreScrolls, renderQuestPhotos, renderPhotoGallery } from '../api.js';
+import { connectPositionRoom, leavePositionRoom, liveStatus, publishLivePosition, validateLiveContext } from '../live-positions.js';
+import { ALLY_MARK_KEY, activeAllyMark, allyMarkKey, decodeAllyMark, encodeAllyMark } from '../ally-mark.js';
 import { ICONS } from '../icons.js';
-import { saveConfig, saveState, saveRaidPrep, openQuest, openMap, navigate, setStatus } from '../app.js';
+import { store as appStore, saveConfig, saveState, saveRaidPrep, openQuest, openMap, openItemQuick, openCommandPalette, navigate, setStatus } from '../app.js';
 import { getMapRaidChecklist } from '../raid-checklist.js';
+import { exitKey, getPlanExit, getRaidPlan, plannedMapKey, questOnMap, setPlanMap, setPlanPrepared, setPlanQuest } from '../raid-plan.js';
+
+import { bindCargoControls, cargoItemButton, renderCargoObjectives, renderCargoTabs } from '../raid-cargo.js';
+import { mapDisplayName } from '../raidos/display.js';
 
 let mapUi = {
   search: '',
@@ -19,6 +25,15 @@ let mapUi = {
   routeLegs: [],
   routeRequest: 0,
   routeMapKey: '',
+  routeProfile: '',
+  routePlanScope: false,
+  routeBusy: false,
+  accessByMap: new Map(),
+  routeAccessOpen: false,
+  skippedObjectives: new Set(),
+  routeError: false,
+  mobilePanel: '',
+  canvasCleanup: null,
   hoverInfo: '',
   hoveredMarker: null,
   focusedQuestName: '',
@@ -39,27 +54,269 @@ let mapUi = {
   hudOpacity: 100,
   cleanMap: false,
   cleanMinimap: false,
+  texture: '', // raidos texture theme for the map background ('' = plain #070908)
 };
 
-const RAIDOS_ICON_PATHS = {
-  pmc: 'raidos/markers/01_pmc_extraction.png',
-  coop: 'raidos/markers/03_coop_extraction.png',
-  transit: 'raidos/markers/04_transition.png',
-  boss: 'raidos/markers/08_boss.png',
-  danger: 'raidos/markers/10_danger.png',
-  landmark: 'raidos/markers/11_landmark.png',
-};
+try { mapUi.texture = localStorage.getItem('openraid.map-theme') || ''; } catch {}
 
-const raidosImgs = {};
-function getRaidosImg(key, onLoadCb) {
-  if (raidosImgs[key]) return raidosImgs[key].complete && raidosImgs[key].naturalWidth > 0 ? raidosImgs[key] : null;
-  const img = new Image();
-  img.onload = () => {
-    if (onLoadCb) onLoadCb();
-  };
-  img.src = dataUrl(RAIDOS_ICON_PATHS[key]);
-  raidosImgs[key] = img;
-  return null;
+// Raid OS image cache: each marker/texture loads once, then is reused per frame.
+// Failed or not-yet-ready images return null so vector icons stay as fallback.
+const raidosImages = new Map();
+function raidosImage(url, onReady) {
+  if (!url) return null;
+  let entry = raidosImages.get(url);
+  if (!entry) {
+    entry = { img: new Image(), ready: false, failed: false };
+    entry.img.onload = () => { entry.ready = true; onReady?.(); };
+    entry.img.onerror = () => { entry.failed = true; };
+    entry.img.src = url;
+    raidosImages.set(url, entry);
+  }
+  if (entry.failed || !entry.ready) return null;
+  return entry.img;
+}
+
+const MAP_THEMES = [
+  ['', 'Без темы'],
+  ['background', 'Фон'],
+  ['alcantara-1024', 'Алькантара 1K'],
+  ['alcantara-2048', 'Алькантара 2K'],
+  ['blackmc-2048', 'Black MC 2K'],
+  ['blackmc-4096', 'Black MC 4K'],
+  ['blood-drips', 'Кровь'],
+  ['bloodmoon', 'Кровавая луна'],
+  ['crimson', 'Малин'],
+  ['dark-knight', 'Тёмный рыцарь'],
+  ['glass-bg', 'Стекло'],
+  ['glass-frost', 'Мороз'],
+];
+
+let allyExpiry;
+const allyContext = (store, mapKey) => ({ profile: store.config.activeProfile || 'pvp', mapKey });
+const allyKey = (store, mapKey) => {
+  const { profile } = allyContext(store, mapKey);
+  return allyMarkKey(profile, mapKey);
+};
+function readAlly(store, mapKey) {
+  try { return activeAllyMark(localStorage.getItem(allyKey(store, mapKey)), allyContext(store, mapKey)); }
+  catch { return null; }
+}
+
+function openLiveDialog(container, store, mapKey) {
+  const menu = container.querySelector('[data-ally-menu]');
+  const overlay = !!container.querySelector('.minimap-shell');
+  const room = liveStatus();
+  const context = allyContext(store, mapKey);
+  let savedEndpoint = '';
+  try { savedEndpoint = localStorage.getItem('openraid.position-relay') || ''; } catch {}
+  const body = overlay ? '<p class="muted">Создайте комнату или войдите по приглашению на полной карте. Здесь отметки друга появятся сами.</p>'
+    : room ? `<label class="ally-mark-input">Приглашение для друга<input class="input mono" id="ally-room-invite" readonly value="${esc(room.invite)}"></label>
+        <div class="ally-mark-actions"><button type="button" class="btn" id="ally-room-copy">Скопировать приглашение</button>
+        <button type="button" class="btn btn-bad" id="ally-room-leave">Выйти</button></div>
+        <strong id="ally-room-state" role="status"></strong>
+        <p class="muted">Ваши новые скриншоты отправляют точку в эту комнату. Можно также указать своё место вручную.</p>`
+    : `<form id="ally-room-form" class="ally-mark-dialog">
+        <label class="ally-mark-input">Приглашение друга<input id="ally-room-join" class="input" type="url" autocomplete="off" placeholder="Вставьте приглашение"></label>
+        <button class="btn btn-accent" id="ally-room-join-btn" type="submit">Войти в комнату</button>
+        <label class="ally-mark-input">HTTPS-адрес сервера OpenRaid<input id="ally-room-endpoint" class="input" type="url" autocomplete="off" value="${esc(savedEndpoint)}" placeholder="https://relay.example.com"></label>
+        <button class="btn" id="ally-room-create" type="button">Создать комнату</button>
+        <p class="muted">В комнате на двоих публикуются только координаты новых скриншотов и ручных отметок. Фото, их имена и логи не передаются. Выход или смена карты/режима отключают передачу.</p></form>`;
+  showModal({
+    title: 'Союзник на мини-карте', trapFocus: true, returnFocus: menu,
+    bodyHtml: `<div class="ally-mark-dialog">${body}<div class="muted" id="ally-room-error" role="status"></div></div>`,
+    footerHtml: `<button type="button" class="btn" id="ally-room-offline">Ручные метки без сервера</button>
+      ${room && !overlay ? '<button type="button" class="btn btn-accent" id="ally-room-locate">Отправить свою точку</button>' : ''}`,
+    onMount: (root) => {
+      const result = root.querySelector('#ally-room-error');
+      root.querySelector('#ally-room-offline')?.addEventListener('click', () => openAllyDialog(container, store, mapKey));
+      root.querySelector('#ally-room-leave')?.addEventListener('click', () => {
+        leavePositionRoom();
+        openLiveDialog(container, store, mapKey);
+      });
+      root.querySelector('#ally-room-locate')?.addEventListener('click', () => {
+        mapUi.tool = 'publish-ally';
+        closeModal();
+        updateAllyHint(container);
+      });
+      root.querySelector('#ally-room-copy')?.addEventListener('click', async () => {
+        const input = root.querySelector('#ally-room-invite');
+        try { await navigator.clipboard.writeText(input.value); result.textContent = 'Приглашение скопировано.'; }
+        catch { input.focus(); input.select(); result.textContent = 'Скопируйте выделенную ссылку.'; }
+      });
+      let busy = false;
+      const connect = async (invite, endpoint) => {
+        if (busy) return;
+        busy = true;
+        result.textContent = 'Подключаемся…';
+        try {
+          const outcome = await connectPositionRoom({ ...context, endpoint, invite });
+          if (!outcome) return;
+          if (!invite) { try { localStorage.setItem('openraid.position-relay', endpoint); } catch {} }
+          if (result.isConnected && !root.classList.contains('hidden')) openLiveDialog(container, store, mapKey);
+          else showToast('Комната подключена. Точки скриншотов передаются союзнику.');
+        } catch (error) {
+          if (result.isConnected) result.textContent = error instanceof TypeError ? 'Проверьте адрес сервера или ссылку.' : error.message;
+        } finally { busy = false; }
+      };
+      root.querySelector('#ally-room-form')?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const value = root.querySelector('#ally-room-join').value.trim();
+        if (value) void connect(value, '');
+        else result.textContent = 'Вставьте ссылку, которую прислал друг.';
+      });
+      root.querySelector('#ally-room-create')?.addEventListener('click', () => {
+        const value = root.querySelector('#ally-room-endpoint').value.trim();
+        if (value) void connect('', value);
+        else result.textContent = 'Укажите HTTPS-адрес своего сервера.';
+      });
+      updateRoomStatus(container);
+    },
+  });
+}
+
+function updateRoomStatus(container) {
+  const room = liveStatus();
+  const badge = container.querySelector('[data-ally-menu]');
+  if (badge && !container.querySelector('.minimap-shell')) {
+    badge.classList.toggle('btn-accent', !!room?.connected);
+    badge.textContent = room?.connected ? 'Союзник ●' : 'Союзник';
+  }
+  const state = document.getElementById('ally-room-state');
+  if (state) state.textContent = !room ? '' : !room.connected ? (room.error || 'Подключаемся…') :
+    room.peerConnected ? 'Друг в комнате · передача включена' : 'Передача включена · ждём друга';
+}
+
+function openAllyDialog(container, store, mapKey, generated = '') {
+  const present = readAlly(store, mapKey);
+  const markMenu = container.querySelector('[data-ally-menu]');
+  showModal({
+    title: 'Позиция союзника',
+    trapFocus: true,
+    returnFocus: markMenu,
+    bodyHtml: `<div class="ally-mark-dialog">
+      <p class="muted">Это последняя отметка, не GPS. Код действует 5 минут и содержит только карту, режим, слой, точку и время.</p>
+      ${generated ? `<label class="ally-mark-input">Ваш код для друга<input class="input mono" id="ally-generated" readonly value="${esc(generated)}"></label>
+          <button type="button" class="btn btn-sm" id="ally-copy">Скопировать код</button>` : ''}
+      <form class="ally-mark-dialog" id="ally-import-form">
+        <label class="ally-mark-input">Код позиции друга<input class="input mono" id="ally-input" placeholder="OR-POS1:…" autocomplete="off" spellcheck="false" maxlength="200"></label>
+        <div class="ally-mark-actions"><button type="submit" class="btn btn-accent">Показать метку</button>
+          ${present ? '<button type="button" class="btn" id="ally-clear">Удалить метку</button>' : ''}</div>
+        <div id="ally-error" class="muted" role="status"></div>
+      </form>
+    </div>`,
+    footerHtml: `<button type="button" class="btn" data-ally-pick="ally">Отметить союзника</button>
+      <button type="button" class="btn" data-ally-pick="share-ally">Отметить себя и получить код</button>`,
+    onMount: (root) => {
+      const report = (message) => { root.querySelector('#ally-error').textContent = message; };
+      root.querySelector('#ally-copy')?.addEventListener('click', async () => {
+        const input = root.querySelector('#ally-generated');
+        try {
+          await navigator.clipboard.writeText(input.value);
+          report('Код скопирован.');
+        } catch { input.focus(); input.select(); report('Код выделен. Скопируйте его вручную.'); }
+      });
+      root.querySelector('#ally-import-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        try {
+          const code = root.querySelector('#ally-input').value.trim();
+          const mark = decodeAllyMark(code, allyContext(store, mapKey));
+          const current = readAlly(store, mapKey);
+          if (current && mark.at < current.at) throw new Error('На карте уже есть более свежая метка.');
+          if (mark.floor && !getFloorsForMap(store.data, mapKey).some((f) => f.viewId === mark.floor)) {
+            throw new Error('Слой не найден. Попросите друга открыть ту же версию карты.');
+          }
+          localStorage.setItem(allyKey(store, mapKey), JSON.stringify({ code, source: 'code' }));
+          const currentFloor = ensureFloor(store.config, store.data, mapKey)?.viewId;
+          const otherFloor = currentFloor && currentFloor !== 'sat' && currentFloor !== (mark.floor || 'g');
+          closeModal();
+          drawMap(container, store, mapKey);
+          showToast(otherFloor ? 'Метка сохранена на другом слое карты.' : 'Метка союзника добавлена.');
+        } catch (error) { report(error.message || 'Не удалось сохранить метку.'); }
+      });
+      root.querySelector('#ally-clear')?.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(allyKey(store, mapKey));
+          closeModal();
+          drawMap(container, store, mapKey);
+        } catch { report('Не удалось удалить метку.'); }
+      });
+      root.querySelectorAll('[data-ally-pick]').forEach((button) => button.addEventListener('click', () => {
+        mapUi.tool = button.dataset.allyPick;
+        closeModal();
+        updateAllyHint(container);
+      }));
+    },
+  });
+}
+
+function updateAllyHint(container) {
+  const hint = container.querySelector('[data-ally-hint]');
+  if (!hint) return;
+  const pick = ['ally', 'share-ally', 'publish-ally'].includes(mapUi.tool);
+  hint.hidden = !pick;
+  hint.querySelector('span').textContent = mapUi.tool === 'ally'
+    ? 'Укажите последнюю позицию союзника' : 'Укажите свою позицию на карте';
+}
+
+function renderAllyHint() {
+  return `<div class="map-start-hint ally-mark-hint" data-ally-hint hidden><span role="status"></span>
+    <button type="button" class="btn btn-sm" data-ally-cancel>Отмена</button></div>`;
+}
+
+function bindAllyMap(container, store, mapKey) {
+  container.querySelector('[data-ally-menu]')?.addEventListener('click', () => openLiveDialog(container, store, mapKey));
+  updateRoomStatus(container);
+  container.querySelector('[data-ally-cancel]')?.addEventListener('click', () => {
+    mapUi.tool = 'pan';
+    updateAllyHint(container);
+    container.querySelector('[data-ally-menu]')?.focus();
+  });
+  updateAllyHint(container);
+}
+
+function drawAllyMark(container, store, mapKey, ctx, toScreen) {
+  const canvas = ctx.canvas;
+  const mark = readAlly(store, mapKey);
+  const floor = ensureFloor(store.config, store.data, mapKey);
+  const visible = mark && (!floor || floor.viewId === 'sat' ||
+    (mark.floor ? mark.floor === floor.viewId : floor.viewId === 'g'));
+  delete canvas.dataset.allyMark;
+  const status = container.querySelector('[data-ally-status]');
+  if (status) {
+    status.hidden = !mark;
+    if (mark) {
+      const age = Math.max(0, Math.floor((Date.now() - mark.at) / 1000));
+      status.textContent = `Союзник · ${age < 60 ? 'меньше минуты' : Math.floor(age / 60) + ' мин'}${visible ? '' : ' · др. слой'}`;
+    }
+  }
+  clearTimeout(allyExpiry);
+  if (!mark) return;
+  allyExpiry = setTimeout(() => {
+    if (canvas.isConnected) drawMap(container, store, mapKey);
+  }, Math.max(50, Math.min(30000, mark.at + mark.ttl - Date.now() + 1)));
+  if (!visible) return;
+  const p = toScreen(mark.x, mark.z);
+  if (![p.x, p.y].every(Number.isFinite) || p.x < 0 || p.y < 0 || p.x > canvas.width || p.y > canvas.height) return;
+  canvas.dataset.allyMark = mark.source;
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.strokeStyle = '#09121d';
+  ctx.lineWidth = 3;
+  ctx.fillStyle = '#7fd4ff';
+  ctx.beginPath();
+  ctx.moveTo(0, -11);
+  ctx.lineTo(11, 0);
+  ctx.lineTo(0, 11);
+  ctx.lineTo(-11, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.font = '700 11px Inter, sans-serif';
+  ctx.textAlign = p.x > canvas.width - 75 ? 'right' : 'left';
+  const labelX = ctx.textAlign === 'right' ? -13 : 13;
+  ctx.strokeText('Союзник', labelX, 4);
+  ctx.fillText('Союзник', labelX, 4);
+  ctx.restore();
 }
 
 function getBossThumbUrl(names) {
@@ -131,29 +388,87 @@ function ensureFloor(config, data, mapKey) {
   return sat;
 }
 
+const compactMap = () => window.matchMedia('(max-width: 980px)').matches;
+const mapHelp = () => window.matchMedia('(pointer: coarse)').matches
+  ? 'Проведите для перемещения · сведите или разведите пальцы для зума'
+  : 'Колёсико — зум · ЛКМ — перемещение · ПКМ — задать позицию игрока';
+
+
+export function leaveMap() {
+  mapUi.canvasCleanup?.();
+  mapUi.canvasCleanup = null;
+  if (['ally', 'share-ally', 'publish-ally'].includes(mapUi.tool)) mapUi.tool = 'pan';
+  clearTimeout(allyExpiry);
+  mapUi.routeRequest++;
+  mapUi.routeBusy = false;
+}
+
+function openMapPanel(side) {
+  if (compactMap()) mapUi.mobilePanel = side;
+  else if (side === 'right') mapUi.rightCollapsed = false;
+  else mapUi.leftCollapsed = false;
+}
+
+function resetRoute() {
+  mapUi.routeRequest++;
+  Object.assign(mapUi, {
+    routeStops: [], routeLegs: [], routeTarget: null, routeNoCoords: [],
+    skippedStops: [], skippedObjectives: new Set(), routeBusy: false, routeError: false,
+  });
+}
+
+const stopKey = (s) => JSON.stringify([s.questId, s.objectiveId, s.x, s.z]);
+
+function inPlan(store, mapKey) {
+  return store.mapRaidPlan === true && mapKey === plannedMapKey(store);
+}
+
+function routeQuestIds(store, mapKey) {
+  return inPlan(store, mapKey) ? getRaidPlan(store, mapKey).selectedIds : store.state.selectedRouteQuests || [];
+}
+
+const routeAccessKey = (store, mapKey) => `${store.config.activeProfile || 'pvp'}:${mapKey}`;
+function routeAccess(store, mapKey) {
+  return mapUi.accessByMap.get(routeAccessKey(store, mapKey)) || { keyIds: [], powerOn: false };
+}
+
+function selectRouteExit(store, mapKey, exit) {
+  mapUi.routeTarget = exit || null;
+  if (inPlan(store, mapKey)) {
+    store.raidPrep.selectedExtract = exitKey(exit);
+    saveRaidPrep();
+  }
+}
+
 export function renderMaps(container, store) {
+  mapUi.canvasCleanup?.();
   document.body.classList.toggle('map-clean-active', mapUi.cleanMap);
   const savedScrolls = captureScrolls(container, ['.map-rail-left', '#mp-right-body']);
   const { data, config, state } = store;
   const mapKey = config.lastMap || data.mapOrder[0] || 'customs';
   config.lastMap = mapKey;
-  if (mapUi.routeMapKey && mapUi.routeMapKey !== mapKey) {
-    mapUi.routeRequest++;
-    mapUi.routeStops = [];
-    mapUi.routeLegs = [];
-    mapUi.routeTarget = null;
-    mapUi.skippedStops = [];
-    mapUi.routeNoCoords = [];
-    mapUi.focusedQuestId = '';
-    mapUi.focusedQuestName = '';
-    mapUi.selectedMarker = null;
+  validateLiveContext(allyContext(store, mapKey));
+  const profile = config.activeProfile || 'pvp';
+  const planScope = inPlan(store, mapKey);
+  const wantsAutoRoute = planScope && (store.pendingRaidRoute || !mapUi.routePlanScope || mapUi.routeMapKey !== mapKey || mapUi.routeProfile !== profile);
+  store.pendingRaidRoute = false;
+  if (mapUi.routeMapKey !== mapKey || mapUi.routeProfile !== profile || mapUi.routePlanScope !== planScope) {
+    resetRoute();
+    Object.assign(mapUi, {
+      routeMapKey: mapKey, routeProfile: profile, routePlanScope: planScope, focusedQuestId: '', focusedQuestName: '',
+      selectedMarker: null, hoveredMarker: null, rulerPoints: [], expandedQuestId: '',
+      tool: 'pan', needFit: true, routeAccessOpen: false,
+    });
   }
-  mapUi.routeMapKey = mapKey;
-  if (!mapUi.playerDir && store.state?.playerDir?.[mapKey]) {
-    mapUi.playerDir = store.state.playerDir[mapKey];
-  } else if (!mapUi.playerDir && store.lastScreenshotEvent?.dirX != null && store.lastScreenshotEvent?.dirZ != null) {
-    mapUi.playerDir = { dx: store.lastScreenshotEvent.dirX, dz: store.lastScreenshotEvent.dirZ };
+  if (planScope) mapUi.routeTarget = getPlanExit(store, mapKey);
+  if (wantsAutoRoute) {
+    if (compactMap()) mapUi.needFit = true;
+    mapUi.rightTab = 'route';
+    openMapPanel('right');
+    mapUi.cleanMap = false;
+    document.body.classList.remove('map-clean-active');
   }
+  mapUi.playerDir = state.playerDir?.[mapKey] || null;
   store.state.customPins = store.state.customPins || {};
   mapUi.customPins = store.state.customPins[mapKey] || [];
   const floors = getFloorsForMap(data, mapKey);
@@ -171,20 +486,19 @@ export function renderMaps(container, store) {
     }
   }
 
-  // Quests on current map
-  const mapQuests = data.quests.filter((q) => {
-    if (q.mapKey === mapKey) return true;
-    return (q.objectives || []).some((o) => (o.mapKeys || []).includes(mapKey));
-  });
+  // The plan uses the same eligible quests and picks as Overview and Prep.
+  const selectedIds = new Set(routeQuestIds(store, mapKey));
+  const mapQuests = planScope ? getRaidPlan(store, mapKey).candidates : data.quests.filter((q) => questOnMap(q, mapKey));
+  const localRouteCount = mapQuests.filter((q) => selectedIds.has(q.id)).length;
 
   const filteredQuests = mapQuests.filter((q) => {
     const st = state.questState?.[q.id] || 0;
-    const isRouteSel = state.selectedRouteQuests?.includes(q.id);
-    if (mapUi.questScope === 0 && st !== 1 && st !== 3) return false;
+    const isRouteSel = selectedIds.has(q.id);
+    if (mapUi.questScope === 0 && st !== 1 && st !== 3 && !isRouteSel) return false;
     if (mapUi.questScope === 1 && !isRouteSel) return false;
     if (mapUi.search) {
-      const s = mapUi.search.toLowerCase();
-      if (!q.name.toLowerCase().includes(s) && !q.trader.toLowerCase().includes(s)) return false;
+      const term = mapUi.search.toLowerCase();
+      if (!q.name.toLowerCase().includes(term) && !q.trader.toLowerCase().includes(term)) return false;
     }
     return true;
   });
@@ -195,13 +509,13 @@ export function renderMaps(container, store) {
   ].slice(0, 15) : [];
 
   container.innerHTML = `
-    <div class="map-shell">
-      <aside class="map-rail-left ${mapUi.leftCollapsed || mapUi.cleanMap ? 'collapsed' : ''}">
+    <div class="map-shell" data-mobile-panel="${mapUi.mobilePanel}">
+      <aside id="mp-left-panel" class="map-rail-left ${mapUi.leftCollapsed || mapUi.cleanMap ? 'collapsed' : ''}">
         <input type="search" data-search class="input" id="mp-search" placeholder="Поиск точек и квестов (Ctrl+F)" value="${esc(mapUi.search)}" />
-        ${searchText ? `<div><div class="muted" style="font-size:11px;font-weight:700;margin-bottom:6px">ТОЧКИ НА КАРТЕ · ${pointResults.length}</div>${pointResults.length ? pointResults.map((p, index) => `<button class="list-row" data-search-point="${index}" style="width:100%;text-align:left;padding:7px 8px;background:var(--panel);color:var(--text);font-family:inherit"><span class="badge">${esc(p.kind)}</span><span style="overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</span></button>`).join('') : '<div class="muted" style="font-size:11px">Выходы и ключи не найдены. Задания ищутся справа.</div>'}</div>` : ''}
+        ${searchText ? `<div><div class="map-section-label" style="margin-bottom:6px">ТОЧКИ НА КАРТЕ · ${pointResults.length}</div>${pointResults.length ? pointResults.map((p, index) => `<button class="list-row" data-search-point="${index}" style="width:100%;text-align:left;padding:7px 8px;background:var(--panel);color:var(--text);font-family:inherit"><span class="badge">${esc(p.kind)}</span><span style="overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</span></button>`).join('') : '<div class="muted" style="font-size:11px">Выходы и ключи не найдены. Задания ищутся справа.</div>'}</div>` : ''}
 
         <div>
-          <div class="muted" style="font-size:11px;font-weight:700;margin-bottom:6px;text-transform:uppercase">Локации</div>
+          <div class="map-section-label" style="margin-bottom:6px">Локации</div>
           <div style="display:flex;flex-direction:column;gap:3px">
             ${(data.mapOrder || [])
               .map((mk) => {
@@ -211,7 +525,7 @@ export function renderMaps(container, store) {
                 <button class="list-row ${active ? 'selected' : ''}" data-select-map="${esc(mk)}" style="padding:5px 8px;justify-content:space-between;background:${active ? '' : 'transparent'};border:${active ? '' : 'none'};color:var(--text);font-family:inherit">
                   <span style="display:flex;align-items:center;gap:8px;min-width:0">
                     <img src="${mapThumbUrl(mk)}" style="width:28px;height:20px;border-radius:4px;object-fit:cover;border:1px solid var(--border);flex-shrink:0" onerror="this.style.display='none'" />
-                    <span style="font-weight:${active ? 700 : 500};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(data.mapNames?.[mk] || mk)}</span>
+                    <span style="font-weight:${active ? 700 : 500};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(mapDisplayName(data, mk))}</span>
                   </span>
                   ${cnt > 0 ? `<span class="badge badge-accent">${cnt}</span>` : ''}
                 </button>`;
@@ -222,11 +536,11 @@ export function renderMaps(container, store) {
 
         <div>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-            <span class="muted" style="font-size:11px;font-weight:700;text-transform:uppercase">Слои карты</span>
+            <span class="map-section-label">Слои карты</span>
             <div style="display:flex;gap:3px">
-              <button class="btn btn-sm" data-layer-preset="all" style="height:20px;padding:0 6px;font-size:10px" title="Показать все слои">Всё</button>
-              <button class="btn btn-sm" data-layer-preset="tactical" style="height:20px;padding:0 6px;font-size:10px" title="Только квесты, выходы и боссы">Рейд</button>
-              <button class="btn btn-sm" data-layer-preset="clean" style="height:20px;padding:0 6px;font-size:10px" title="Минимум меток">Чисто</button>
+              <button class="btn btn-sm layer-preset" data-layer-preset="all" title="Показать все слои">Всё</button>
+              <button class="btn btn-sm layer-preset" data-layer-preset="tactical" title="Только квесты, выходы и боссы">Рейд</button>
+              <button class="btn btn-sm layer-preset" data-layer-preset="clean" title="Минимум меток">Чисто</button>
             </div>
           </div>
           <div class="chips" style="gap:5px">
@@ -243,9 +557,16 @@ export function renderMaps(container, store) {
             ]
               .map(
                 ([prop, label, dot]) =>
-                  `<button class="chip ${config[prop] ? 'active' : ''}" data-layer="${prop}" style="height:25px;font-size:11.5px;padding:0 9px"><span style="width:7px;height:7px;border-radius:50%;background:${dot};flex-shrink:0"></span>${label}</button>`
+                  `<button class="chip layer-chip ${config[prop] ? 'active' : ''}" data-layer="${prop}"><span class="layer-dot" style="background:${dot}"></span>${label}</button>`
               )
               .join('')}
+          </div>
+
+          <div style="margin-top:8px">
+            <div class="map-section-label" style="margin-bottom:6px">Тема фона</div>
+            <div class="map-theme-grid">
+              ${MAP_THEMES.map(([key, label]) => `<button class="theme-pick ${mapUi.texture === key ? 'active' : ''}" data-map-theme="${key}" title="Тема подложки карты: ${label}"><span class="theme-pick-preview" style="${key ? `background-image:url('${mapTextureUrl(key)}')` : ''}"></span><span class="theme-pick-label">${label}</span></button>`).join('')}
+            </div>
           </div>
         </div>
 
@@ -274,15 +595,18 @@ export function renderMaps(container, store) {
 
       <section class="map-center">
         <div class="map-topbar">
-          <button class="icon-btn" id="mp-toggle-left" title="Скрыть/показать панель локаций">
+          <button class="icon-btn" id="mp-toggle-left" aria-controls="mp-left-panel" aria-expanded="${compactMap() ? mapUi.mobilePanel === 'left' : !mapUi.leftCollapsed && !mapUi.cleanMap}" title="Скрыть/показать панель локаций">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
           </button>
-          <strong style="font-size:14px;white-space:nowrap">${esc(data.mapNames?.[mapKey] || mapKey)}</strong>
-          <div class="tabs" style="padding:2px;gap:2px;margin-left:4px">
+          <strong style="font-size:14px;white-space:nowrap">${esc(mapDisplayName(data, mapKey))}</strong>
+          <button type="button" class="icon-btn" id="mp-item-search" aria-label="Быстрый поиск предмета" title="Быстрый поиск предмета (Ctrl+K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+          </button>
+          <div class="tabs map-mode" style="padding:2px;gap:2px;margin-left:4px">
             <button class="tab-btn ${mapUi.mode === 'preraid' ? 'active' : ''}" data-map-mode="preraid" style="height:24px;padding:0 9px;font-size:11px">До рейда</button>
             <button class="tab-btn ${mapUi.mode === 'inraid' ? 'active' : ''}" data-map-mode="inraid" style="height:24px;padding:0 9px;font-size:11px">В рейде</button>
           </div>
-          <div class="chips" style="margin-left:4px;flex-wrap:wrap">
+          <div class="chips map-floors" style="margin-left:4px;flex-wrap:wrap">
             ${floors
               .map(
                 (f, idx) =>
@@ -290,48 +614,55 @@ export function renderMaps(container, store) {
               )
               .join('')}
           </div>
-          <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
+          <div class="map-tools">
             <button class="btn btn-sm ${mapUi.tool === 'ruler' ? 'tool-active' : ''}" id="mp-tool-ruler" title="Линейка — замер дистанции (R)">${ICONS.ruler}</button>
             <button class="btn btn-sm ${mapUi.tool === 'pin' ? 'tool-active' : ''}" id="mp-tool-pin" title="Тактическая метка (P или Shift+ЛКМ)">${ICONS.pin}</button>
             <button class="icon-btn" id="mp-zoom-out" title="Отдалить (−)" style="width:28px;height:28px">−</button>
             <button class="icon-btn" id="mp-zoom-in" title="Приблизить (+)" style="width:28px;height:28px">+</button>
             <button class="btn btn-sm" id="mp-fit-btn">Вписать</button>
-            <button class="btn btn-sm" id="mp-build-route">Маршрут (${state.selectedRouteQuests?.length || 0})</button>
-            ${(state.selectedRouteQuests?.length || 0) > 0 ? `<button class="icon-btn" id="mp-clear-route-top" title="Сбросить маршрут" style="width:26px;height:26px;font-size:10px">✕</button>` : ''}
+            <button class="btn btn-sm" id="mp-build-route">Маршрут (${localRouteCount})</button>
+            ${(localRouteCount > 0 || mapUi.routeTarget) ? `<button class="icon-btn" id="mp-clear-route-top" title="Сбросить маршрут">${ICONS.close}</button>` : ''}
             <button class="btn btn-sm btn-accent" id="mp-open-prep">Подготовка →</button>
+            <button type="button" class="btn btn-sm" data-ally-menu title="Добавить последнюю позицию союзника">Союзник</button>
             <button class="btn btn-sm" id="mp-minimap-btn" title="Открыть отдельную мини-карту поверх игры (Alt+N)">${ICONS.minimap} Мини-карта</button>
             <button class="btn btn-sm ${mapUi.cleanMap ? 'btn-accent' : ''}" id="mp-clean-map" title="Скрыть панели и оставить больше места карте">${mapUi.cleanMap ? 'Вернуть панели' : 'Чистая карта'}</button>
             <button class="icon-btn" id="mp-fullscreen-btn" title="На весь экран (F11)">${ICONS.fullscreen}</button>
-            <button class="icon-btn" id="mp-toggle-right" title="Скрыть/показать панель квестов">
+            <button class="icon-btn" id="mp-toggle-right" aria-controls="mp-right-panel" aria-expanded="${compactMap() ? mapUi.mobilePanel === 'right' : !mapUi.rightCollapsed && !mapUi.cleanMap}" title="Скрыть/показать панель квестов">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
             </button>
           </div>
         </div>
 
         <div class="map-canvas-wrap" id="mp-canvas-wrap">
-          <canvas id="mp-canvas"></canvas>
+          <canvas id="mp-canvas" aria-label="Интерактивная карта: ${esc(mapDisplayName(data, mapKey))}"></canvas>
+          <div class="map-message" id="mp-image-status" aria-live="polite" hidden></div>
+          ${renderAllyHint()}
+          <span class="ally-mark-status map-ally-caption" data-ally-status hidden></span>
+          ${mapUi.tool === 'start' ? '<div class="map-start-hint" role="status">Нажмите на карту, чтобы поставить старт</div>' : ''}
+          <button type="button" class="map-panel-backdrop" id="mp-close-panel" aria-label="Закрыть панель"></button>
           <div id="mp-tooltip" class="map-tooltip hidden"></div>
           ${mapUi.mode === 'inraid' ? renderInRaidHud(store, mapKey) : ''}
         </div>
 
         <div class="map-bottombar">
-          <span id="mp-hover-info">${esc(mapUi.hoverInfo || 'Колёсико — зум · ЛКМ — перемещение · ПКМ — задать позицию игрока')}</span>
+          <span id="mp-hover-info">${esc(mapUi.hoverInfo || mapHelp())}</span>
           <span class="mono" id="mp-zoom-label">${Math.round(mapUi.zoom * 100)}%</span>
         </div>
       </section>
 
-      <aside class="map-rail-right ${mapUi.rightCollapsed || mapUi.cleanMap ? 'collapsed' : ''}">
+      <aside id="mp-right-panel" class="map-rail-right ${mapUi.rightCollapsed || mapUi.cleanMap ? 'collapsed' : ''}">
+        ${planScope ? '<div class="map-plan-label"><span class="badge badge-accent">Следующий рейд</span><button type="button" class="btn btn-sm" id="mp-back-plan">К плану</button></div>' : ''}
         <div style="padding:10px;border-bottom:1px solid var(--border)">
           <div class="tabs" style="width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))">
             <button class="tab-btn ${mapUi.rightTab === 'quests' ? 'active' : ''}" data-rtab="quests" style="justify-content:center">Квесты</button>
-            <button class="tab-btn ${mapUi.rightTab === 'bring' ? 'active' : ''}" data-rtab="bring" style="justify-content:center">Взять</button>
+            <button class="tab-btn ${mapUi.rightTab === 'bring' ? 'active' : ''}" data-rtab="bring" style="justify-content:center">Предметы</button>
             <button class="tab-btn ${mapUi.rightTab === 'route' ? 'active' : ''}" data-rtab="route" style="justify-content:center">Маршрут</button>
             <button class="tab-btn ${mapUi.rightTab === 'details' ? 'active' : ''}" data-rtab="details" style="justify-content:center">Детали</button>
           </div>
         </div>
 
         <div style="flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px" id="mp-right-body">
-          ${renderRightPanel(store, mapKey, filteredQuests)}
+          ${renderRightPanel(store, mapKey, filteredQuests, selectedIds)}
         </div>
       </aside>
     </div>
@@ -340,6 +671,14 @@ export function renderMaps(container, store) {
   bindMapEvents(container, store, mapKey, curFloor, floors, pointResults);
   loadAndDrawMap(container, store, mapKey, curFloor);
   restoreScrolls(container, savedScrolls);
+  if (wantsAutoRoute) {
+    const request = mapUi.routeRequest;
+    queueMicrotask(() => {
+      if (store.currentPage === 'maps' && store.config.lastMap === mapKey && inPlan(store, mapKey) && request === mapUi.routeRequest) {
+        buildRoute(container, store, mapKey);
+      }
+    });
+  }
 }
 
 function fmtTimer(sec) {
@@ -355,15 +694,15 @@ function renderInRaidHud(store, mapKey) {
   let nearestHtml = '<div class="muted" style="font-size:11px">ПКМ по карте или сделайте скриншот для расчёта выходов</div>';
   if (player && extracts.length) {
     const withDist = extracts
-      .map((ex) => ({ ex, dist: Math.round(Math.hypot(ex.x - player.x, ex.z - player.z)) }))
+      .map((ex, index) => ({ ex, index, dist: Math.round(Math.hypot(ex.x - player.x, ex.z - player.z)) }))
       .sort((a, b) => a.dist - b.dist)
       .slice(0, 3);
     nearestHtml = `
       <div class="map-hud-extracts">
         ${withDist
           .map(
-            ({ ex, dist }) => `
-          <div class="map-hud-extract" data-hud-extract="${esc(ex.name)}" title="Нажмите, чтобы проложить маршрут">
+            ({ ex, index, dist }) => `
+          <div class="map-hud-extract" data-hud-extract="${index}" title="Нажмите, чтобы проложить маршрут">
             <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ex.name)}</span>
             <span class="mono badge badge-good" style="font-size:10.5px">${dist} м</span>
           </div>`
@@ -378,9 +717,9 @@ function renderInRaidHud(store, mapKey) {
         <span class="badge badge-accent">В РЕЙДЕ</span>
         <span class="map-hud-timer" id="mp-hud-timer" style="${mapUi.raidTimerCountdown && mapUi.raidTimerSec <= 300 ? 'color:var(--bad)' : ''}">${fmtTimer(mapUi.raidTimerSec)}</span>
         <div style="display:flex;gap:3px">
-          <button class="btn btn-sm" id="mp-hud-ss" style="height:24px;padding:0 6px" title="Обновить позицию из последнего скриншота">⟳</button>
-          <button class="btn btn-sm" id="mp-timer-toggle" style="height:24px;padding:0 6px">${mapUi.raidTimerRunning ? '⏸' : '▶'}</button>
-          <button class="btn btn-sm" id="mp-timer-reset" style="height:24px;padding:0 6px" title="Сброс таймера">↺</button>
+          <button class="btn btn-sm" id="mp-hud-ss" style="height:24px;padding:0 6px" title="Обновить позицию из последнего скриншота">${ICONS.refresh}</button>
+          <button class="btn btn-sm" id="mp-timer-toggle" style="height:24px;padding:0 6px" title="Таймер рейда">${mapUi.raidTimerRunning ? ICONS.pause : ICONS.play}</button>
+          <button class="btn btn-sm" id="mp-timer-reset" style="height:24px;padding:0 6px" title="Сброс таймера">${ICONS.refresh}</button>
         </div>
       </div>
       <div style="display:flex;gap:4px">
@@ -407,22 +746,34 @@ function renderInRaidHud(store, mapKey) {
   `;
 }
 
-function renderRightPanel(store, mapKey, filteredQuests) {
+function renderRightPanel(store, mapKey, filteredQuests, selectedIds) {
   const { data, state } = store;
 
   if (mapUi.rightTab === 'bring') {
-    const { items, questCount } = getMapRaidChecklist(data, state, mapKey);
+    const chosen = selectedIds;
+    const planScope = inPlan(store, mapKey);
+    const selected = planScope || Boolean(mapUi.routeTarget) || data.quests.some((q) => chosen.has(q.id) && questOnMap(q, mapKey));
+    const plan = planScope ? getRaidPlan(store, mapKey, { excluded: mapUi.skippedObjectives }) : null;
+    const { items, questCount, exitCondition, lootStages } = plan ? { ...plan, questCount: plan.quests.length }
+      : getMapRaidChecklist(data, state, mapKey, { selected, excluded: mapUi.skippedObjectives, exit: mapUi.routeTarget, profile: store.config.activeProfile });
     const prepared = new Set(store.raidPrep.preparedKeys || []);
-    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong>Взять в рейд</strong><span class="badge">${questCount} заданий</span></div>
-      <div class="muted" style="font-size:11.5px;line-height:1.45">По незавершённым целям активных заданий этой локации. Ключи и предметы установки проверьте перед рейдом; данные могут быть неполными.</div>
-      ${items.length ? items.map((item) => {
+    const stage = store.raidCargoStage || 'carry';
+    return `<div class="map-cargo-heading"><strong>Предметы рейда</strong><span class="badge">${questCount} заданий</span></div>
+      ${renderCargoTabs(items.length, lootStages, stage)}
+      ${stage !== 'carry' ? renderCargoObjectives(lootStages[stage], data, stage)
+        : items.length ? items.map((item) => {
         const info = data.items?.[item.itemId];
-        const preparedKey = `map:${mapKey}:${item.key}`;
-        return `<label class="card-alt" style="display:flex;align-items:flex-start;gap:8px;padding:9px;cursor:pointer"><input type="checkbox" data-map-prepared="${esc(preparedKey)}" ${prepared.has(preparedKey) ? 'checked' : ''} style="margin-top:5px" />
-          <img src="${itemIconUrl(item.itemId)}" alt="" style="width:34px;height:34px;object-fit:contain;border-radius:6px;background:var(--bg);flex-shrink:0" onerror="this.style.display='none'" />
-          <span style="min-width:0;flex:1"><span class="muted" style="font-size:10px">${esc(item.category)}</span><br><strong style="font-size:12px">${esc(info?.name || info?.shortName || item.itemId)}</strong><br><span class="muted" style="font-size:11px">${esc(item.quests.join(' · '))}</span></span><span class="badge ${item.estimated ? 'badge-warn' : 'badge-accent'}" title="${item.estimated ? 'Ориентировочное количество: проверьте условия и наличие предмета в игре' : 'По незавершённым целям на выбранной карте'}">${item.estimated ? '≈ ' : ''}×${item.count}</span></label>`;
-      }).join('') : `<div class="card-alt muted" style="font-size:12px">${questCount ? 'Для этих целей в базе нет подтверждённых ключей или предметов установки.' : 'На этой локации нет активных заданий с известной привязкой.'}</div>`}
-      <div class="muted" style="font-size:11px;line-height:1.4">Количество рассчитано по незавершённым целям. ≈ — ориентировочно: проверьте условия и альтернативные ключи. Отметки сохраняются для каждой карты и режима.</div>`;
+        const preparedKey = item.storageKey || `map:${mapKey}:${item.key}`;
+        return `<div class="next-raid-row map-cargo-row">
+          <label><input type="checkbox" data-map-prepared="${esc(preparedKey)}" ${(item.prepared ?? prepared.has(preparedKey)) ? 'checked' : ''} />
+          <img src="${itemIconUrl(item.itemId)}" alt="" loading="lazy" onerror="this.hidden=true" />
+          <span><small>${esc(item.category)}</small><strong>${esc(info?.name || info?.shortName || item.itemId)}</strong><small>${esc(item.quests.join(' · '))}</small></span></label>
+          <div class="next-raid-quantity"><span class="badge ${item.estimated ? 'badge-warn' : 'badge-accent'}">${item.estimated ? '≈ ' : ''}×${item.count}</span>
+          ${cargoItemButton(item.itemId, data, { compact: true })}</div>
+        </div>`;
+      }).join('') : '<div class="cargo-empty muted">Для этих целей в базе нет ключей или предметов для установки.</div>'}
+      ${exitCondition ? `<div class="card-alt" id="mp-checklist-exit"><strong style="font-size:12px">Выход: ${esc(exitCondition.name)}</strong><div class="muted" style="font-size:12px">${esc(exitCondition.text)}</div></div>` : ''}
+      ${stage === 'carry' ? '<div class="muted" style="font-size:11px">≈ — ориентировочное количество. Отметки хранятся для карты и режима.</div>' : ''}`;
   }
 
   if (mapUi.rightTab === 'quests') {
@@ -440,25 +791,28 @@ function renderRightPanel(store, mapKey, filteredQuests) {
         filteredQuests.length
           ? filteredQuests
               .map((q) => {
-                const inRoute = state.selectedRouteQuests?.includes(q.id);
+                const inRoute = selectedIds.has(q.id);
                 const st = state.questState?.[q.id] || 0;
                 const ptsCount = (data.objectivePoints || []).filter((p) => p.mapKey === mapKey && p.questId === q.id).length;
                 const isFocused = mapUi.focusedQuestName && mapUi.focusedQuestName.toLowerCase() === q.name.toLowerCase();
                 return `
-              <div class="card-alt" style="padding:8px 10px;border-color:${isFocused ? 'var(--warn)' : 'var(--border)'}"><div style="display:flex;align-items:center;gap:8px">
-                <input type="checkbox" data-route-q="${esc(q.id)}" ${inRoute ? 'checked' : ''} title="Включить в маршрут" />
-                <div style="min-width:0;flex:1;cursor:pointer" data-expand-q="${esc(q.id)}" title="Раскрыть цели задания">
-                  <div style="font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(q.name)}</div>
-                  <div class="muted" style="font-size:11px;display:flex;align-items:center;gap:6px;margin-top:2px">
-                    <span>${esc(q.trader)}</span>
-                    ${ptsCount > 0 ? `<span class="badge badge-warn" style="padding:0 5px;font-size:10px">📍 ${ptsCount}</span>` : `<span class="badge" style="padding:0 5px;font-size:10px">Вся карта</span>`}
+              <div class="quest-entry">
+                <div class="list-row quest-row ${isFocused ? 'quest-row--focused' : ''}">
+                  <input type="checkbox" data-route-q="${esc(q.id)}" ${inRoute ? 'checked' : ''} title="Включить в маршрут" />
+                  <div class="quest-row-body" data-expand-q="${esc(q.id)}" title="Раскрыть цели задания">
+                    <div class="quest-row-head"><span class="quest-name">${esc(q.name)}</span></div>
+                    <div class="quest-meta">
+                      <span>${esc(q.trader)}</span>
+                      ${ptsCount > 0 ? `<span class="badge badge-warn">${ICONS.pin} ${ptsCount}</span>` : `<span class="badge">Вся карта</span>`}
+                    </div>
                   </div>
+                  <button class="icon-btn" data-goto-q="${esc(q.id)}" title="Показать цель на карте">${ICONS.crosshair}</button>
                 </div>
-                <button class="btn btn-sm" data-goto-q="${esc(q.id)}" title="Показать цель на карте">⌖</button>
-              </div>${mapUi.expandedQuestId === q.id ? `<div style="padding:9px 0 0 22px;display:flex;flex-direction:column;gap:6px">${(q.objectives || []).length ? (q.objectives || []).map((o) => { const count = Math.max(1, o.count || 1); const value = state.objectiveState?.[`${q.id}.${o.id}`] || 0; return `<div style="font-size:11.5px;line-height:1.4;color:var(--muted)">${value >= count ? '✓' : '○'} ${esc(o.text || 'Цель')} ${count > 1 ? `<span class="badge">${Math.min(value,count)}/${count}</span>` : ''}</div>`; }).join('') : '<span class="muted">Цели отсутствуют в базе</span>'}<button class="btn btn-sm" data-open-quest="${esc(q.id)}" style="align-self:flex-start">Подробнее о задании</button></div>` : ''}</div>`;
+                ${mapUi.expandedQuestId === q.id ? `<div class="quest-objectives">${(q.objectives || []).length ? (q.objectives || []).map((o) => { const count = Math.max(1, o.count || 1); const value = state.objectiveState?.[`${q.id}.${o.id}`] || 0; const done = value >= count; return `<div class="quest-objective ${done ? 'quest-objective--done' : ''}">${done ? ICONS.check : ICONS.circle} <span>${esc(o.text || 'Цель')}</span> ${count > 1 ? `<span class="badge">${Math.min(value, count)}/${count}</span>` : ''}</div>`; }).join('') : '<span class="muted">Цели отсутствуют в базе</span>'}<button class="btn btn-sm quest-objectives-open" data-open-quest="${esc(q.id)}">Подробнее о задании</button></div>` : ''}
+              </div>`;
               })
               .join('')
-          : '<div class="muted" style="padding:12px">Нет квестов по выбранному фильтру</div>'
+          : '<div class="map-empty">Нет квестов по выбранному фильтру</div>'
       }
     `;
   }
@@ -467,47 +821,72 @@ function renderRightPanel(store, mapKey, filteredQuests) {
     const extracts = data.extracts?.[mapKey] || [];
     const totalDist = mapUi.routeLegs.reduce((acc, l) => acc + (l.distanceMeters || 0), 0);
     const warnings = [...new Set(mapUi.routeLegs.flatMap((leg) => leg.warnings || []))];
-    const estimated = mapUi.routeLegs.some((leg) => leg.isStraightEstimate);
+    const estimated = mapUi.routeLegs.some((leg) => leg.isStraightEstimate || leg.hasUnverifiedSegments ||
+      leg.segments?.some((part) => part.kind !== 'mapped'));
+    const mapped = mapUi.routeLegs.some((leg) => leg.usesMappedPassage || leg.segments?.some((part) => part.kind === 'mapped'));
+    const mappedNames = [...new Set(mapUi.routeLegs.flatMap((leg) => (leg.segments || [])
+      .filter((part) => part.kind === 'mapped' && part.passageLabel).map((part) => part.passageLabel)))];
+    const access = routeAccess(store, mapKey);
+    const routeKeys = [...new Map((data.locks?.[mapKey] || []).filter((lk) => lk.keyId)
+      .map((lk) => [lk.keyId, lk.keyName || lk.keyShort || lk.keyId])).entries()]
+      .sort((a, b) => a[1].localeCompare(b[1], 'ru'));
+    const player = state.player?.[mapKey];
+    const startText = mapUi.tool === 'start' ? 'Нажмите на карту' : player ? 'Перенести старт' : 'Указать старт';
+    const targetRequirement = mapUi.routeTarget?.requirement?.trim();
     return `
       <div>
-        <div class="muted" style="font-size:11px;margin-bottom:4px">Целевой выход</div>
+        <label class="muted" for="mp-route-extract" style="display:block;font-size:11px;margin-bottom:4px">Целевой выход</label>
         <select class="select" id="mp-route-extract" style="width:100%">
           <option value="">Без выхода</option>
           ${extracts
             .map(
-              (ex) =>
-                `<option value="${esc(ex.name)}" ${mapUi.routeTarget?.name === ex.name ? 'selected' : ''}>${esc(ex.name)} (${esc(ex.faction)})</option>`
+              (ex, index) =>
+                `<option value="${index}" ${mapUi.routeTarget === ex ? 'selected' : ''}>${esc(ex.name)} (${esc(ex.faction)})</option>`,
             )
             .join('')}
         </select>
       </div>
+      <details class="card-alt route-access" id="mp-route-access" ${mapUi.routeAccessOpen ? 'open' : ''}>
+        <summary>Условия прохода</summary>
+        <p class="muted">Укажите только то, что есть в этом рейде. Приложение не определяет состояние дверей и питания в игре.</p>
+        <label><input type="checkbox" id="mp-route-power" ${access.powerOn ? 'checked' : ''}> Питание включено</label>
+        ${routeKeys.length ? `<div class="route-key-list" aria-label="Ключи с собой">${routeKeys.map(([id, name]) =>
+          `<label><input type="checkbox" data-route-key value="${esc(id)}" ${access.keyIds.includes(id) ? 'checked' : ''}> ${esc(name)}</label>`).join('')}</div>` : ''}
+      </details>
+      ${targetRequirement ? `<div class="card-alt muted" style="font-size:12px">Условие выхода: ${esc(targetRequirement)}</div>` : ''}
+      <button class="btn btn-sm ${mapUi.tool === 'start' ? 'btn-accent' : ''} ${mapUi.routeBusy ? 'loading' : ''}" id="mp-route-start" aria-pressed="${mapUi.tool === 'start'}">${startText}</button>
+      ${mapUi.routeBusy ? '<div class="muted" role="status">Строим маршрут…</div>' : ''}
+      ${mapUi.routeError ? '<div class="card-alt" role="alert">Маршрут не рассчитан. Нажмите «Маршрут», чтобы повторить.</div>' : ''}
       <div style="display:flex;justify-content:space-between;align-items:center">
         <span class="muted">Остановок: <strong>${mapUi.routeStops.length}</strong></span>
-        <span class="mono badge badge-accent">${Math.round(totalDist)} м</span>
+        <span class="mono badge badge-accent">${mapUi.routeLegs.length ? `${estimated ? '≈ ' : ''}${Math.round(totalDist)} м` : '—'}</span>
       </div>
-      ${mapUi.routeStops.length && !state.player?.[mapKey] ? '<div class="card-alt muted" style="font-size:11.5px">Начальная позиция не указана: порядок начинается с первой цели. Укажите её правой кнопкой на карте.</div>' : ''}
-      ${mapUi.routeLegs.length ? '<div class="muted" style="font-size:11px">Маршрут ориентировочный: проверяйте проходы, этажи и опасности в игре.</div>' : ''}
-      ${estimated ? '<div class="card-alt" style="font-size:11.5px;color:var(--warn)">Некоторые участки показаны по прямой: проход и опасности не проверены.</div>' : ''}
-      ${warnings.length ? `<div class="card-alt" style="font-size:11.5px;color:var(--warn)">${warnings.map((w) => `<div>⚠ ${esc(w)}</div>`).join('')}</div>` : ''}
+      ${!player && (mapUi.routeStops.length || mapUi.routeTarget) ? '<div class="card-alt muted" style="font-size:11.5px">Старт не задан. Укажите его на карте, чтобы добавить путь до первой точки.</div>' : ''}
+      ${mapUi.routeLegs.length ? '<div class="muted" style="font-size:11px">Маршрут в проекции сверху. Переходы между этажами не рассчитаны.</div>' : ''}
+      ${mapUi.routeLegs.length && store.config.lastFloor !== 'sat' && (data.floors?.[mapKey] || []).some((f) => f.viewId === 'sat') ? '<button id="mp-route-overview" class="btn btn-sm">Показать маршрут на спутниковой карте</button>' : ''}
+      ${mapped ? `<div class="card-alt route-mapped-note"><strong>Сплошная линия: размеченный проход</strong>
+        <div class="muted">${mappedNames.length ? esc(mappedNames.join(' · ')) : 'Пилотная разметка по карте'}. Не проверено в игре.</div></div>` : ''}
+      ${estimated ? '<div class="card-alt route-estimated">Пунктир: ориентир, а не гарантированный проход.</div>' : ''}
+      ${warnings.length ? `<div class="card-alt route-warnings">${warnings.map((w) => `<div class="route-warning">${ICONS.warning}<span>${esc(w)}</span></div>`).join('')}</div>` : ''}
       ${
         mapUi.routeStops.length
           ? mapUi.routeStops
               .map(
                 (stop, i) => `
-            <div class="card-alt card-interactive" data-route-stop-idx="${i}" style="padding:8px 10px">
-              <div style="display:flex;align-items:center;gap:6px">
+            <div class="card-alt card-interactive route-stop" data-route-stop-idx="${i}">
+              <div class="route-stop-head">
                 <span class="badge badge-accent">${i + 1}</span>
-                <strong style="font-size:12.5px;flex:1">${esc(stop.title)}</strong>
-                <button class="icon-btn" data-route-skip="${i}" title="Исключить остановку" style="width:22px;height:22px;font-size:10px">✕</button>
+                <strong class="route-stop-title">${esc(stop.title)}</strong>
+                <button class="icon-btn route-stop-skip" data-route-skip="${i}" title="Исключить остановку">${ICONS.close}</button>
               </div>
-              <div class="muted" style="font-size:11.5px;margin-top:4px">${esc(stop.text)}</div>
+              <div class="muted route-stop-text">${esc(stop.text)}</div>
             </div>`
               )
               .join('')
-          : '<div class="muted" style="padding:12px">Отметьте квесты во вкладке «Квесты» и нажмите «Маршрут»</div>'
+          : (!mapUi.routeTarget && !mapUi.routeBusy ? '<div class="map-empty">Выберите квесты или укажите старт и выход.</div>' : '')
       }
       ${(mapUi.skippedStops || []).length ? '<button class="btn btn-sm" id="mp-route-unskip">Вернуть исключённые остановки</button>' : ''}
-      ${(mapUi.routeNoCoords || []).length ? `<div class="card-alt"><div class="muted" style="font-size:11px;font-weight:700;margin-bottom:4px">Без координат на этой карте (выполняются везде или данных нет)</div>${mapUi.routeNoCoords.map((n) => `<div style="font-size:12px">• ${esc(n.name)}</div>`).join('')}</div>` : ''}
+      ${(mapUi.routeNoCoords || []).length ? `<div class="card-alt"><div class="map-section-label" style="margin-bottom:4px">Без координат на этой карте (выполняются везде или данных нет)</div>${mapUi.routeNoCoords.map((n) => `<div class="route-no-coords">• ${esc(n.name)}</div>`).join('')}</div>` : ''}
     `;
   }
 
@@ -515,7 +894,7 @@ function renderRightPanel(store, mapKey, filteredQuests) {
   const sel = mapUi.selectedMarker;
   if (!sel) {
     const reqKeys = new Set();
-    for (const qid of state.selectedRouteQuests || []) {
+    for (const qid of selectedIds) {
       const q = data.quests.find((x) => x.id === qid);
       if (!q) continue;
       for (const obj of q.objectives || []) {
@@ -560,20 +939,26 @@ function renderRightPanel(store, mapKey, filteredQuests) {
     </div>
     ${
       objKey
-        ? `<button class="btn ${objDone ? 'btn-good' : 'btn-accent'}" id="mp-det-complete-obj">${objDone ? '✓ Цель выполнена' : '✓ Отметить цель выполненной'}</button>`
+        ? `<button class="btn ${objDone ? 'btn-good' : 'btn-accent'}" id="mp-det-complete-obj">${objDone ? `${ICONS.check} Цель выполнена` : `${ICONS.check} Отметить цель выполненной`}</button>`
         : ''
     }
       ${sel.questId ? `<div id="mp-det-wiki-photos" style="margin-top:8px"></div>` : ''}
       ${sel.isExtract ? `<div class="card-alt" id="mp-det-extract-photos" style="margin-top:8px"><span class="muted">Загрузка фото выхода…</span></div>` : ''}
     ${sel.questId ? `<button class="btn" id="mp-det-open-q">Открыть квест</button>` : ''}
     ${sel.isExtract ? `<button class="btn btn-accent" id="mp-det-set-extract">Выбрать как целевой выход</button>` : ''}
-    ${sel.targetMapKey ? `<button class="btn btn-accent" id="mp-det-goto-map" data-target-map="${esc(sel.targetMapKey)}">Перейти на карту: ${esc(data.mapNames?.[sel.targetMapKey] || sel.targetMapKey)} →</button>` : ''}
+    ${sel.targetMapKey ? `<button class="btn btn-accent" id="mp-det-goto-map" data-target-map="${esc(sel.targetMapKey)}">Перейти на карту: ${esc(mapDisplayName(data, sel.targetMapKey))} →</button>` : ''}
   `;
 }
 
 function bindMapEvents(container, store, mapKey, curFloor, floors, pointResults = []) {
+  bindAllyMap(container, store, mapKey);
   const { config, state, data } = store;
 
+  bindCargoControls(container, {
+    onStage: (value) => { store.raidCargoStage = value; renderMaps(container, store); },
+    onItem: openItemQuick, onQuest: openQuest,
+  });
+  container.querySelector('#mp-item-search')?.addEventListener('click', () => openCommandPalette({ itemsOnly: true }));
   const searchEl = container.querySelector('#mp-search');
   searchEl?.addEventListener('input', (e) => {
     mapUi.search = e.target.value;
@@ -596,6 +981,7 @@ function bindMapEvents(container, store, mapKey, curFloor, floors, pointResults 
     mapUi.offsetY = canvas.height / 2 - position.y * mapUi.zoom;
     mapUi.selectedMarker = { category: point.kind, title: point.name, subtitle: point.raw.requirement || point.raw.faction || point.raw.lockType || '', x: point.x, z: point.z, color: point.kind === 'Выход' ? '#48e078' : '#c48aff', isExtract: point.kind === 'Выход', raw: point.raw, mapKey };
     mapUi.rightTab = 'details';
+    openMapPanel('right');
     if (point.kind === 'Ключ') config.showKeys = true;
     else { config.showPmc = true; config.showScav = true; config.showShared = true; }
     renderMaps(container, store);
@@ -645,9 +1031,11 @@ function bindMapEvents(container, store, mapKey, curFloor, floors, pointResults 
 
   container.querySelector('#mp-clear-player')?.addEventListener('click', () => {
     delete state.player[mapKey];
+    if (state.playerDir) delete state.playerDir[mapKey];
+    if (state.playerElevation) delete state.playerElevation[mapKey];
     mapUi.playerDir = null;
     saveState();
-    renderMaps(container, store);
+    buildRoute(container, store, mapKey);
   });
 
   container.querySelector('#mp-clear-pins')?.addEventListener('click', () => {
@@ -680,7 +1068,7 @@ function bindMapEvents(container, store, mapKey, curFloor, floors, pointResults 
         el.style.color = '';
       }
       const tbtn = container.querySelector('#mp-timer-toggle');
-      if (tbtn) tbtn.textContent = '⏸';
+      if (tbtn) tbtn.innerHTML = ICONS.pause;
     });
   });
 
@@ -688,7 +1076,7 @@ function bindMapEvents(container, store, mapKey, curFloor, floors, pointResults 
     mapUi.raidTimerRunning = !mapUi.raidTimerRunning;
     if (mapUi.raidTimerRunning) ensureRaidTimerInterval();
     const btn = container.querySelector('#mp-timer-toggle');
-    if (btn) btn.textContent = mapUi.raidTimerRunning ? '⏸' : '▶';
+    if (btn) btn.innerHTML = mapUi.raidTimerRunning ? ICONS.pause : ICONS.play;
   });
 
   container.querySelector('#mp-timer-reset')?.addEventListener('click', () => {
@@ -701,15 +1089,16 @@ function bindMapEvents(container, store, mapKey, curFloor, floors, pointResults 
       el.style.color = '';
     }
     const btn = container.querySelector('#mp-timer-toggle');
-    if (btn) btn.textContent = '▶';
+    if (btn) btn.innerHTML = ICONS.play;
   });
 
   container.querySelectorAll('[data-hud-extract]').forEach((el) => {
     el.addEventListener('click', () => {
-      const ex = (data.extracts?.[mapKey] || []).find((x) => x.name === el.dataset.hudExtract);
+      const ex = data.extracts?.[mapKey]?.[Number(el.dataset.hudExtract)];
       if (!ex) return;
-      mapUi.routeTarget = ex;
+      selectRouteExit(store, mapKey, ex);
       mapUi.rightTab = 'route';
+      openMapPanel('right');
       buildRoute(container, store, mapKey);
     });
   });
@@ -734,9 +1123,7 @@ function bindMapEvents(container, store, mapKey, curFloor, floors, pointResults 
   container.querySelectorAll('[data-open-quest]').forEach((el) => el.addEventListener('click', () => openQuest(el.dataset.openQuest)));
   container.querySelectorAll('[data-map-prepared]').forEach((el) => {
     el.addEventListener('change', () => {
-      const prepared = new Set(store.raidPrep.preparedKeys || []);
-      if (el.checked) prepared.add(el.dataset.mapPrepared); else prepared.delete(el.dataset.mapPrepared);
-      store.raidPrep.preparedKeys = [...prepared];
+      setPlanPrepared(store, [el.dataset.mapPrepared], el.checked);
       saveRaidPrep();
     });
   });
@@ -750,7 +1137,7 @@ function bindMapEvents(container, store, mapKey, curFloor, floors, pointResults 
       e.stopPropagation();
       const s = mapUi.routeStops[Number(b.dataset.routeSkip)];
       if (!s) return;
-      mapUi.skippedStops = [...(mapUi.skippedStops || []), `${s.questId}|${s.text}|${s.x.toFixed(1)}|${s.z.toFixed(1)}`];
+      mapUi.skippedStops = [...(mapUi.skippedStops || []), stopKey(s)];
       buildRoute(container, store, mapKey);
     });
   });
@@ -765,6 +1152,11 @@ function bindMapEvents(container, store, mapKey, curFloor, floors, pointResults 
       const info = data.maps?.[mapKey];
       const canvas = container.querySelector('#mp-canvas');
       if (!stop || !info || !mapUi.img || !canvas) return;
+      if (compactMap()) {
+        mapUi.mobilePanel = '';
+        container.querySelector('.map-shell').dataset.mobilePanel = '';
+        container.querySelector('#mp-toggle-right')?.setAttribute('aria-expanded', 'false');
+      }
       const proj = createProjector(info, mapUi.img.width, mapUi.img.height);
       const pt = proj.toImage(stop.x, stop.z);
       mapUi.zoom = Math.max(1.2, mapUi.zoom);
@@ -776,15 +1168,15 @@ function bindMapEvents(container, store, mapKey, curFloor, floors, pointResults 
 
   container.querySelectorAll('[data-select-map]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (inPlan(store, mapKey) && setPlanMap(store, btn.dataset.selectMap)) {
+        store.pendingRaidRoute = true;
+        saveRaidPrep();
+      }
       config.lastMap = btn.dataset.selectMap;
       config.lastFloor = '';
       mapUi.needFit = true;
-      mapUi.routeStops = [];
-      mapUi.routeLegs = [];
-      mapUi.routeTarget = null;
-      mapUi.skippedStops = [];
-      mapUi.routeRequest++;
-      mapUi.selectedMarker = null;
+      resetRoute();
+      mapUi.mobilePanel = '';
       saveConfig();
       renderMaps(container, store);
     });
@@ -807,6 +1199,14 @@ function bindMapEvents(container, store, mapKey, curFloor, floors, pointResults 
     });
   });
 
+  container.querySelectorAll('[data-map-theme]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      mapUi.texture = btn.dataset.mapTheme;
+      try { localStorage.setItem('openraid.map-theme', mapUi.texture); } catch {}
+      renderMaps(container, store);
+    });
+  });
+
   container.querySelectorAll('[data-rtab]').forEach((btn) => {
     btn.addEventListener('click', () => {
       mapUi.rightTab = btn.dataset.rtab;
@@ -824,11 +1224,16 @@ function bindMapEvents(container, store, mapKey, curFloor, floors, pointResults 
   container.querySelectorAll('[data-route-q]').forEach((chk) => {
     chk.addEventListener('change', () => {
       const qid = chk.dataset.routeQ;
-      const set = new Set(state.selectedRouteQuests || []);
-      if (chk.checked) set.add(qid);
-      else set.delete(qid);
-      state.selectedRouteQuests = Array.from(set);
-      saveState();
+      if (inPlan(store, mapKey)) {
+        setPlanQuest(store, [qid], chk.checked);
+        saveRaidPrep();
+      } else {
+        const set = new Set(state.selectedRouteQuests || []);
+        if (chk.checked) set.add(qid);
+        else set.delete(qid);
+        state.selectedRouteQuests = [...set];
+        saveState();
+      }
       buildRoute(container, store, mapKey);
     });
   });
@@ -857,15 +1262,21 @@ function bindMapEvents(container, store, mapKey, curFloor, floors, pointResults 
   });
 
   container.querySelector('#mp-toggle-left')?.addEventListener('click', () => {
-    mapUi.leftCollapsed = !mapUi.leftCollapsed;
+    if (compactMap()) mapUi.mobilePanel = mapUi.mobilePanel === 'left' ? '' : 'left';
+    else mapUi.leftCollapsed = !mapUi.leftCollapsed;
     renderMaps(container, store);
   });
 
   container.querySelector('#mp-toggle-right')?.addEventListener('click', () => {
-    mapUi.rightCollapsed = !mapUi.rightCollapsed;
+    if (compactMap()) mapUi.mobilePanel = mapUi.mobilePanel === 'right' ? '' : 'right';
+    else mapUi.rightCollapsed = !mapUi.rightCollapsed;
     renderMaps(container, store);
   });
 
+  container.querySelector('#mp-close-panel')?.addEventListener('click', () => {
+    mapUi.mobilePanel = '';
+    renderMaps(container, store);
+  });
   container.querySelector('#mp-minimap-btn')?.addEventListener('click', () => {
     invoke('toggle_minimap', { show: null });
   });
@@ -887,42 +1298,45 @@ function bindMapEvents(container, store, mapKey, curFloor, floors, pointResults 
   });
 
   container.querySelector('#mp-open-prep')?.addEventListener('click', () => {
-    store.raidPrep.selectedMap = mapKey;
+    if (setPlanMap(store, mapKey)) saveRaidPrep();
     navigate('prep');
   });
+
+  container.querySelector('#mp-back-plan')?.addEventListener('click', () => navigate('overview'));
 
   container.querySelector('#mp-zoom-in')?.addEventListener('click', () => zoomMapBy(container, store, mapKey, 1.25));
   container.querySelector('#mp-zoom-out')?.addEventListener('click', () => zoomMapBy(container, store, mapKey, 1 / 1.25));
 
   container.querySelector('#mp-route-add-active')?.addEventListener('click', () => {
-    const mapQs = data.quests.filter((q) => {
-      const st = state.questState?.[q.id] || 0;
-      if (st !== 1 && st !== 3) return false;
-      return q.mapKey === mapKey || (q.objectives || []).some((o) => (o.mapKeys || []).includes(mapKey));
-    });
-    const set = new Set(state.selectedRouteQuests || []);
-    for (const q of mapQs) set.add(q.id);
-    state.selectedRouteQuests = Array.from(set);
-    saveState();
+    const scope = inPlan(store, mapKey);
+    const candidates = scope ? getRaidPlan(store, mapKey).candidates : data.quests;
+    const mapQs = candidates.filter((q) => state.questState?.[q.id] === 1 && questOnMap(q, mapKey));
+    if (scope) {
+      setPlanQuest(store, mapQs.map((q) => q.id), true);
+      saveRaidPrep();
+    } else {
+      state.selectedRouteQuests = [...new Set([...(state.selectedRouteQuests || []), ...mapQs.map((q) => q.id)])];
+      saveState();
+    }
     buildRoute(container, store, mapKey);
     showToast(`Добавлено квестов в маршрут: ${mapQs.length}`);
   });
 
-  container.querySelector('#mp-clear-route-top')?.addEventListener('click', () => {
-    state.selectedRouteQuests = [];
-    mapUi.routeStops = [];
-    mapUi.routeLegs = [];
-    saveState();
+  const clearRoute = () => {
+    if (inPlan(store, mapKey)) {
+      setPlanQuest(store, routeQuestIds(store, mapKey), false);
+      store.raidPrep.selectedExtract = '';
+      saveRaidPrep();
+    } else {
+      const localQuests = new Set(data.quests.filter((q) => questOnMap(q, mapKey)).map((q) => q.id));
+      state.selectedRouteQuests = (state.selectedRouteQuests || []).filter((id) => !localQuests.has(id));
+      saveState();
+    }
+    resetRoute();
     renderMaps(container, store);
-  });
-
-  container.querySelector('#mp-route-clear')?.addEventListener('click', () => {
-    state.selectedRouteQuests = [];
-    mapUi.routeStops = [];
-    mapUi.routeLegs = [];
-    saveState();
-    renderMaps(container, store);
-  });
+  };
+  container.querySelector('#mp-clear-route-top')?.addEventListener('click', clearRoute);
+  container.querySelector('#mp-route-clear')?.addEventListener('click', clearRoute);
 
   container.querySelector('#mp-fit-btn')?.addEventListener('click', () => {
     mapUi.needFit = true;
@@ -931,12 +1345,34 @@ function bindMapEvents(container, store, mapKey, curFloor, floors, pointResults 
 
   container.querySelector('#mp-build-route')?.addEventListener('click', () => {
     mapUi.rightTab = 'route';
+    openMapPanel('right');
     buildRoute(container, store, mapKey);
   });
 
+  const accessDetails = container.querySelector('#mp-route-access');
+  accessDetails?.addEventListener('toggle', () => { if (accessDetails.isConnected) mapUi.routeAccessOpen = accessDetails.open; });
+  accessDetails?.addEventListener('change', () => {
+    mapUi.routeAccessOpen = accessDetails.open;
+    mapUi.accessByMap.set(routeAccessKey(store, mapKey), {
+      keyIds: [...accessDetails.querySelectorAll('[data-route-key]:checked')].map((checkbox) => checkbox.value),
+      powerOn: accessDetails.querySelector('#mp-route-power').checked,
+    });
+    if (mapUi.routeBusy || mapUi.routeLegs.length || mapUi.routeTarget) buildRoute(container, store, mapKey);
+  });
+  container.querySelector('#mp-route-overview')?.addEventListener('click', () => {
+    config.lastFloor = 'sat';
+    saveConfig();
+    renderMaps(container, store);
+  });
+  container.querySelector('#mp-route-start')?.addEventListener('click', () => {
+    mapUi.tool = mapUi.tool === 'start' ? 'pan' : 'start';
+    if (compactMap()) mapUi.mobilePanel = '';
+    renderMaps(container, store);
+  });
+
   container.querySelector('#mp-route-extract')?.addEventListener('change', (e) => {
-    const name = e.target.value;
-    mapUi.routeTarget = (data.extracts?.[mapKey] || []).find((x) => x.name === name) || null;
+    const value = e.target.value;
+    selectRouteExit(store, mapKey, value === '' ? null : data.extracts?.[mapKey]?.[Number(value)]);
     buildRoute(container, store, mapKey);
   });
 
@@ -988,15 +1424,15 @@ function bindMapEvents(container, store, mapKey, curFloor, floors, pointResults 
     showModal({
       title: 'Легенда тактической карты',
       bodyHtml: `
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <div class="card-alt"><span style="color:#48e078">●</span> Выход ЧВК</div>
-          <div class="card-alt"><span style="color:#f5c638">●</span> Выход Диких</div>
-          <div class="card-alt"><span style="color:#4cc4f5">●</span> Совместный выход</div>
-          <div class="card-alt"><span style="color:#f5bc48">◆</span> Цель квеста</div>
-          <div class="card-alt"><span style="color:#c48aff">🔑</span> Закрытая дверь / ключ</div>
-          <div class="card-alt"><span style="color:#f25662">☠</span> Спавн босса</div>
-          <div class="card-alt"><span style="color:#6ab2ff">⇄</span> Переход между локациями</div>
-          <div class="card-alt"><span style="color:#e84848">⚠</span> Опасная зона (мины/снайперы)</div>
+        <div class="legend-grid">
+          <div class="legend-item"><span class="legend-dot" style="background:#48e078"></span> Выход ЧВК</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#f5c638"></span> Выход Диких</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#4cc4f5"></span> Совместный выход</div>
+          <div class="legend-item"><span class="legend-glyph" style="color:#f5bc48">${ICONS.diamond}</span> Цель квеста</div>
+          <div class="legend-item"><span class="legend-glyph" style="color:#c48aff">${ICONS.key}</span> Закрытая дверь / ключ</div>
+          <div class="legend-item"><span class="legend-glyph" style="color:#f25662">${ICONS.skull}</span> Спавн босса</div>
+          <div class="legend-item"><span class="legend-glyph" style="color:#6ab2ff">${ICONS.transition}</span> Переход между локациями</div>
+          <div class="legend-item"><span class="legend-glyph" style="color:#e84848">${ICONS.warning}</span> Опасная зона (мины/снайперы)</div>
         </div>
       `,
     });
@@ -1025,29 +1461,13 @@ function bindMapEvents(container, store, mapKey, curFloor, floors, pointResults 
   const extractPhotoBox = container.querySelector('#mp-det-extract-photos');
   if (extractPhotoBox && mapUi.selectedMarker?.isExtract) {
     const marker = mapUi.selectedMarker;
-    const loadExtractPhotos = async (forceRefresh = false) => {
-      extractPhotoBox.innerHTML = '<span class="muted">Загрузка фото выхода…</span>';
-      try {
-        const result = await invoke('get_extract_photos', {
-          mapKey, extractId: String(marker.raw?.id || ''), extractName: marker.title, forceRefresh,
-        });
-        if (!extractPhotoBox.isConnected || mapUi.selectedMarker !== marker) return;
-        const photos = result.photos || [];
-        extractPhotoBox.innerHTML = `<div style="font-size:12px;font-weight:700;margin-bottom:8px">Фото выхода</div>${photos.length
-          ? `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">${photos.map((p) => `<img src="${esc(p.url)}" alt="${esc(p.caption || marker.title)}" title="${esc(p.caption || marker.title)}" data-extract-photo="${esc(p.url)}" style="width:100%;height:90px;object-fit:cover;border-radius:6px;cursor:pointer" />`).join('')}</div>`
-          : `<div class="muted" style="font-size:12px">${esc(result.reason || 'Фото для этого выхода пока не найдено.')}</div>`}
-          <div class="muted" style="font-size:11px;margin-top:8px">${esc(result.sourceName || '')}</div>
-          <button class="btn btn-sm" id="mp-extract-photo-retry" style="margin-top:8px">Обновить фото</button>`;
-        extractPhotoBox.querySelector('#mp-extract-photo-retry')?.addEventListener('click', () => loadExtractPhotos(true));
-        extractPhotoBox.querySelectorAll('[data-extract-photo]').forEach((img) => img.addEventListener('click', () => showModal({
-          title: marker.title,
-          bodyHtml: `<img src="${esc(img.dataset.extractPhoto)}" alt="${esc(marker.title)}" style="max-width:100%;max-height:75vh;border-radius:8px;display:block;margin:auto" />`,
-        })));
-      } catch (_) {
-        if (extractPhotoBox.isConnected) extractPhotoBox.textContent = 'Не удалось загрузить фото выхода. Попробуйте открыть точку ещё раз.';
-      }
-    };
-    loadExtractPhotos();
+    renderPhotoGallery(extractPhotoBox, {
+      title: marker.title, label: 'Фото выхода', limit: 12,
+      fetchPhotos: (forceRefresh) => invoke('get_extract_photos', {
+        mapKey, extractId: String(marker.raw?.id || ''), extractName: marker.title, forceRefresh,
+      }),
+      fallback: (target) => renderExtractMapPreview(target, data, mapKey, marker),
+    });
   }
   const mpPhotoBox = container.querySelector('#mp-det-wiki-photos');
   if (mpPhotoBox && mapUi.selectedMarker?.questId) {
@@ -1055,8 +1475,9 @@ function bindMapEvents(container, store, mapKey, curFloor, floors, pointResults 
   }
   container.querySelector('#mp-det-set-extract')?.addEventListener('click', () => {
     if (mapUi.selectedMarker?.isExtract) {
-      mapUi.routeTarget = mapUi.selectedMarker.raw;
+      selectRouteExit(store, mapKey, mapUi.selectedMarker.raw);
       mapUi.rightTab = 'route';
+      openMapPanel('right');
       buildRoute(container, store, mapKey);
     }
   });
@@ -1073,17 +1494,22 @@ function bindMapEvents(container, store, mapKey, curFloor, floors, pointResults 
 async function buildRoute(container, store, mapKey) {
   const request = ++mapUi.routeRequest;
   const { data, state } = store;
-  const selectedIds = new Set(state.selectedRouteQuests || []);
+  const current = () => request === mapUi.routeRequest && store.state === state &&
+    store.config.lastMap === mapKey && store.currentPage === 'maps' && container.isConnected;
+  mapUi.routeBusy = false;
+  mapUi.routeError = false;
+  const selectedIds = new Set(routeQuestIds(store, mapKey));
+  const excluded = new Set(inPlan(store, mapKey) ? store.raidPrep.excludedObjectives || [] : []);
   const stops = [];
 
   const start0 = state.player?.[mapKey] ? { x: state.player[mapKey].x, z: state.player[mapKey].z } : null;
-  const covered = new Set();
   const noCoords = [];
   for (const qid of selectedIds) {
     const q = data.quests.find((x) => x.id === qid);
     if (!q) continue;
     const onMap = q.mapKey === mapKey || (q.objectives || []).some((o) => (o.mapKeys || []).includes(mapKey));
     if (!onMap) continue;
+    if ((state.questState?.[qid] || 0) >= 2) continue;
     let hasAny = false;
     for (const obj of q.objectives || []) {
       const locs = (obj.locations || []).filter((l) => l.mapKey === mapKey && l.pointKind !== 'spawn');
@@ -1091,58 +1517,108 @@ async function buildRoute(container, store, mapKey) {
       if (!locs.length && !pts.length) continue;
       hasAny = true;
       const key = `${qid}.${obj.id}`;
-      covered.add(key);
       const target = Math.max(1, obj.count || 1);
-      if ((state.objectiveState?.[key] || 0) >= target || obj.optional) continue;
+      if ((state.objectiveState?.[key] || 0) >= target || obj.optional || excluded.has(key)) continue;
       let chosen = locs.length ? locs : pts.map((p) => ({ x: p.x, z: p.z }));
       if (chosen.length > 1 && (locs.some((l) => l.isAlternative) || !locs.length)) {
         const ref = start0 || { x: chosen[0].x, z: chosen[0].z };
         chosen = [chosen.reduce((b, c) => (Math.hypot(c.x - ref.x, c.z - ref.z) < Math.hypot(b.x - ref.x, b.z - ref.z) ? c : b))];
       }
       for (const c of chosen) {
-        stops.push({ questId: qid, title: q.name, text: obj.text || 'Цель задания', x: c.x, z: c.z });
+        stops.push({ questId: qid, objectiveId: obj.id, title: q.name, text: obj.text || 'Цель задания', x: c.x, z: c.z });
       }
     }
     if (!hasAny) noCoords.push({ id: qid, name: q.name });
   }
   mapUi.routeNoCoords = noCoords;
 
+  const objectives = new Set(stops.map(({ questId, objectiveId }) => JSON.stringify([questId, objectiveId])));
   const skipSet = new Set(mapUi.skippedStops || []);
   for (let i = stops.length - 1; i >= 0; i--) {
-    if (skipSet.has(`${stops[i].questId}|${stops[i].text}|${stops[i].x.toFixed(1)}|${stops[i].z.toFixed(1)}`)) stops.splice(i, 1);
+    if (skipSet.has(stopKey(stops[i]))) stops.splice(i, 1);
   }
 
-  if (!stops.length) {
-    mapUi.routeStops = [];
-    mapUi.routeLegs = [];
+  for (const { questId, objectiveId } of stops) objectives.delete(JSON.stringify([questId, objectiveId]));
+  mapUi.skippedObjectives = objectives;
+
+  const start = start0;
+  const end = mapUi.routeTarget ? { x: mapUi.routeTarget.x, z: mapUi.routeTarget.z } : null;
+  mapUi.routeStops = [];
+  mapUi.routeLegs = [];
+  if (!stops.length && !(start && end)) {
     renderMaps(container, store);
     return;
   }
 
-  const pts = stops.map((s) => ({ x: s.x, z: s.z }));
-  const start = state.player?.[mapKey] ? { x: state.player[mapKey].x, z: state.player[mapKey].z } : null;
-  const end = mapUi.routeTarget ? { x: mapUi.routeTarget.x, z: mapUi.routeTarget.z } : null;
-
+  mapUi.routeBusy = true;
+  renderMaps(container, store);
   try {
-    const order = await invoke('order_route_points', { points: pts, start, end });
+    const points = stops.map(({ x, z }) => ({ x, z }));
+    const order = points.length > 1 ? await invoke('order_route_points', { points, start, end }) : points.map((_, i) => i);
+    if (!current()) return;
     const orderedStops = order.map((idx) => stops[idx]);
-    const chain = [];
-    if (start) chain.push(start);
-    for (const s of orderedStops) chain.push({ x: s.x, z: s.z });
-    if (end) chain.push(end);
-
+    const chain = [start, ...order.map((idx) => points[idx]), end].filter(Boolean);
     const legs = [];
+    const access = routeAccess(store, mapKey);
     for (let i = 0; i + 1 < chain.length; i++) {
-      const leg = await invoke('find_nav_path', { mapKey, from: chain[i], to: chain[i + 1] });
-      legs.push(leg);
+      legs.push(await invoke('find_nav_path', { mapKey, from: chain[i], to: chain[i + 1], access }));
+      if (!current()) return;
     }
-    if (request !== mapUi.routeRequest || store.config.lastMap !== mapKey || !container.isConnected) return;
     mapUi.routeStops = orderedStops;
     mapUi.routeLegs = legs;
-    renderMaps(container, store);
   } catch (e) {
-    if (request === mapUi.routeRequest) showToast('Ошибка построения маршрута: ' + e);
+    if (!current()) return;
+    mapUi.routeError = true;
+    console.error('Ошибка построения маршрута', e);
   }
+  if (current()) {
+    mapUi.routeBusy = false;
+    renderMaps(container, store);
+  }
+}
+
+function renderExtractMapPreview(target, data, mapKey, marker) {
+  const floors = getFloorsForMap(data, mapKey);
+  const floor = floors.find((f) => f.viewId === 'sat') || floors[0];
+  const info = data.maps?.[mapKey];
+  if (!target || !floor || !info) return;
+  const image = new Image();
+  image.onload = () => {
+    if (!target.isConnected) return;
+    const projector = createProjector(info, image.naturalWidth, image.naturalHeight);
+    if (!projector) return;
+    const point = projector.toImage(marker.x, marker.z);
+    const iw = image.naturalWidth, ih = image.naturalHeight;
+    if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.y < 0 || point.x > iw || point.y > ih) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = 480;
+    canvas.height = 248;
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', 'Место выхода на карте: ' + marker.title);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const w = Math.min(iw, ih * canvas.width / canvas.height, Math.max(iw * 0.26, 420));
+    const h = w * canvas.height / canvas.width;
+    const x = Math.max(0, Math.min(iw - w, point.x - w / 2));
+    const y = Math.max(0, Math.min(ih - h, point.y - h / 2));
+    ctx.drawImage(image, x, y, w, h, 0, 0, canvas.width, canvas.height);
+    const px = Math.max(10, Math.min(canvas.width - 10, (point.x - x) * canvas.width / w));
+    const py = Math.max(10, Math.min(canvas.height - 10, (point.y - y) * canvas.height / h));
+    ctx.beginPath();
+    ctx.arc(px, py, 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#b6e475';
+    ctx.fill();
+    ctx.strokeStyle = '#141a10';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    const figure = document.createElement('figure');
+    figure.className = 'photo-map-preview';
+    const caption = document.createElement('figcaption');
+    caption.textContent = 'Место на карте · это не фото';
+    figure.append(canvas, caption);
+    target.replaceChildren(figure);
+  };
+  image.src = dataUrl(floor.png);
 }
 
 function loadAndDrawMap(container, store, mapKey, curFloor) {
@@ -1150,13 +1626,34 @@ function loadAndDrawMap(container, store, mapKey, curFloor) {
   const canvas = container.querySelector('#mp-canvas');
   if (!wrap || !canvas) return;
 
+  const abort = new AbortController();
+  const status = container.querySelector('#mp-image-status');
+  const label = (text) => {
+    if (!status || !status.isConnected) return;
+    status.hidden = !text;
+    status.textContent = text;
+    status.classList.toggle('map-message--loading', text === 'Загружаем карту…');
+  };
   const resize = () => {
-    canvas.width = wrap.clientWidth;
-    canvas.height = wrap.clientHeight;
+    const w = wrap.clientWidth;
+    const h = wrap.clientHeight;
+    if (!w || !h || !wrap.isConnected) return;
+    if (canvas.width !== w || canvas.height !== h) {
+      // Preserve the center when the side panels or viewport change size.
+      if (!mapUi.needFit && mapUi.viewport) {
+        mapUi.offsetX += (w - mapUi.viewport.w) / 2;
+        mapUi.offsetY += (h - mapUi.viewport.h) / 2;
+      }
+      canvas.width = w;
+      canvas.height = h;
+    }
+    mapUi.viewport = { w, h };
     drawMap(container, store, mapKey);
   };
   resize();
-  new ResizeObserver(resize).observe(wrap);
+  const observer = new ResizeObserver(resize);
+  observer.observe(wrap);
+  mapUi.canvasCleanup = () => { observer.disconnect(); abort.abort(); };
 
   if (curFloor) {
     const key = `${mapKey}:${curFloor.png}`;
@@ -1164,12 +1661,17 @@ function loadAndDrawMap(container, store, mapKey, curFloor) {
       mapUi.imgKey = key;
       mapUi.img = null;
       mapUi.needFit = true;
+      label('Загружаем карту…');
       drawMap(container, store, mapKey);
       const img = new Image();
       img.onload = () => {
         if (mapUi.imgKey !== key || !container.isConnected) return;
         mapUi.img = img;
-        applyMapFocus(container, store, mapKey);
+        const isOverlay = !!container.querySelector('.minimap-shell');
+        if (store.currentPage !== 'maps' && !isOverlay) return;
+        const imageStatus = container.querySelector('#mp-image-status');
+        if (imageStatus) imageStatus.hidden = true;
+        if (!isOverlay) applyMapFocus(container, store, mapKey);
         drawMap(container, store, mapKey);
       };
       img.onerror = () => {
@@ -1177,9 +1679,16 @@ function loadAndDrawMap(container, store, mapKey, curFloor) {
         mapUi.imgKey = '';
         mapUi.img = null;
         drawMap(container, store, mapKey);
-        showToast('Не удалось загрузить изображение карты');
+        const liveStatus = container.querySelector('#mp-image-status');
+        if (liveStatus) {
+          liveStatus.hidden = false;
+          liveStatus.textContent = 'Не удалось загрузить карту. Переключите слой, чтобы повторить.';
+          liveStatus.classList.remove('map-message--loading');
+        }
       };
       img.src = dataUrl(curFloor.png);
+    } else if (!mapUi.img) {
+      label('Загружаем карту…');
     } else if (store.mapFocusQuest || store.mapFocusObjectiveId) {
       applyMapFocus(container, store, mapKey);
       drawMap(container, store, mapKey);
@@ -1187,37 +1696,51 @@ function loadAndDrawMap(container, store, mapKey, curFloor) {
   } else {
     mapUi.imgKey = '';
     mapUi.img = null;
+    label('Для этой локации нет изображения карты.');
     drawMap(container, store, mapKey);
   }
 
-  let dragging = false;
-  let dragMoved = false;
-  let startX = 0;
-  let startY = 0;
-  let origOx = 0;
-  let origOy = 0;
-
-  canvas.addEventListener('mousedown', (e) => {
-    if (e.button === 0) {
-      dragging = true;
-      dragMoved = false;
-      startX = e.clientX;
-      startY = e.clientY;
-      origOx = mapUi.offsetX;
-      origOy = mapUi.offsetY;
-    }
-  });
-
-  window.addEventListener('mousemove', (e) => {
-    if (dragging) {
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
-      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragMoved = true;
-      mapUi.offsetX = origOx + dx;
-      mapUi.offsetY = origOy + dy;
-      drawMap(container, store, mapKey);
+  const pointers = new Map();
+  let origin = null;
+  let moved = false;
+  const local = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  };
+  const gesture = () => {
+    const [a, b] = pointers.values();
+    return b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) }
+      : { ...a, d: 0 };
+  };
+  const captureOrigin = () => {
+    origin = { ...gesture(), zoom: mapUi.zoom, ox: mapUi.offsetX, oy: mapUi.offsetY };
+  };
+  const signals = { signal: abort.signal };
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || pointers.size >= 2) return;
+    if (!pointers.size) moved = false;
+    pointers.set(e.pointerId, local(e));
+    canvas.setPointerCapture(e.pointerId);
+    if (pointers.size > 1) moved = true;
+    captureOrigin();
+  }, signals);
+  canvas.addEventListener('pointermove', (e) => {
+    if (pointers.has(e.pointerId)) {
+      pointers.set(e.pointerId, local(e));
+      const g = gesture();
+      const dx = g.x - origin.x, dy = g.y - origin.y;
+      if (Math.hypot(dx, dy) > 4) moved = true;
+      if (moved) {
+        const zoom = origin.d > 0 && g.d > 0 ? clampZoom(origin.zoom * g.d / origin.d, canvas) : origin.zoom;
+        mapUi.offsetX = g.x - (origin.x - origin.ox) * zoom / origin.zoom;
+        mapUi.offsetY = g.y - (origin.y - origin.oy) * zoom / origin.zoom;
+        mapUi.zoom = zoom;
+        syncMapZoomLabel(container);
+        drawMap(container, store, mapKey);
+      }
       return;
     }
+    if (e.pointerType === 'touch') return;
     if (e.target !== canvas || !mapUi.img) return;
     const info = store.data.maps?.[mapKey];
     if (!info) return;
@@ -1247,53 +1770,59 @@ function loadAndDrawMap(container, store, mapKey, curFloor) {
       if (hoverEl) {
         hoverEl.textContent = best
           ? `${best.category}: ${best.title}${best.subtitle ? ' · ' + best.subtitle : ''}`
-          : 'Колёсико — зум · ЛКМ — перемещение · ПКМ — задать позицию игрока';
+          : mapHelp();
       }
       updateHoverTooltip(container, best, sx, sy, canvas.width, canvas.height);
       drawMap(container, store, mapKey);
     } else if (best) {
       updateHoverTooltip(container, best, sx, sy, canvas.width, canvas.height);
     }
-  });
-
-  window.addEventListener('mouseup', (e) => {
-    if (!dragging) return;
-    dragging = false;
-    if (!dragMoved && e.button === 0) {
-      const rect = canvas.getBoundingClientRect();
-      handleMapClick(container, store, mapKey, e.clientX - rect.left, e.clientY - rect.top, e.shiftKey);
+  }, signals);
+  const endPointer = (e) => {
+    if (!pointers.delete(e.pointerId)) return;
+    if (pointers.size) {
+      moved = true;
+      captureOrigin();
+    } else if (!moved && e.type === 'pointerup') {
+      const pt = local(e);
+      handleMapClick(container, store, mapKey, pt.x, pt.y, e.shiftKey);
     }
-  });
+  };
+  window.addEventListener('openraid-ally-mark', () => drawMap(container, store, mapKey), signals);
+  window.addEventListener('openraid-live-state', () => updateRoomStatus(container), signals);
+  window.addEventListener('storage', (event) => {
+    if (event.key === null || (event.key.startsWith(ALLY_MARK_KEY) && event.key === allyKey(store, mapKey))) {
+      drawMap(container, store, mapKey);
+    }
+  }, signals);
+  canvas.addEventListener('pointerup', endPointer, signals);
+  canvas.addEventListener('pointercancel', endPointer, signals);
+  canvas.addEventListener('lostpointercapture', endPointer, signals);
+  canvas.addEventListener('pointerleave', () => {
+    if (!mapUi.hoveredMarker) return;
+    mapUi.hoveredMarker = null;
+    updateHoverTooltip(container, null, 0, 0, canvas.width, canvas.height);
+    drawMap(container, store, mapKey);
+  }, signals);
 
   canvas.addEventListener('contextmenu', (e) => {
     e.preventDefault();
+    if (e.pointerType === 'touch') return;
     if (mapUi.tool === 'ruler' && mapUi.rulerPoints.length) {
       mapUi.rulerPoints = [];
       drawMap(container, store, mapKey);
       return;
     }
-    const info = store.data.maps?.[mapKey];
-    if (!info || !mapUi.img) return;
-    const rect = canvas.getBoundingClientRect();
-    const ix = (e.clientX - rect.left - mapUi.offsetX) / mapUi.zoom;
-    const iy = (e.clientY - rect.top - mapUi.offsetY) / mapUi.zoom;
-    const proj = createProjector(info, mapUi.img.width, mapUi.img.height);
-    const w = proj.toWorld(ix, iy);
-    store.state.player[mapKey] = { x: w.x, z: w.z };
-    saveState();
-    const coordEl = container.querySelector('#mp-player-coords');
-    if (coordEl) coordEl.textContent = `X: ${w.x.toFixed(1)}, Z: ${w.z.toFixed(1)}`;
-    refreshHudExtracts(container, store, mapKey);
-    drawMap(container, store, mapKey);
-    showToast(`Позиция игрока задана (${w.x.toFixed(0)}, ${w.z.toFixed(0)})`);
-  });
+    const pt = local(e);
+    if (setRouteStart(store, mapKey, pt.x, pt.y)) buildRoute(container, store, mapKey);
+  }, signals);
 
   canvas.addEventListener('dblclick', (e) => {
     if (mapUi.tool !== 'pan') return;
     const rect = canvas.getBoundingClientRect();
     const mx = e.clientX - rect.left;
     const my = e.clientY - rect.top;
-    const newZoom = Math.min(8, mapUi.zoom * 1.45);
+    const newZoom = clampZoom(mapUi.zoom * 1.45, canvas);
     mapUi.offsetX = mx - ((mx - mapUi.offsetX) * newZoom) / mapUi.zoom;
     mapUi.offsetY = my - ((my - mapUi.offsetY) * newZoom) / mapUi.zoom;
     mapUi.zoom = newZoom;
@@ -1308,7 +1837,7 @@ function loadAndDrawMap(container, store, mapKey, curFloor) {
     const mx = e.clientX - rect.left;
     const my = e.clientY - rect.top;
     const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
-    const newZoom = Math.min(8, Math.max(0.15, mapUi.zoom * factor));
+    const newZoom = clampZoom(mapUi.zoom * factor, canvas);
     mapUi.offsetX = mx - ((mx - mapUi.offsetX) * newZoom) / mapUi.zoom;
     mapUi.offsetY = my - ((my - mapUi.offsetY) * newZoom) / mapUi.zoom;
     mapUi.zoom = newZoom;
@@ -1352,13 +1881,14 @@ function collectMarkers(store, mapKey) {
     if (f.includes('scav') && !config.showScav) continue;
     if (f.includes('shared') && !config.showShared) continue;
     const color = f.includes('pmc') ? '#48e078' : f.includes('scav') ? '#f5c638' : '#4cc4f5';
-    markers.push({ category: 'Выход', title: ex.name, subtitle: ex.requirement || ex.faction, x: ex.x, z: ex.z, color, isExtract: true, isShared: f.includes('shared'), raw: ex });
+    const raidIcon = f.includes('pmc') ? markerIconUrl('01_pmc_extraction') : f.includes('shared') ? markerIconUrl('03_coop_extraction') : '';
+    markers.push({ category: 'Выход', title: ex.name, subtitle: ex.requirement || ex.faction, x: ex.x, z: ex.z, color, isExtract: true, isShared: f.includes('shared'), raw: ex, raidIcon: !!raidIcon, iconUrl: raidIcon });
   }
 
   if (config.showTransitions) {
     for (const tr of data.transits?.[mapKey] || []) {
       if (tr.y && !fv(tr.y, tr.x, tr.z)) continue;
-      markers.push({ category: 'Переход', title: tr.name, subtitle: `→ ${data.mapNames?.[tr.targetMapKey] || tr.targetMapKey}`, targetMapKey: tr.targetMapKey, x: tr.x, z: tr.z, color: '#6ab2ff' });
+      markers.push({ category: 'Переход', title: tr.name, subtitle: `→ ${mapDisplayName(data, tr.targetMapKey)}`, targetMapKey: tr.targetMapKey, x: tr.x, z: tr.z, color: '#6ab2ff', raidIcon: true, iconUrl: markerIconUrl('04_transition') });
     }
   }
   if (config.showKeys) {
@@ -1376,13 +1906,13 @@ function collectMarkers(store, mapKey) {
         z: lk.z,
         color: hasKey ? '#48e078' : '#c48aff',
         keyId: lk.keyId,
-        iconUrl: lk.keyId ? itemIconUrl(lk.keyId) : dataUrl(RAIDOS_ICON_PATHS.landmark),
+        iconUrl: lk.keyId ? itemIconUrl(lk.keyId) : '',
       });
     }
   }
   if (config.showBosses) {
     for (const bs of data.bossesOnMap?.[mapKey] || []) {
-      markers.push({ category: 'Босс', title: bs.names, subtitle: `Шанс: ${bs.chance}`, x: bs.x, z: bs.z, color: '#f25662', iconUrl: getBossThumbUrl(bs.names) });
+      markers.push({ category: 'Босс', title: bs.names, subtitle: `Шанс: ${bs.chance}`, x: bs.x, z: bs.z, color: '#f25662', raidIcon: true, iconUrl: markerIconUrl('08_boss'), photoUrl: getBossThumbUrl(bs.names) });
     }
   }
   if (config.showZones) {
@@ -1438,10 +1968,68 @@ function collectMarkers(store, mapKey) {
   return markers;
 }
 
+function setRouteStart(store, mapKey, sx, sy) {
+  const img = mapUi.img;
+  const proj = img && createProjector(store.data.maps?.[mapKey], img.width, img.height);
+  if (!proj || !mapUi.zoom) return false;
+  const ix = (sx - mapUi.offsetX) / mapUi.zoom;
+  const iy = (sy - mapUi.offsetY) / mapUi.zoom;
+  if (ix < 0 || iy < 0 || ix > img.width || iy > img.height) {
+    showToast('Укажите старт внутри карты');
+    return false;
+  }
+  const state = store.state;
+  state.player ??= {};
+  state.player[mapKey] = proj.toWorld(ix, iy);
+  if (state.playerDir) delete state.playerDir[mapKey];
+  if (state.playerElevation) delete state.playerElevation[mapKey];
+  mapUi.playerDir = null;
+  saveState();
+  return true;
+}
+
 function handleMapClick(container, store, mapKey, sx, sy, shiftKey = false) {
   const info = store.data.maps?.[mapKey];
   if (!info || !mapUi.img) return;
   const proj = createProjector(info, mapUi.img.width, mapUi.img.height);
+
+  if (['ally', 'share-ally', 'publish-ally'].includes(mapUi.tool)) {
+    const ix = (sx - mapUi.offsetX) / mapUi.zoom;
+    const iy = (sy - mapUi.offsetY) / mapUi.zoom;
+    if (ix < 0 || iy < 0 || ix > mapUi.img.width || iy > mapUi.img.height) {
+      showToast('Поставьте отметку внутри карты');
+      return;
+    }
+    const selected = mapUi.tool;
+    const floor = ensureFloor(store.config, store.data, mapKey);
+    const context = allyContext(store, mapKey);
+    const position = { ...proj.toWorld(ix, iy), floor: floor?.viewId === 'sat' ? '' : floor?.viewId || '' };
+    const code = encodeAllyMark({ ...context, ...position, at: Date.now() });
+    mapUi.tool = 'pan';
+    updateAllyHint(container);
+    if (selected === 'publish-ally') {
+      if (publishLivePosition(context, position)) showToast('Ваша точка передаётся другу.');
+      else showToast('Нет связи с комнатой. Подключитесь снова.');
+    } else if (selected === 'share-ally') {
+      openAllyDialog(container, store, mapKey, code);
+    } else {
+      try {
+        localStorage.setItem(allyKey(store, mapKey), JSON.stringify({ code, source: 'manual' }));
+        drawMap(container, store, mapKey);
+        showToast('Ручная метка союзника добавлена на 5 минут.');
+      } catch { showToast('Не удалось сохранить метку союзника.'); }
+    }
+    return;
+  }
+
+  if (mapUi.tool === 'start') {
+    if (setRouteStart(store, mapKey, sx, sy)) {
+      mapUi.tool = 'pan';
+      openMapPanel('right');
+      buildRoute(container, store, mapKey);
+    }
+    return;
+  }
 
   if (mapUi.tool === 'ruler') {
     const ix = (sx - mapUi.offsetX) / mapUi.zoom;
@@ -1477,6 +2065,7 @@ function handleMapClick(container, store, mapKey, sx, sy, shiftKey = false) {
     return;
   }
 
+  if (container.querySelector('.minimap-shell')) return;
   const markers = collectMarkers(store, mapKey);
   let best = null;
   let bestDist = 18;
@@ -1493,6 +2082,7 @@ function handleMapClick(container, store, mapKey, sx, sy, shiftKey = false) {
   if (best) {
     mapUi.selectedMarker = best;
     mapUi.rightTab = 'details';
+    openMapPanel('right');
     renderMaps(container, store);
   }
 }
@@ -1504,19 +2094,34 @@ function drawMap(container, store, mapKey) {
   const W = canvas.width;
   const H = canvas.height;
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = '#070908';
-  ctx.fillRect(0, 0, W, H);
+
+  // Raid OS texture theme as the background under the map; plain #070908 when no theme.
+  const themeImg = mapUi.texture ? raidosImage(mapTextureUrl(mapUi.texture), () => { if (container.isConnected) drawMap(container, store, mapKey); }) : null;
+  if (themeImg && themeImg.naturalWidth) {
+    const cover = Math.max(W / themeImg.naturalWidth, H / themeImg.naturalHeight);
+    const dw = themeImg.naturalWidth * cover;
+    const dh = themeImg.naturalHeight * cover;
+    ctx.drawImage(themeImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  } else {
+    ctx.fillStyle = '#070908';
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  const iconRedraw = () => { if (container.isConnected) drawMap(container, store, mapKey); };
 
   const img = mapUi.img;
   const info = store.data.maps?.[mapKey];
-  if (!img || !info) return;
+  if (!img || !info || W <= 24 || H <= 24) return;
 
   if (mapUi.needFit) {
     mapUi.needFit = false;
-    const scale = Math.min((W - 24) / img.width, (H - 24) / img.height);
+    const sheet = compactMap() && mapUi.mobilePanel === 'right' ? container.querySelector('#mp-right-panel') : null;
+    const visibleH = sheet ? sheet.getBoundingClientRect().top - canvas.getBoundingClientRect().top : H;
+    const fitH = Math.max(Math.min(H, 140), Math.min(H, visibleH));
+    const scale = Math.min((W - 24) / img.width, (fitH - 24) / img.height);
     mapUi.zoom = scale;
     mapUi.offsetX = (W - img.width * scale) / 2;
-    mapUi.offsetY = (H - img.height * scale) / 2;
+    mapUi.offsetY = (fitH - img.height * scale) / 2;
     const zl = container.querySelector('#mp-zoom-label');
     if (zl) zl.textContent = `${Math.round(mapUi.zoom * 100)}%`;
   }
@@ -1567,13 +2172,30 @@ function drawMap(container, store, mapKey) {
     }
   }
 
-  // Route Legs
-  if (mapUi.routeLegs.length) {
+  // Graph points are X/Z only. Do not draw the full route over individual floors.
+  const floor = store.config.lastFloor;
+  const overviewFloor = !floor || floor === 'sat' || !(store.data.floors?.[mapKey] || []).some((f) => f.viewId === 'sat');
+  if (overviewFloor && mapUi.routeLegs.length) {
     ctx.save();
-    ctx.strokeStyle = '#acd068';
     ctx.lineWidth = 3;
-    ctx.setLineDash([8, 5]);
     for (const leg of mapUi.routeLegs) {
+      if (leg.segments?.length) {
+        for (const part of leg.segments) {
+          if (!part.from || !part.to) continue;
+          const a = toScreen(part.from.x, part.from.z);
+          const b = toScreen(part.to.x, part.to.z);
+          ctx.strokeStyle = part.kind === 'mapped' ? '#acd068' : '#f5bc48';
+          ctx.setLineDash(part.kind === 'mapped' ? [] : part.kind === 'connector' ? [2, 4] : [7, 5]);
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+        continue;
+      }
+      const approximate = leg.isStraightEstimate || leg.hasUnverifiedSegments;
+      ctx.strokeStyle = approximate ? '#f5bc48' : '#acd068';
+      ctx.setLineDash(approximate ? [7, 5] : []);
       ctx.beginPath();
       leg.waypoints.forEach((wp, i) => {
         const sp = toScreen(wp.x, wp.z);
@@ -1630,7 +2252,7 @@ function drawMap(container, store, mapKey) {
 
     ctx.save();
     if (!isMatch) ctx.globalAlpha = 0.22;
-    drawMarkerIcon(ctx, m, sp, isHov, isSel, isQuestFocused, () => drawMap(container, store, mapKey));
+    drawMarkerIcon(ctx, m, sp, isHov, isSel, isQuestFocused, iconRedraw);
 
     if (mapUi.zoom > 0.55 || m.isExtract || m.questId || (searchQ && isMatch) || isHov || isSel || isQuestFocused) {
       ctx.font = m.questId || isQuestFocused ? '700 11.5px Inter, sans-serif' : '600 11px Inter, sans-serif';
@@ -1652,7 +2274,7 @@ function drawMap(container, store, mapKey) {
   // (Hover tooltip is now rendered by HTML #mp-tooltip with real images)
 
   // Route stop numbers
-  mapUi.routeStops.forEach((s, idx) => {
+  if (overviewFloor) mapUi.routeStops.forEach((s, idx) => {
     const sp = toScreen(s.x, s.z);
     ctx.beginPath();
     ctx.arc(sp.x, sp.y, 11, 0, Math.PI * 2);
@@ -1663,6 +2285,8 @@ function drawMap(container, store, mapKey) {
     ctx.textAlign = 'center';
     ctx.fillText(String(idx + 1), sp.x, sp.y + 4);
   });
+
+  drawAllyMark(container, store, mapKey, ctx, toScreen);
 
   // Player position & look direction cone
   const player = store.state.player?.[mapKey];
@@ -1880,7 +2504,7 @@ function refreshHudExtracts(container, store, mapKey) {
   const box = hud.querySelector('.map-hud-extracts')?.parentElement;
   if (!box || !player || !extracts.length) return;
   const withDist = extracts
-    .map((ex) => ({ ex, dist: Math.round(Math.hypot(ex.x - player.x, ex.z - player.z)) }))
+    .map((ex, index) => ({ ex, index, dist: Math.round(Math.hypot(ex.x - player.x, ex.z - player.z)) }))
     .sort((a, b) => a.dist - b.dist)
     .slice(0, 3);
   box.innerHTML = `
@@ -1888,8 +2512,8 @@ function refreshHudExtracts(container, store, mapKey) {
     <div class="map-hud-extracts">
       ${withDist
         .map(
-          ({ ex, dist }) => `
-        <div class="map-hud-extract" data-hud-extract="${esc(ex.name)}" title="Нажмите, чтобы проложить маршрут">
+          ({ ex, index, dist }) => `
+        <div class="map-hud-extract" data-hud-extract="${index}" title="Нажмите, чтобы проложить маршрут">
           <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ex.name)}</span>
           <span class="mono badge badge-good" style="font-size:10.5px">${dist} м</span>
         </div>`
@@ -1898,10 +2522,11 @@ function refreshHudExtracts(container, store, mapKey) {
     </div>`;
   box.querySelectorAll('[data-hud-extract]').forEach((el) => {
     el.addEventListener('click', () => {
-      const ex = (data.extracts?.[mapKey] || []).find((x) => x.name === el.dataset.hudExtract);
+      const ex = data.extracts?.[mapKey]?.[Number(el.dataset.hudExtract)];
       if (!ex) return;
-      mapUi.routeTarget = ex;
+      selectRouteExit(store, mapKey, ex);
       mapUi.rightTab = 'route';
+      openMapPanel('right');
       buildRoute(container, store, mapKey);
     });
   });
@@ -1933,8 +2558,9 @@ function updateHoverTooltip(container, m, sx, sy, W, H) {
     return;
   }
   const isPhoto = m.questId || m.category === 'Босс' || m.isExtract;
-  const imgHtml = m.iconUrl
-    ? `<img class="map-tooltip-img" src="${esc(m.iconUrl)}" style="${isPhoto ? 'width:76px;height:52px;object-fit:cover;padding:0' : 'object-fit:contain;padding:4px'}" onerror="this.style.display='none'" />`
+  const tipUrl = m.iconUrl || m.photoUrl || '';
+  const imgHtml = tipUrl
+    ? `<img class="map-tooltip-img" src="${esc(tipUrl)}" style="${isPhoto ? 'width:76px;height:52px;object-fit:cover;padding:0' : 'object-fit:contain;padding:4px'}" onerror="this.style.display='none'" />`
     : '';
   tip.innerHTML = `
     ${imgHtml}
@@ -1953,7 +2579,7 @@ function updateHoverTooltip(container, m, sx, sy, W, H) {
   tip.style.top = `${top}px`;
 }
 
-function drawMarkerIcon(ctx, m, sp, isHov, isSel, isQuestFocused, onIconLoad) {
+function drawMarkerIcon(ctx, m, sp, isHov, isSel, isQuestFocused, redraw) {
   const scale = isHov || isSel || isQuestFocused ? 1.24 : 1;
   ctx.save();
   ctx.translate(sp.x, sp.y);
@@ -1967,23 +2593,26 @@ function drawMarkerIcon(ctx, m, sp, isHov, isSel, isQuestFocused, onIconLoad) {
     ctx.stroke();
   }
 
-  let raidosKey = null;
-  if (m.category === 'Выход') raidosKey = m.isShared ? 'coop' : 'pmc';
-  else if (m.category === 'Переход') raidosKey = 'transit';
-  else if (m.category === 'Босс') raidosKey = 'boss';
-
-  const rImg = raidosKey ? getRaidosImg(raidosKey, onIconLoad) : null;
-  if (rImg) {
-    ctx.beginPath();
-    ctx.arc(0, 0, 10, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(11, 14, 10, 0.88)';
-    ctx.fill();
-    ctx.lineWidth = isHov || isSel ? 2 : 1.5;
-    ctx.strokeStyle = isHov || isSel ? '#ffffff' : m.color;
-    ctx.stroke();
-    ctx.drawImage(rImg, -8, -8, 16, 16);
-    ctx.restore();
-    return;
+  // Raid OS PNG marker: dark backing for readability, white ring on hover/select.
+  // While the image loads (or if it fails), fall through to the vector icon.
+  if (m.raidIcon && m.iconUrl) {
+    const img = raidosImage(m.iconUrl, redraw);
+    if (img && img.naturalWidth) {
+      ctx.beginPath();
+      ctx.arc(0, 0, 14, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(12, 15, 11, 0.55)';
+      ctx.fill();
+      ctx.drawImage(img, -14, -14, 28, 28);
+      if (isHov || isSel) {
+        ctx.beginPath();
+        ctx.arc(0, 0, 15.5, 0, Math.PI * 2);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
   }
 
   if (m.category === 'Выход') {
@@ -2126,12 +2755,23 @@ function applyMapFocus(container, store, mapKey) {
   return true;
 }
 
+function syncMapZoomLabel(container) {
+  const el = container.querySelector('#mp-zoom-label');
+  if (el) el.textContent = `${Math.round(mapUi.zoom * 100)}%`;
+}
+
+function clampZoom(zoom, canvas) {
+  const img = mapUi.img;
+  const fit = img ? Math.min((canvas.width - 24) / img.width, (canvas.height - 24) / img.height) : 0.15;
+  return Math.min(8, Math.max(Math.min(0.15, Math.max(0.001, fit)), zoom));
+}
+
 function zoomMapBy(container, store, mapKey, factor) {
   const canvas = container.querySelector('#mp-canvas');
   if (!canvas) return;
   const cx = canvas.width / 2;
   const cy = canvas.height / 2;
-  const newZoom = Math.min(8, Math.max(0.15, mapUi.zoom * factor));
+  const newZoom = clampZoom(mapUi.zoom * factor, canvas);
   mapUi.offsetX = cx - ((cx - mapUi.offsetX) * newZoom) / mapUi.zoom;
   mapUi.offsetY = cy - ((cy - mapUi.offsetY) * newZoom) / mapUi.zoom;
   mapUi.zoom = newZoom;
@@ -2143,13 +2783,22 @@ function zoomMapBy(container, store, mapKey, factor) {
 if (!window.__openraidMapKeysBound) {
   window.__openraidMapKeysBound = true;
   window.addEventListener('keydown', (e) => {
+    const modal = document.getElementById('modal-root');
+    if (modal && !modal.classList.contains('hidden')) return;
     const tag = (e.target?.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const canvas = document.getElementById('mp-canvas');
     if (!canvas) return;
 
-    if (e.key >= '1' && e.key <= '9') {
+    if (e.key === 'Escape' && (mapUi.mobilePanel || mapUi.tool === 'start')) {
+      document.getElementById('mp-close-panel')?.click();
+      if (mapUi.tool === 'start') {
+        mapUi.tool = 'pan';
+        const c = document.getElementById('page-container');
+        if (c) renderMaps(c, appStore);
+      }
+    } else if (e.key >= '1' && e.key <= '9') {
       const idx = Number(e.key) - 1;
       const floorBtns = document.querySelectorAll('[data-floor]');
       if (floorBtns[idx]) floorBtns[idx].click();
@@ -2182,6 +2831,7 @@ if (!window.__openraidMapKeysBound) {
 }
 
 export function renderMinimapOverlay(container, store) {
+  mapUi.canvasCleanup?.();
   const { data, config, state } = store;
   const mapKey = config.lastMap || data.mapOrder[0] || 'customs';
   config.lastMap = mapKey;
@@ -2198,7 +2848,7 @@ export function renderMinimapOverlay(container, store) {
   let nearestText = 'ПКМ — задать позицию · Скриншот обновит авто';
   if (player && extracts.length) {
     const best = extracts
-      .map((ex) => ({ ex, dist: Math.round(Math.hypot(ex.x - player.x, ex.z - player.z)) }))
+      .map((ex, index) => ({ ex, index, dist: Math.round(Math.hypot(ex.x - player.x, ex.z - player.z)) }))
       .sort((a, b) => a.dist - b.dist)[0];
     if (best) nearestText = `Выход: ${best.ex.name} · ${best.dist} м`;
   }
@@ -2206,7 +2856,7 @@ export function renderMinimapOverlay(container, store) {
   container.innerHTML = `
     <div class="minimap-shell ${mapUi.cleanMinimap ? 'minimap-clean' : ''}">
       <div class="minimap-topbar" id="mm-drag-bar">
-        <strong style="font-size:12px;color:var(--accent);white-space:nowrap">${esc(data.mapNames?.[mapKey] || mapKey)}</strong>
+        <strong style="font-size:12px;color:var(--accent);white-space:nowrap">${esc(mapDisplayName(data, mapKey))}</strong>
         ${
           floors.length > 1
             ? `<select id="mm-floor" class="select" style="height:20px;font-size:10.5px;padding:0 18px 0 6px;margin-left:2px">
@@ -2221,18 +2871,22 @@ export function renderMinimapOverlay(container, store) {
           <input type="range" id="mm-opacity" min="45" max="100" value="${mapUi.hudOpacity}" title="Прозрачность" style="width:42px;accent-color:var(--accent)" />
           <button class="icon-btn" id="mm-center" title="На мне (C)" style="width:20px;height:20px">${ICONS.crosshair}</button>
           <button class="icon-btn" id="mm-fit" title="Вписать" style="width:20px;height:20px">${ICONS.fit}</button>
-          <button class="icon-btn" id="mm-clean" title="Оставить только карту" style="width:20px;height:20px">▣</button>
-          <button class="icon-btn" id="mm-close" title="Скрыть (Alt+N)" style="width:20px;height:20px;font-size:10px">✕</button>
+          <button class="icon-btn" id="mm-clean" title="Оставить только карту" style="width:20px;height:20px">${ICONS.minimap}</button>
+          <button class="icon-btn" id="mm-close" title="Скрыть (Alt+N)" style="width:20px;height:20px">${ICONS.close}</button>
         </div>
       </div>
 
       <div class="map-canvas-wrap" id="mp-canvas-wrap">
-        <canvas id="mp-canvas"></canvas>
+        <canvas id="mp-canvas" aria-label="Мини-карта"></canvas>
+        <div class="map-message" id="mp-image-status" aria-live="polite" hidden></div>
+        ${renderAllyHint()}
         <div id="mp-tooltip" class="map-tooltip hidden"></div>
       </div>
 
       <div class="minimap-footer">
         <span id="mm-nearest-text" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nearestText)}</span>
+        <span class="ally-mark-status" data-ally-status hidden></span>
+        <button type="button" class="btn btn-sm" data-ally-menu>Союзник</button>
         <span class="mono" id="mp-zoom-label">${Math.round(mapUi.zoom * 100)}%</span>
       </div>
       ${mapUi.cleanMinimap ? '<button class="minimap-restore" id="mm-restore" title="Вернуть управление мини-картой">☰</button>' : ''}
@@ -2240,6 +2894,8 @@ export function renderMinimapOverlay(container, store) {
   `;
 
   loadAndDrawMap(container, store, mapKey, curFloor);
+
+  bindAllyMap(container, store, mapKey);
 
   container.querySelector('#mm-drag-bar')?.addEventListener('mousedown', (e) => {
     if (e.target.closest('button, input, select')) return;
@@ -2302,7 +2958,7 @@ export function updateMinimapDynamic(container, store) {
   const nearEl = container.querySelector('#mm-nearest-text');
   if (nearEl && player && extracts.length) {
     const best = extracts
-      .map((ex) => ({ ex, dist: Math.round(Math.hypot(ex.x - player.x, ex.z - player.z)) }))
+      .map((ex, index) => ({ ex, index, dist: Math.round(Math.hypot(ex.x - player.x, ex.z - player.z)) }))
       .sort((a, b) => a.dist - b.dist)[0];
     if (best) nearEl.textContent = `Выход: ${best.ex.name} · ${best.dist} м`;
   }

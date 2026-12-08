@@ -1,0 +1,8 @@
+C:\Users\vlad-\Documents\Проект по умолчанию\OpenRaid\OPENRAID\src-tauri\target\debug\build\deranged/bb0853760aed23ae\out\deranged-bb0853760aed23ae.d: C:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\OPENRAID\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\deranged-0.5.9\src\lib.rs C:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\OPENRAID\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\deranged-0.5.9\src\unsafe_wrapper.rs
+
+C:\Users\vlad-\Documents\Проект по умолчанию\OpenRaid\OPENRAID\src-tauri\target\debug\build\deranged/bb0853760aed23ae\out\libderanged-bb0853760aed23ae.rlib: C:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\OPENRAID\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\deranged-0.5.9\src\lib.rs C:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\OPENRAID\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\deranged-0.5.9\src\unsafe_wrapper.rs
+
+C:\Users\vlad-\Documents\Проект по умолчанию\OpenRaid\OPENRAID\src-tauri\target\debug\build\deranged/bb0853760aed23ae\out\libderanged-bb0853760aed23ae.rmeta: C:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\OPENRAID\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\deranged-0.5.9\src\lib.rs C:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\OPENRAID\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\deranged-0.5.9\src\unsafe_wrapper.rs
+
+C:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\OPENRAID\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\deranged-0.5.9\src\lib.rs:
+C:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\OPENRAID\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\deranged-0.5.9\src\unsafe_wrapper.rs:

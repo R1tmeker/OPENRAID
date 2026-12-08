@@ -1,0 +1,47 @@
+# Customs outdoor pilot: trace against bundled customs__g.png and customs__sat.png (not game-tested).
+# NODE columns are the legacy format; mapped_passage nodes with the same label name the bridge deck.
+# EDGE verified=1 means mapped outdoors in both backgrounds; verified=0 is an estimated tie-in, not a way through a wall.
+NODE	customs	customs_mapped_crossroads_approach	mapped_waypoint	-325	0	-38			0
+NODE	customs	customs_mapped_crossroads_bend	mapped_waypoint	-325	0	-5			0
+NODE	customs	customs_mapped_west_road_top	mapped_waypoint	-313	0	-2			0
+NODE	customs	customs_mapped_west_road_upper	mapped_waypoint	-274	0	-20			0
+NODE	customs	customs_mapped_west_road_lower	mapped_waypoint	-224	0	-46			0
+NODE	customs	customs_mapped_west_road_curve	mapped_waypoint	-178	0	-69			0
+NODE	customs	customs_mapped_west_rail	mapped_waypoint	-146	0	-79			0
+NODE	customs	customs_mapped_bridge_west	mapped_passage	-123	0	-80	Главный мост		0
+NODE	customs	customs_mapped_bridge_center	mapped_passage	-72	0	-77	Главный мост		0
+NODE	customs	customs_mapped_bridge_east	mapped_passage	-27	0	-72	Главный мост		0
+NODE	customs	customs_mapped_bridge_curve	mapped_waypoint	-13	0	-77			0
+NODE	customs	customs_mapped_ruaf_approach	mapped_waypoint	1	0	-96			0
+NODE	customs	customs_mapped_ruaf_junction	mapped_waypoint	9	0	-121			0
+NODE	customs	customs_mapped_ruaf_south	mapped_waypoint	15	0	-150			0
+NODE	customs	customs_mapped_ruaf_road_1	mapped_waypoint	58	0	-114			0
+NODE	customs	customs_mapped_ruaf_road_2	mapped_waypoint	111	0	-108			0
+NODE	customs	customs_mapped_fortress_junction	mapped_waypoint	183	0	-101			0
+NODE	customs	customs_mapped_ruaf_road_3	mapped_waypoint	240	0	-94			0
+NODE	customs	customs_mapped_ruaf_road_4	mapped_waypoint	289	0	-87			0
+NODE	customs	customs_mapped_industrial_road	mapped_waypoint	321	0	-83			0
+EDGE	customs	customs_mapped_crossroads_approach	customs_mapped_crossroads_bend	33.00	1		0
+EDGE	customs	customs_mapped_crossroads_bend	customs_mapped_west_road_top	12.37	1		0
+EDGE	customs	customs_mapped_west_road_top	customs_mapped_west_road_upper	42.95	1		0
+EDGE	customs	customs_mapped_west_road_upper	customs_mapped_west_road_lower	56.36	1		0
+EDGE	customs	customs_mapped_west_road_lower	customs_mapped_west_road_curve	51.43	1		0
+EDGE	customs	customs_mapped_west_road_curve	customs_mapped_west_rail	33.53	1		0
+EDGE	customs	customs_mapped_west_rail	customs_mapped_bridge_west	23.02	1		0
+EDGE	customs	customs_mapped_bridge_west	customs_mapped_bridge_center	51.09	1		0
+EDGE	customs	customs_mapped_bridge_center	customs_mapped_bridge_east	45.28	1		0
+EDGE	customs	customs_mapped_bridge_east	customs_mapped_bridge_curve	14.87	1		0
+EDGE	customs	customs_mapped_bridge_curve	customs_mapped_ruaf_approach	23.60	1		0
+EDGE	customs	customs_mapped_ruaf_approach	customs_mapped_ruaf_junction	26.25	1		0
+EDGE	customs	customs_mapped_ruaf_junction	customs_mapped_ruaf_south	29.61	1		0
+EDGE	customs	customs_mapped_ruaf_junction	customs_mapped_ruaf_road_1	49.50	1		0
+EDGE	customs	customs_mapped_ruaf_road_1	customs_mapped_ruaf_road_2	53.34	1		0
+EDGE	customs	customs_mapped_ruaf_road_2	customs_mapped_fortress_junction	72.34	1		0
+EDGE	customs	customs_mapped_fortress_junction	customs_mapped_ruaf_road_3	57.43	1		0
+EDGE	customs	customs_mapped_ruaf_road_3	customs_mapped_ruaf_road_4	49.50	1		0
+EDGE	customs	customs_mapped_ruaf_road_4	customs_mapped_industrial_road	32.25	1		0
+EDGE	customs	customs_mapped_crossroads_approach	customs_2	49.70	0		0
+EDGE	customs	customs_mapped_ruaf_south	customs_5	27.77	0		0
+EDGE	customs	customs_mapped_ruaf_junction	customs_90	21.41	0		0
+EDGE	customs	customs_mapped_fortress_junction	customs_61	31.62	0		0
+EDGE	customs	customs_mapped_industrial_road	customs_78	20.00	0		0

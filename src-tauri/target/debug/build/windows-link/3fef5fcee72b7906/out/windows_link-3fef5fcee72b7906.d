@@ -1,0 +1,8 @@
+C:\Users\vlad-\Documents\Проект по умолчанию\OpenRaid\OPENRAID\src-tauri\target\debug\build\windows-link/3fef5fcee72b7906\out\windows_link-3fef5fcee72b7906.d: C:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\OPENRAID\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-link-0.2.1\src\lib.rs C:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\OPENRAID\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-link-0.2.1\src\../readme.md
+
+C:\Users\vlad-\Documents\Проект по умолчанию\OpenRaid\OPENRAID\src-tauri\target\debug\build\windows-link/3fef5fcee72b7906\out\libwindows_link-3fef5fcee72b7906.rlib: C:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\OPENRAID\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-link-0.2.1\src\lib.rs C:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\OPENRAID\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-link-0.2.1\src\../readme.md
+
+C:\Users\vlad-\Documents\Проект по умолчанию\OpenRaid\OPENRAID\src-tauri\target\debug\build\windows-link/3fef5fcee72b7906\out\libwindows_link-3fef5fcee72b7906.rmeta: C:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\OPENRAID\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-link-0.2.1\src\lib.rs C:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\OPENRAID\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-link-0.2.1\src\../readme.md
+
+C:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\OPENRAID\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-link-0.2.1\src\lib.rs:
+C:\Users\vlad-\Documents\Проект\ по\ умолчанию\OpenRaid\OPENRAID\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-link-0.2.1\src\../readme.md:

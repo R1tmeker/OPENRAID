@@ -641,7 +641,7 @@ pub fn load_raid_prep_in(base_dir: &Path, active_profile_hint: &str) -> RaidPrep
                 let rest = &k[4..];
                 if let Some((mode, item_id)) = rest.split_once('.') {
                     if let Ok(cnt) = v.parse::<i32>() {
-                        if cnt > 0 {
+                        if cnt >= 0 {
                             s.inventory_by_mode
                                 .entry(RaidPrepStore::normalize_mode(mode))
                                 .or_default()
@@ -798,7 +798,7 @@ pub fn save_raid_prep_in(base_dir: &Path, store: &RaidPrepStore) -> Result<(), S
             ikeys.sort();
             for iid in ikeys {
                 if let Some(&cnt) = dict.get(&iid) {
-                    if cnt > 0 {
+                    if cnt >= 0 {
                         lines.push(format!("inv.{}.{}={}", mode, iid, cnt));
                     }
                 }
@@ -1271,6 +1271,21 @@ mod tests {
         assert_eq!(prep_pve.planned_raids.len(), 1);
         assert_eq!(prep_pve.planned_raids[0].name, "Лес PvE");
 
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn distinguishes_manually_absent_items_from_unrecorded_items_after_reload() {
+        let dir = temp_test_dir("stash-zero");
+        let mut prep = RaidPrepStore::default();
+        prep.inventory_by_mode.entry("pvp".into()).or_default().insert("missing_key".into(), 0);
+        prep.inventory_by_mode.entry("pve".into()).or_default().insert("missing_key".into(), 1);
+        save_raid_prep_in(&dir, &prep).unwrap();
+        let reloaded = load_raid_prep_in(&dir, "pvp");
+        assert_eq!(reloaded.inventory_by_mode["pvp"].get("missing_key"), Some(&0));
+        assert_eq!(reloaded.inventory_by_mode["pvp"].get("unknown_key"), None);
+        assert_eq!(reloaded.inventory_by_mode["pve"].get("missing_key"), Some(&1));
+        assert_eq!(reloaded.inventory_by_mode["spt"].get("missing_key"), None);
         let _ = fs::remove_dir_all(&dir);
     }
 

@@ -13,7 +13,7 @@ Outputs in data/:
   - quest_locations.tsv  (per-objective exact zones and alternative spawn points)
   - quest_objective_points.tsv (kept in sync)
   - quest_requirements.tsv (level, faction, modes, prereqs+delays, trader reqs, exclusions, wiki)
-  - nav_graph.tsv        (verified passages/bridges + hazard-avoiding route graph)
+  - nav_graph.tsv        (heuristic proximity graph; manually mapped links live separately)
 """
 import json
 import math
@@ -923,8 +923,8 @@ def build_nav_graph():
                 dist = math.hypot(na["x"] - nb["x"], na["z"] - nb["z"])
                 key_id = na["key_id"] or nb["key_id"]
                 needs_p = "1" if (na["needs_power"] == "1" or nb["needs_power"] == "1") else "0"
-                # Mark as verified passage if connecting curated passage/landmark or short unobstructed hop without locks
-                verified = "1" if (na["type"] == "passage" or nb["type"] == "passage") else "0"
+                # Proximity alone never verifies a passage or its connection.
+                verified = "0"
                 rows.append("\t".join([
                     "EDGE", mk, na["id"], nb["id"], "%.2f" % dist, verified, key_id, needs_p
                 ]))

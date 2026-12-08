@@ -1,14 +1,20 @@
 import { invoke, listen, showToast, showModal, closeModal, esc, itemIconUrl, questThumbUrl, mapThumbUrl, applyLogSyncResult } from './api.js';
 import { renderOverview } from './pages/overview.js';
-import { renderMaps, renderMinimapOverlay, updateMinimapDynamic } from './pages/maps.js';
+import { leaveMap, renderMaps, renderMinimapOverlay, updateMinimapDynamic } from './pages/maps.js';
+import { renderSquad } from './pages/squad.js';
 import { renderPrep } from './pages/prep.js';
 import { renderQuests } from './pages/quests.js';
-import { renderItems } from './pages/items.js';
+import { renderItems, revealCatalogItem } from './pages/items.js';
 import { renderKappa } from './pages/kappa.js';
 import { renderBosses } from './pages/bosses.js';
 import { renderWeapons } from './pages/weapons.js';
 import { renderHideout } from './pages/hideout.js';
 import { renderSettings } from './pages/settings.js';
+
+import { leavePositionRoom, publishLivePosition, validateLiveContext } from './live-positions.js';
+import { rankQuickSearch } from './quick-search.js';
+import { mapDisplayName } from './raidos/display.js';
+import { showQuickItem } from './item-quick.js';
 
 export const store = {
   data: null,
@@ -32,6 +38,7 @@ const NAV_ITEMS = [
   { group: 'Рейд', key: 'overview', label: 'Обзор', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>' },
   { key: 'maps', label: 'Карты', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>' },
   { key: 'prep', label: 'Подготовка', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>' },
+  { key: 'squad', label: 'Отряд', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m1-14a3 3 0 0 1 0 6m5 8v-2a4 4 0 0 0-3-4"/></svg>' },
   { group: 'Прогресс', key: 'quests', label: 'Квесты', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>' },
   { key: 'kappa', label: 'Каппа', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' },
   { key: 'hideout', label: 'Убежище', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>' },
@@ -110,26 +117,47 @@ function openConflictDialog(text) {
   });
 }
 
-export async function saveRaidPrep() {
-  try {
-    await invoke('save_raid_prep', { raidPrep: store.raidPrep });
-  } catch (e) {
-    console.error(e);
-  }
+let prepIO = Promise.resolve();
+const queuePrep = (run) => {
+  const operation = prepIO.then(run);
+  prepIO = operation.catch(() => {});
+  return operation;
+};
+
+export function saveRaidPrep() {
+  const snapshot = structuredClone(store.raidPrep);
+  const profile = store.config.activeProfile || 'pvp';
+  return queuePrep(async () => {
+    try {
+      if ((store.config.activeProfile || 'pvp') !== profile) {
+        showToast('Профиль сменился. Повторите изменение в нужном профиле.');
+        return;
+      }
+      await invoke('save_raid_prep', { raidPrep: snapshot });
+    } catch (e) {
+      showToast('Не удалось сохранить план рейда: ' + e);
+    }
+  });
 }
 
-export async function switchProfile(profile) {
-  try {
-    const res = await invoke('switch_profile', { profile });
-    store.config.activeProfile = profile;
-    store.state = res.state;
-    store.raidPrep = res.raidPrep;
-    updateSidebarFooter();
-    navigate(store.currentPage);
-    showToast(`Профиль переключён: ${profile.toUpperCase()}`);
-  } catch (e) {
-    showToast('Ошибка смены профиля: ' + e);
-  }
+export function switchProfile(profile) {
+  return queuePrep(async () => {
+    if (store.config.activeProfile === profile) return;
+    try {
+      const res = await invoke('switch_profile', { profile });
+      leavePositionRoom();
+      store.config.activeProfile = profile;
+      store.state = res.state;
+      store.raidPrep = res.raidPrep;
+      store.mapRaidPlan = false;
+      store.pendingRaidRoute = false;
+      updateSidebarFooter();
+      navigate(store.currentPage);
+      showToast(`Профиль переключён: ${profile.toUpperCase()}`);
+    } catch (e) {
+      showToast('Ошибка смены профиля: ' + e);
+    }
+  });
 }
 
 export function updateSidebarFooter() {
@@ -153,7 +181,7 @@ export function updateSidebarFooter() {
             )
             .join('')}
         </div>
-        <span class="mono" style="font-size:11.5px;font-weight:600">Ур. ${store.state?.characterLevel || 0}</span>
+        <span class="badge" title="Уровень персонажа">Ур. ${store.state?.characterLevel || 0}</span>
       </div>
       <div class="progress-track" style="height:5px">
         <div class="progress-fill" style="width:${pct}%"></div>
@@ -172,7 +200,11 @@ export function updateSidebarFooter() {
 }
 
 export function navigate(pageKey) {
-  if (pageKey !== 'maps') document.body.classList.remove('map-clean-active');
+  const pageChanged = store.currentPage !== pageKey;
+  if (pageKey !== 'maps') {
+    document.body.classList.remove('map-clean-active');
+    if (store.currentPage === 'maps') leaveMap();
+  }
   store.currentPage = pageKey;
   document.querySelectorAll('.nav-item').forEach((el) => {
     el.classList.toggle('active', el.dataset.key === pageKey);
@@ -189,6 +221,9 @@ export function navigate(pageKey) {
       break;
     case 'prep':
       renderPrep(container, store);
+      break;
+    case 'squad':
+      renderSquad(container, store);
       break;
     case 'quests':
       renderQuests(container, store);
@@ -212,10 +247,19 @@ export function navigate(pageKey) {
       renderSettings(container, store);
       break;
   }
+  if (pageChanged) {
+    const scroller = container.querySelector('.page-scroll');
+    if (scroller) scroller.scrollTop = 0;
+  }
 }
 
 export function openMap(mapKey, opts = {}) {
-  if (mapKey) store.config.lastMap = mapKey;
+  store.mapRaidPlan = opts.raidPlan === true;
+  store.pendingRaidRoute = store.mapRaidPlan;
+  if (mapKey && mapKey !== store.config.lastMap) {
+    store.config.lastMap = mapKey;
+    store.config.lastFloor = '';
+  }
   if (opts.focusQuest) store.mapFocusQuest = opts.focusQuest;
   if (opts.focusObjectiveId) store.mapFocusObjectiveId = opts.focusObjectiveId;
   saveConfig();
@@ -228,8 +272,13 @@ export function openQuest(questId) {
 }
 
 export function openItem(itemId) {
+  revealCatalogItem(store.config?.activeProfile || 'pvp');
   store.selectedItemId = itemId;
   navigate('items');
+}
+
+export function openItemQuick(itemId, returnFocus) {
+  showQuickItem(store, itemId, { onOpenItem: openItem, onOpenQuest: openQuest, returnFocus });
 }
 
 export function openWeapon(questId) {
@@ -377,6 +426,9 @@ async function init() {
       store.state.playerDir[mk] = { dx: p.dirX, dz: p.dirZ };
     }
     store.lastScreenshotEvent = p;
+    if (store.config.autoSwitchMapByLogs !== false || !store.detectedRaidMap || store.detectedRaidMap === mk) {
+      publishLivePosition({ profile: store.config.activeProfile || 'pvp', mapKey: mk }, { x: p.x, z: p.z });
+    }
     saveState();
     setStatus(`Скриншот: ${p.fileName} (${p.x.toFixed(1)}, ${p.z.toFixed(1)})`);
     window.dispatchEvent(new CustomEvent('openraid-screenshot', { detail: p }));
@@ -385,12 +437,14 @@ async function init() {
   await listen('log-map-detected', (event) => {
     const mk = event.payload;
     if (!mk || !store.config || !store.data) return;
+    store.detectedRaidMap = mk;
+    validateLiveContext({ profile: store.config.activeProfile || 'pvp', mapKey: mk });
     if (store.config.autoSwitchMapByLogs === false) return;
     if (store.config.lastMap !== mk) {
       store.config.lastMap = mk;
       store.config.lastFloor = '';
       saveConfig();
-      const mName = store.data.mapNames?.[mk] || mk;
+      const mName = mapDisplayName(store.data, mk);
       setStatus(`Логи EFT: локация ${mName}`);
       showToast(`Локация определена по логам: ${mName}`);
       if (store.currentPage === 'maps') navigate('maps');
@@ -421,7 +475,7 @@ async function init() {
     }
   });
 
-  document.getElementById('btn-cmd-palette')?.addEventListener('click', openCommandPalette);
+  document.getElementById('btn-cmd-palette')?.addEventListener('click', () => openCommandPalette());
 
   document.getElementById('status-profile')?.addEventListener('click', () => {
     const order = ['pvp', 'pve', 'spt'];
@@ -445,7 +499,13 @@ async function init() {
       }
     } else if (e.ctrlKey && e.key.toLowerCase() === 'k') {
       e.preventDefault();
-      openCommandPalette();
+      const search = document.getElementById('cmd-palette-input');
+      if (search) search.focus();
+      else {
+        const modal = document.getElementById('modal-root');
+        if (modal && !modal.classList.contains('hidden')) closeModal();
+        openCommandPalette();
+      }
     } else if (e.key === 'F11') {
       e.preventDefault();
       if (store.currentPage === 'maps') {
@@ -473,129 +533,66 @@ async function init() {
   });
 }
 
-function openCommandPalette() {
+export function openCommandPalette({ itemsOnly = false } = {}) {
   if (!store.data) return;
+  const returnFocus = document.activeElement;
   let activeIdx = 0;
   let currentResults = [];
-
-  const searchAll = (query) => {
-    const q = query.trim().toLowerCase();
-    const results = [];
-    const { data } = store;
-
-    for (const mk of data.mapOrder || []) {
-      const name = data.mapNames?.[mk] || mk;
-      if (!q || name.toLowerCase().includes(q) || mk.toLowerCase().includes(q)) {
-        results.push({ kind: 'Карта', title: name, sub: 'Открыть тактическую карту', img: mapThumbUrl(mk), action: () => openMap(mk) });
-      }
+  const kinds = { map: 'Карта', quest: 'Квест', item: 'Предмет' };
+  const quests = new Map((store.data.quests || []).map((q) => [q.id, q]));
+  const select = (row) => {
+    if (!row) return;
+    if (row.kind === 'item') {
+      closeModal({ restoreFocus: false });
+      openItemQuick(row.id, returnFocus);
+    } else {
+      closeModal();
+      if (row.kind === 'map') openMap(row.id);
+      else openQuest(row.id);
     }
-
-    for (const quest of data.quests || []) {
-      if (
-        !q ||
-        quest.name.toLowerCase().includes(q) ||
-        (quest.trader || '').toLowerCase().includes(q) ||
-        (quest.mapName || '').toLowerCase().includes(q)
-      ) {
-        results.push({
-          kind: 'Квест',
-          title: quest.name,
-          sub: `${quest.trader} · ${quest.mapName || 'Любая'}`,
-          img: questThumbUrl(quest, data),
-          action: () => openQuest(quest.id),
-        });
-        if (results.length >= 28) break;
-      }
-    }
-
-    if (q) {
-      let itemHits = 0;
-      for (const it of Object.values(data.items || {})) {
-        if (it.name.toLowerCase().includes(q) || (it.shortName || '').toLowerCase().includes(q)) {
-          results.push({
-            kind: 'Предмет',
-            title: it.shortName || it.name,
-            sub: it.name,
-            img: itemIconUrl(it.id),
-            action: () => openItem(it.id),
-          });
-          itemHits++;
-          if (itemHits >= 12 || results.length >= 40) break;
-        }
-      }
-    }
-
-    return results.slice(0, 24);
   };
 
   showModal({
-    title: 'Быстрый поиск (Ctrl+K)',
+    title: itemsOnly ? 'Быстрый поиск предмета' : 'Быстрый поиск (Ctrl+K)',
+    trapFocus: true,
+    returnFocus,
     bodyHtml: `
-      <input type="search" id="cmd-palette-input" class="input" placeholder="Введите название квеста, карты или предмета..." style="width:100%;height:38px;font-size:13.5px;margin-bottom:10px" />
-      <div id="cmd-palette-list" style="display:flex;flex-direction:column;gap:4px;max-height:360px;overflow-y:auto"></div>
+      <input type="search" id="cmd-palette-input" class="input command-search" aria-label="Поиск" placeholder="${itemsOnly ? 'Название предмета, например MS2000' : 'Квест, карта или предмет…'}" />
+      <div id="cmd-palette-list" class="command-results" aria-label="Результаты поиска"></div>
     `,
     onMount: (root) => {
       const input = root.querySelector('#cmd-palette-input');
       const listEl = root.querySelector('#cmd-palette-list');
-
-      const renderList = () => {
-        currentResults = searchAll(input.value);
+      const renderList = ({ follow = false } = {}) => {
+        currentResults = rankQuickSearch(store.data, store.state, input.value, { itemsOnly });
         if (activeIdx >= currentResults.length) activeIdx = 0;
-        listEl.innerHTML = currentResults.length
-          ? currentResults
-              .map(
-                (r, idx) => `
-              <div class="list-row ${idx === activeIdx ? 'selected' : ''}" data-cmd-idx="${idx}">
-                ${r.img ? `<img src="${r.img}" style="width:28px;height:28px;border-radius:6px;object-fit:contain;background:var(--bg);flex-shrink:0" />` : ''}
-                <div style="flex:1;min-width:0">
-                  <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.title)}</div>
-                  <div class="muted" style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.sub)}</div>
-                </div>
-                <span class="badge">${esc(r.kind)}</span>
-              </div>`
-              )
-              .join('')
-          : '<div class="muted" style="padding:14px;text-align:center">Ничего не найдено</div>';
-
-        listEl.querySelectorAll('[data-cmd-idx]').forEach((row) => {
-          row.addEventListener('click', () => {
-            const item = currentResults[Number(row.dataset.cmdIdx)];
-            if (item) {
-              closeModal();
-              item.action();
-            }
-          });
-        });
+        listEl.innerHTML = currentResults.length ? currentResults.map((r, idx) => {
+          const img = r.kind === 'map' ? mapThumbUrl(r.id) : r.kind === 'quest' ? questThumbUrl(quests.get(r.id), store.data) : itemIconUrl(r.id);
+          return `<button type="button" class="command-result ${idx === activeIdx ? 'selected' : ''}" data-cmd-idx="${idx}">
+            <img src="${img}" alt="" loading="lazy" onerror="this.hidden=true" />
+            <span class="command-result-text"><strong>${esc(r.title)}</strong><small>${esc(r.sub || '')}</small></span>
+            <span class="badge">${kinds[r.kind]}</span>
+          </button>`;
+        }).join('') : `<div class="cargo-empty muted">${input.value.trim() ? 'Ничего не найдено' : 'Введите название предмета.'}</div>`;
+        listEl.querySelectorAll('[data-cmd-idx]').forEach((el) =>
+          el.addEventListener('click', () => select(currentResults[Number(el.dataset.cmdIdx)])));
+        if (follow) listEl.querySelector('.selected')?.scrollIntoView({ block: 'nearest' });
       };
 
-      input.addEventListener('input', () => {
-        activeIdx = 0;
-        renderList();
-      });
-
+      input.addEventListener('input', () => { activeIdx = 0; renderList(); });
       input.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowDown') {
+        const count = currentResults.length;
+        if (count && ['ArrowDown', 'ArrowUp'].includes(e.key)) {
           e.preventDefault();
-          if (currentResults.length) {
-            activeIdx = (activeIdx + 1) % currentResults.length;
-            renderList();
-          }
-        } else if (e.key === 'ArrowUp') {
+          activeIdx = (activeIdx + (e.key === 'ArrowDown' ? 1 : count - 1)) % count;
+          renderList({ follow: true });
+        } else if (count && e.key === 'Enter' && !e.isComposing) {
           e.preventDefault();
-          if (currentResults.length) {
-            activeIdx = (activeIdx - 1 + currentResults.length) % currentResults.length;
-            renderList();
-          }
-        } else if (e.key === 'Enter' && currentResults[activeIdx]) {
-          e.preventDefault();
-          const chosen = currentResults[activeIdx];
-          closeModal();
-          chosen.action();
+          select(currentResults[activeIdx]);
         }
       });
-
       renderList();
-      setTimeout(() => input.focus(), 10);
+      input.focus({ preventScroll: true });
     },
   });
 }

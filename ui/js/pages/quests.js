@@ -1,5 +1,65 @@
 import { esc, fmtRub, questThumbUrl, questArtUrl, itemIconUrl, evalQuestAvailability, invoke, showModal, closeModal, showToast, captureScrolls, restoreScrolls, applyLogSyncResult, renderQuestPhotos } from '../api.js';
 import { saveState, switchProfile, openMap, navigate, openWeapon, openItem, setStatus } from '../app.js';
+import { mapDisplayName } from '../raidos/display.js';
+import { STORY_QUEST_LINES, getStoryQuestLine } from '../raidos/storyquests.js';
+
+// Квест → его сюжетная линия (Raid OS storyQuestIndex): questId линии и все её звенья цепочки.
+const storyLineByQuestId = new Map();
+for (const line of STORY_QUEST_LINES) {
+  storyLineByQuestId.set(line.questId, line);
+  for (const id of line.objectiveQuestIds) storyLineByQuestId.set(id, line);
+}
+
+function storyLineForQuest(q) {
+  const line = storyLineByQuestId.get(q.id);
+  return line ? getStoryQuestLine(line.id) : null;
+}
+
+// Кэш wiki-описаний квестов: questId -> результат get_quest_wiki_article.
+const questWikiCache = new Map();
+
+function renderQuestWikiBody(box, res) {
+  if (!res || res.status !== 'ok' || !Array.isArray(res.sections) || res.sections.length === 0) {
+    box.innerHTML = `<div class="qw-note">${esc(res?.reason || 'Описание недоступно')}</div>`;
+    return;
+  }
+  const head = res.title
+    ? `<div class="qw-title">${esc(res.title)}</div>`
+    : '';
+  const sections = res.sections
+    .map((s) => {
+      const h = s.heading ? `<h4>${esc(s.heading)}</h4>` : '';
+      return `<section class="qw-sec">${h}<div class="qw-html">${s.html || ''}</div></section>`;
+    })
+    .join('');
+  const src = res.sourceUrl
+    ? `<div class="qw-src"><a href="#" data-open="${esc(res.sourceUrl)}">Открыть в Tarkov Wiki ↗</a></div>`
+    : '';
+  box.innerHTML = head + sections + src;
+  const link = box.querySelector('[data-open]');
+  if (link) {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.open?.(link.dataset.open, '_blank');
+    });
+  }
+}
+
+async function loadQuestWiki(qid, box) {
+  if (!box) return;
+  if (questWikiCache.has(qid)) {
+    renderQuestWikiBody(box, questWikiCache.get(qid));
+    return;
+  }
+  box.innerHTML = '<div class="qw-note">Загружаем описание из Tarkov Wiki…</div>';
+  try {
+    const res = await invoke('get_quest_wiki_article', { questId: qid });
+    questWikiCache.set(qid, res);
+    if (box.isConnected) renderQuestWikiBody(box, res);
+  } catch (err) {
+    if (box.isConnected) box.innerHTML = `<div class="qw-note">${esc(String(err?.message || err))}</div>`;
+  }
+}
 
 let localFilter = {
   tab: 'active', // active | available | done | all
@@ -9,6 +69,7 @@ let localFilter = {
   sort: 'default', // default | level | trader | map
   avail: '',
   kappaOnly: false,
+  storyOnly: false,
 };
 
 export function renderQuests(container, store) {
@@ -51,6 +112,7 @@ export function renderQuests(container, store) {
     if (localFilter.tab === 'check' && (st !== 0 || av.kind !== 'check')) return false;
     if (localFilter.avail && av.kind !== localFilter.avail) return false;
     if (localFilter.kappaOnly && !q.isKappa) return false;
+    if (localFilter.storyOnly && !storyLineByQuestId.has(q.id)) return false;
     if (localFilter.map && q.mapKey !== localFilter.map) return false;
     if (localFilter.trader && q.trader !== localFilter.trader) return false;
     if (localFilter.search) {
@@ -72,6 +134,16 @@ export function renderQuests(container, store) {
     filtered.sort((a, b) => (a.trader || '').localeCompare(b.trader || '', 'ru') || a.name.localeCompare(b.name, 'ru'));
   } else if (localFilter.sort === 'map') {
     filtered.sort((a, b) => (a.mapName || 'Я').localeCompare(b.mapName || 'Я', 'ru'));
+  }
+
+  // Сюжетный режим: группировка по линиям Raid OS (порядок 1–10), затем порядок звеньев внутри линии.
+  if (localFilter.storyOnly) {
+    const rank = (q) => {
+      const line = storyLineByQuestId.get(q.id);
+      const pos = line ? (line.questId === q.id ? 0 : line.objectiveQuestIds.indexOf(q.id)) : -1;
+      return [line?.order ?? 999, pos < 0 ? 1 : pos];
+    };
+    filtered.sort((a, b) => rank(a)[0] - rank(b)[0] || rank(a)[1] - rank(b)[1]);
   }
 
   if (!store.selectedQuestId || !filtered.some((q) => q.id === store.selectedQuestId)) {
@@ -110,19 +182,19 @@ export function renderQuests(container, store) {
 
       <div class="toolbar-row">
         <div class="tabs">
-          <button class="tab-btn ${localFilter.tab === 'active' ? 'active' : ''}" data-qtab="active">Активные (${cntActive})</button>
-          <button class="tab-btn ${localFilter.tab === 'ready' ? 'active' : ''}" data-qtab="ready">К сдаче (${cntReady})</button>
-          <button class="tab-btn ${localFilter.tab === 'available' ? 'active' : ''}" data-qtab="available">Доступные (${cntAvail})</button>
-          <button class="tab-btn ${localFilter.tab === 'check' ? 'active' : ''}" data-qtab="check" title="Недостаточно данных, чтобы подтвердить доступность">Проверить (${cntCheck})</button>
-          <button class="tab-btn ${localFilter.tab === 'done' ? 'active' : ''}" data-qtab="done">Выполнены (${cntDone})</button>
-          <button class="tab-btn ${localFilter.tab === 'all' ? 'active' : ''}" data-qtab="all">Все (${data.quests.length})</button>
+          <button class="tab-btn ${localFilter.tab === 'active' ? 'active' : ''}" data-qtab="active">Активные <span class="tab-count">(${cntActive})</span></button>
+          <button class="tab-btn ${localFilter.tab === 'ready' ? 'active' : ''}" data-qtab="ready">К сдаче <span class="tab-count">(${cntReady})</span></button>
+          <button class="tab-btn ${localFilter.tab === 'available' ? 'active' : ''}" data-qtab="available">Доступные <span class="tab-count">(${cntAvail})</span></button>
+          <button class="tab-btn ${localFilter.tab === 'check' ? 'active' : ''}" data-qtab="check" title="Недостаточно данных, чтобы подтвердить доступность">Проверить <span class="tab-count">(${cntCheck})</span></button>
+          <button class="tab-btn ${localFilter.tab === 'done' ? 'active' : ''}" data-qtab="done">Выполнены <span class="tab-count">(${cntDone})</span></button>
+          <button class="tab-btn ${localFilter.tab === 'all' ? 'active' : ''}" data-qtab="all">Все <span class="tab-count">(${data.quests.length})</span></button>
         </div>
 
         <div class="header-actions">
           <input type="search" data-search class="input" id="q-search" placeholder="Поиск квеста..." value="${esc(localFilter.search)}" style="width:185px;min-width:140px;flex:1 1 160px" />
           <select class="select" id="q-map-filter">
             <option value="">Все карты</option>
-            ${maps.map((m) => `<option value="${esc(m)}" ${localFilter.map === m ? 'selected' : ''}>${esc(data.mapNames?.[m] || m)}</option>`).join('')}
+            ${maps.map((m) => `<option value="${esc(m)}" ${localFilter.map === m ? 'selected' : ''}>${esc(mapDisplayName(data, m))}</option>`).join('')}
           </select>
           <select class="select" id="q-trader-filter">
             <option value="">Все торговцы</option>
@@ -135,6 +207,7 @@ export function renderQuests(container, store) {
             <option value="map" ${localFilter.sort === 'map' ? 'selected' : ''}>По локации</option>
           </select>
           <button class="chip ${localFilter.kappaOnly ? 'active' : ''}" id="q-kappa-btn">★ Каппа</button>
+          <button class="chip ${localFilter.storyOnly ? 'active' : ''}" id="q-story-btn" title="Сюжетные линии Raid OS: 10 линий, сортировка по порядку">Сюжетные</button>
         </div>
       </div>
 
@@ -164,23 +237,23 @@ export function renderQuests(container, store) {
                           ? '<span class="badge badge-accent">Активен</span>'
                           : '';
                       return `
-                  <div class="list-row ${isSel ? 'selected' : ''}" data-qid="${esc(q.id)}">
-                    <div class="quest-thumb-wrap" style="position:relative;width:36px;height:36px;border-radius:7px;flex-shrink:0;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:14px;color:var(--muted)" title="Иллюстрация задания"><span>▣</span><img src="${questArtUrl(q.id)}" loading="lazy" alt="" onerror="this.remove()" style="position:absolute;width:36px;height:36px;object-fit:cover" /></div>
-                    <div style="min-width:0;flex:1">
-                      <div style="display:flex;align-items:center;gap:5px">
-                        ${q.isKappa ? '<span style="color:var(--warn)">★</span>' : ''}
-                        <span style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(q.name)}</span>
+                  <div class="list-row quest-row ${isSel ? 'selected' : ''}" data-qid="${esc(q.id)}" tabindex="0" role="button" aria-pressed="${isSel}">
+                    <div class="qthumb" title="Иллюстрация задания"><span>▣</span><img class="qart" src="${questArtUrl(q.id)}" loading="lazy" alt="" onerror="this.remove()" /></div>
+                    <div class="qbody">
+                      <div class="qhead">
+                        ${q.isKappa ? '<span class="qkappa" title="Каппа-квест">★</span>' : ''}
+                        <strong>${esc(q.name)}</strong>
                       </div>
-                      <div class="muted" style="font-size:11.5px">${esc(q.trader)} · ${esc(q.mapName || 'Любая')}${totObj ? ` · ${doneObj}/${totObj}` : ''}</div>
+                      <div class="qmeta"><span>${esc(q.trader)}</span><span>${esc(q.mapName || 'Любая')}</span>${totObj ? `<span>${doneObj}/${totObj}</span>` : ''}</div>
                     </div>
                     ${badge}
-                    <button class="icon-btn" data-quick-qst="${esc(q.id)}" title="${st === 1 ? 'Отметить готовым к сдаче' : st === 3 ? 'Отметить выполненным' : st === 2 ? 'Сбросить статус' : 'Взять в активные'}" style="width:24px;height:24px;font-size:11px;flex-shrink:0">
+                    <button class="icon-btn qquick" data-quick-qst="${esc(q.id)}" title="${st === 1 ? 'Отметить готовым к сдаче' : st === 3 ? 'Отметить выполненным' : st === 2 ? 'Сбросить статус' : 'Взять в активные'}">
                       ${st === 1 ? '→' : st === 3 ? '✓' : st === 2 ? '↺' : '▶'}
                     </button>
                   </div>`;
                     })
                     .join('')
-                : '<div style="padding:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start"><div class="muted">Квесты по фильтру не найдены</div><button class="btn btn-sm" id="q-reset-filters">Сбросить фильтры</button></div>'
+                : '<div class="empty-state"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /><path d="M8.5 11h5" /></svg><div class="empty-state-title">Квесты по фильтру не найдены</div><div class="empty-state-note">Измените поиск, карту или торговца — либо сбросьте все фильтры.</div><button class="btn btn-sm" id="q-reset-filters">Сбросить фильтры</button></div>'
             }
           </div>
         </div>
@@ -277,17 +350,29 @@ export function renderQuests(container, store) {
     localFilter.kappaOnly = !localFilter.kappaOnly;
     renderQuests(container, store);
   });
+  container.querySelector('#q-story-btn')?.addEventListener('click', () => {
+    localFilter.storyOnly = !localFilter.storyOnly;
+    renderQuests(container, store);
+  });
 
   container.querySelector('#q-reset-filters')?.addEventListener('click', () => {
     localFilter.search = '';
     localFilter.map = '';
     localFilter.trader = '';
     localFilter.kappaOnly = false;
+    localFilter.storyOnly = false;
     renderQuests(container, store);
   });
 
   container.querySelectorAll('[data-qid]').forEach((row) => {
     row.addEventListener('click', () => {
+      store.selectedQuestId = row.dataset.qid;
+      renderQuests(container, store);
+    });
+    row.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.target !== row) return;
+      e.preventDefault();
       store.selectedQuestId = row.dataset.qid;
       renderQuests(container, store);
     });
@@ -341,17 +426,18 @@ function renderQuestDetail(q, store) {
     .join('');
 
   return `
-    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px;flex-wrap:wrap">
-      <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">
-        <img src="${questArtUrl(q.id)}" alt="" style="width:112px;height:64px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0" onerror="this.outerHTML='<div class=&quot;muted&quot; style=&quot;width:112px;height:64px;border-radius:10px;border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0&quot;>Нет иллюстрации</div>'" />
-        <img src="${questThumbUrl(q, data)}" title="Торговец: ${esc(q.trader)}" alt="Торговец" style="width:48px;height:48px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0" />
-        <div style="min-width:0">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <h2 style="font-size:19px;font-weight:700">${esc(q.name)}</h2>
+    <div class="quest-detail-head">
+      <div class="quest-detail-head-main">
+        <img class="quest-art" src="${questArtUrl(q.id)}" alt="" onerror="this.outerHTML='<div class=&quot;quest-art-fallback&quot;>Нет иллюстрации</div>'" />
+        <img class="quest-trader-icon" src="${questThumbUrl(q, data)}" title="Торговец: ${esc(q.trader)}" alt="Торговец" />
+        <div class="quest-detail-head-text">
+          <div class="qhead qhead-detail">
+            <h2 class="quest-title">${esc(q.name)}</h2>
             ${q.isKappa ? '<span class="badge badge-warn">★ Каппа</span>' : ''}
+            ${(() => { const line = storyLineForQuest(q); return line ? `<span class="badge badge-accent" title="Сюжетная линия Raid OS №${line.order}">Сюжет: ${esc(line.name)}</span>` : ''; })()}
             ${q.isPartial ? '<span class="badge" title="Источник дал неполные условия — проверьте в игре">Данные частичные</span>' : ''}
           </div>
-          <div class="muted" style="margin-top:2px">
+          <div class="muted quest-detail-meta">
             ${esc(q.trader)} · ${esc(q.mapName || 'Любая локация')} · Ур. ${q.requirements?.minLevel || q.level || 1}+
           </div>
         </div>
@@ -398,6 +484,11 @@ function renderQuestDetail(q, store) {
 
     ${q.description ? `<div class="card-alt" style="margin-bottom:14px;font-size:12.5px;line-height:1.55;color:var(--text)">${esc(q.description)}</div>` : ''}
 
+    <details class="qw" id="qd-wiki">
+      <summary>Wiki: описание и прохождение</summary>
+      <div class="qw-body" id="qd-wiki-body"><div class="qw-note">Раскройте, чтобы загрузить полное описание из Tarkov Wiki.</div></div>
+    </details>
+
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px">
       <span style="font-weight:700">Цели задания (${doneObjCount}/${totObjCount})</span>
       <div style="display:flex;align-items:center;gap:8px">
@@ -421,7 +512,7 @@ function renderQuestDetail(q, store) {
             .join(', ');
           return `
           <div class="card-alt" style="display:flex;align-items:center;gap:10px;border-color:${done ? 'color-mix(in srgb, var(--good) 45%, var(--border))' : 'var(--border)'}">
-            <input type="checkbox" data-obj-chk="${esc(key)}" data-obj-target="${target}" ${done ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer" />
+            <input class="qcheck" type="checkbox" data-obj-chk="${esc(key)}" data-obj-target="${target}" ${done ? 'checked' : ''} />
             <div style="flex:1;min-width:0">
               <div style="${done ? 'text-decoration:line-through;opacity:0.65' : ''}">${esc(obj.text)}</div>
               <div class="muted" style="font-size:11.5px;margin-top:2px">
@@ -483,7 +574,7 @@ function renderQuestDetail(q, store) {
            </div>`
         : ''
     }
-    <div id="qd-wiki-photos" style="margin-top:10px"></div>
+    <div class="qfoot" id="qd-wiki-photos"></div>
   `;
 }
 
@@ -599,6 +690,15 @@ function bindQuestDetailActions(container, q, store) {
 
   const photoBox = container.querySelector('#qd-wiki-photos');
   renderQuestPhotos(photoBox, q.id, q.name);
+
+  const wikiBox = container.querySelector('#qd-wiki-body');
+  const wikiDetails = container.querySelector('#qd-wiki');
+  if (wikiBox && wikiDetails) {
+    if (questWikiCache.has(q.id)) renderQuestWikiBody(wikiBox, questWikiCache.get(q.id));
+    wikiDetails.addEventListener('toggle', () => {
+      if (wikiDetails.open) loadQuestWiki(q.id, wikiBox);
+    });
+  }
 }
 
 function openQuestWizard(store, onSaved) {

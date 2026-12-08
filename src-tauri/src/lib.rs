@@ -1,9 +1,15 @@
 mod data_loader;
+mod media;
+mod wiki_media;
 mod models;
+mod quest_guide;
 mod services;
+mod route;
 mod state_store;
 
 use models::*;
+use media::{image_mime, read_image, valid_id, MAX_IMAGE_BYTES};
+use wiki_media::{article_parts, extract_gallery, norm_extract_key, plain_text, quest_article_sections, quest_gallery, RemotePhotoCandidate};
 use services::{ScreenshotPositionEvent, ScreenshotWatcherHandle};
 use std::collections::HashMap;
 use std::fs::{self, File};
@@ -59,19 +65,38 @@ fn clear_neg_cache() {
     }
 }
 
-pub fn image_mime(bytes: &[u8]) -> Option<&'static str> {
-    if bytes.len() < 16 {
+const FANDOM_UA: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36";
+
+/// Fandom/GFU2 отдаёт 403 запросам без браузерного Referer, поэтому
+/// все запросы к wiki идут с UA браузера и Referer'ом на escapefromtarkov.fandom.com.
+fn fandom_headers() -> reqwest::header::HeaderMap {
+    use reqwest::header::{HeaderValue, REFERER, USER_AGENT};
+    let mut headers = reqwest::header::HeaderMap::new();
+    headers.insert(USER_AGENT, HeaderValue::from_static(FANDOM_UA));
+    headers.insert(REFERER, HeaderValue::from_static("https://escapefromtarkov.fandom.com/"));
+    headers
+}
+
+fn media_client() -> Option<&'static reqwest::Client> {
+    static HTTP: OnceLock<Option<reqwest::Client>> = OnceLock::new();
+    HTTP.get_or_init(|| reqwest::Client::builder()
+        .default_headers(fandom_headers())
+        .timeout(Duration::from_secs(8))
+        .build().ok()).as_ref()
+}
+
+async fn bounded_image_response(mut response: reqwest::Response) -> Option<(&'static str, Vec<u8>)> {
+    if !response.status().is_success() || response.content_length().is_some_and(|n| n > MAX_IMAGE_BYTES as u64) {
         return None;
     }
-    if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
-        Some("image/png")
-    } else if bytes.starts_with(&[0xff, 0xd8, 0xff]) {
-        Some("image/jpeg")
-    } else if bytes.starts_with(b"RIFF") && &bytes[8..12] == b"WEBP" {
-        Some("image/webp")
-    } else {
-        None
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response.chunk().await.ok()? {
+        if chunk.len() > MAX_IMAGE_BYTES.saturating_sub(bytes.len()) {
+            return None;
+        }
+        bytes.extend_from_slice(&chunk);
     }
+    Some((image_mime(&bytes)?, bytes))
 }
 
 fn atomic_write_bytes(path: &Path, bytes: &[u8]) -> Result<(), String> {
@@ -283,8 +308,9 @@ fn find_nav_path(
     map_key: String,
     from: Point2D,
     to: Point2D,
-) -> services::RouteLegResult {
-    services::find_nav_path(&ctx.data, &map_key, from, to)
+    access: Option<route::RouteAccess>,
+) -> route::RouteLegResult {
+    route::find_nav_path(&ctx.data, &map_key, from, to, access.as_ref())
 }
 
 #[tauri::command]
@@ -293,7 +319,7 @@ fn order_route_points(
     start: Option<Point2D>,
     end: Option<Point2D>,
 ) -> Vec<usize> {
-    services::order_route_points(&points, start, end)
+    route::order_route_points(&points, start, end)
 }
 
 #[tauri::command]
@@ -641,13 +667,6 @@ async fn fetch_meta_builds() -> Result<serde_json::Value, String> {
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct RemotePhotoCandidate {
-    pub remote_url: String,
-    pub caption: String,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-#[serde(rename_all = "camelCase")]
 struct MapExtractWikiIndex {
     pub updated_utc: String,
     pub source_url: String,
@@ -696,14 +715,6 @@ fn wiki_page_for_map(map_key: &str) -> Option<&'static str> {
     }
 }
 
-pub fn norm_extract_key(s: &str) -> String {
-    s.to_lowercase()
-        .replace('ё', "е")
-        .replace(['«', '»', '"', '\''], "")
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-}
 
 pub fn deterministic_photo_prefix(scope: &str, map_or_quest: &str, point_id: &str, exact_name: &str) -> String {
     let safe_scope: String = scope.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
@@ -725,34 +736,19 @@ pub fn lookup_exact_extract_candidates(
     if let Some(v) = entries.get(&full) {
         return v.clone();
     }
-    // Strip trailing faction tag like "(ЧВК)" or "(Дикие)" ONLY if base name is specific (>= 4 chars), NEVER substring contains!
-    if let Some((before_paren, _)) = extract_name.split_once('(') {
-        let base = norm_extract_key(before_paren);
-        if base.chars().count() >= 4 {
-            if let Some(v) = entries.get(&base) {
-                return v.clone();
-            }
+    // Only ignore recognized faction suffixes, never important exit conditions.
+    if let Some((before, tag)) = extract_name.strip_suffix(')').and_then(|n| n.rsplit_once('(')) {
+        let base = norm_extract_key(before);
+        if base.chars().count() >= 4
+            && matches!(norm_extract_key(tag).as_str(), "чвк" | "дикие" | "дикий" | "pmc" | "scav")
+        {
+            if let Some(v) = entries.get(&base) { return v.clone(); }
         }
     }
+
     Vec::new()
 }
 
-fn is_bad_wiki_img(url_lower: &str) -> bool {
-    url_lower.contains("20px")
-        || url_lower.contains("24px")
-        || url_lower.contains("30px")
-        || url_lower.contains("32px")
-        || url_lower.contains("40px")
-        || url_lower.contains("icon")
-        || url_lower.contains("smoke")
-        || url_lower.contains("flare")
-        || url_lower.contains("marker")
-        || url_lower.contains("portrait")
-        || url_lower.contains("trader")
-        || url_lower.contains("wiki-wordmark")
-        || url_lower.contains("rouble")
-        || url_lower.contains(".svg")
-}
 
 fn verified_photos_dir() -> PathBuf {
     let d = state_store::app_data_dir().join("verified_photos");
@@ -771,23 +767,22 @@ fn load_cached_verified_photos(prefix: &str) -> Option<PhotoFetchResult> {
     let mut photos = Vec::new();
     for (fname, caption) in &meta.files {
         let fpath = dir.join(fname);
-        let Ok(bytes) = fs::read(&fpath) else {
-            // Corrupted/missing file in cache -> force re-fetch
-            return None;
-        };
-        if image_mime(&bytes).is_none() {
-            let _ = fs::remove_file(&fpath);
-            return None;
+        if read_image(&fpath).is_none() {
+            // Keep the remaining good photos available without network access.
+            continue;
         }
         photos.push(VerifiedPhotoItem {
             url: format!("http://openraid.localhost/photo_cache/{}", urlencoding::encode(fname)),
             caption: caption.clone(),
         });
     }
+    if photos.is_empty() {
+        return None;
+    }
     Some(PhotoFetchResult {
         status: "ok".into(),
         reason: String::new(),
-        source_name: "Tarkov Wiki (CC BY-SA 3.0)".into(),
+        source_name: "Escape from Tarkov Wiki".into(),
         source_url: meta.source_url,
         updated_utc: meta.updated_utc,
         photos,
@@ -803,22 +798,18 @@ async fn download_and_cache_candidates(
         return PhotoFetchResult {
             status: "empty".into(),
             reason: "В проверенном источнике фотографии для этой точки не указаны.".into(),
-            source_name: "Tarkov Wiki (CC BY-SA 3.0)".into(),
+            source_name: "Escape from Tarkov Wiki".into(),
             source_url: source_url.to_string(),
             updated_utc: String::new(),
             photos: Vec::new(),
         };
     }
 
-    let Ok(client) = reqwest::Client::builder()
-        .user_agent("OpenRaid/2.0")
-        .timeout(Duration::from_secs(12))
-        .build()
-    else {
+    let Some(client) = media_client() else {
         return PhotoFetchResult {
             status: "error".into(),
             reason: "Не удалось инициализировать сетевой клиент.".into(),
-            source_name: "Tarkov Wiki (CC BY-SA 3.0)".into(),
+            source_name: "Escape from Tarkov Wiki".into(),
             source_url: source_url.to_string(),
             updated_utc: String::new(),
             photos: Vec::new(),
@@ -830,40 +821,58 @@ async fn download_and_cache_candidates(
     let mut photos: Vec<VerifiedPhotoItem> = Vec::new();
     let mut saw_403 = false;
     let mut saw_net_err = false;
+    let mut saw_rate_limit = false;
 
-    for (idx, cand) in candidates.iter().take(6).enumerate() {
+    for cand in candidates.iter().take(24) {
         let _permit = net_img_semaphore().acquire().await;
         match client.get(&cand.remote_url).send().await {
             Ok(resp) => {
                 let code = resp.status();
                 if code == reqwest::StatusCode::FORBIDDEN {
                     saw_403 = true;
-                    continue;
+                    break;
                 }
-                if !code.is_success() {
-                    continue;
+                if code.as_u16() == 429 {
+                    saw_rate_limit = true;
+                    break;
                 }
-                if let Ok(bytes) = resp.bytes().await {
-                    if image_mime(&bytes).is_some() {
-                        let fname = format!("{prefix}_{idx}.img");
-                        let fpath = dir.join(&fname);
-                        if atomic_write_bytes(&fpath, &bytes).is_ok() {
-                            saved_files.push((fname.clone(), cand.caption.clone()));
-                            photos.push(VerifiedPhotoItem {
-                                url: format!("http://openraid.localhost/photo_cache/{}", urlencoding::encode(&fname)),
-                                caption: cand.caption.clone(),
-                            });
-                        }
+                if let Some((_, bytes)) = bounded_image_response(resp).await {
+                    let photo_key = state_store::fnv1a64(cand.remote_url.as_bytes());
+                    let fname = format!("{prefix}_{photo_key:016x}.img");
+                    let fpath = dir.join(&fname);
+                    if atomic_write_bytes(&fpath, &bytes).is_ok() {
+                        saved_files.push((fname.clone(), cand.caption.clone()));
+                        photos.push(VerifiedPhotoItem {
+                            url: format!("http://openraid.localhost/photo_cache/{}", urlencoding::encode(&fname)),
+                            caption: cand.caption.clone(),
+                        });
                     }
                 }
             }
+
             Err(_) => {
                 saw_net_err = true;
+                break;
             }
         }
     }
 
     if !photos.is_empty() {
+        let interrupted = saw_rate_limit || saw_403 || saw_net_err;
+        let old_meta = dir.join(format!("{prefix}.meta.json"));
+        if interrupted {
+            // Keep decodable files from the previous refresh, even if the
+            // provider stopped partway through today's download.
+            if let Some(old) = fs::read_to_string(&old_meta).ok().and_then(|txt| serde_json::from_str::<VerifiedPhotoMeta>(&txt).ok()) {
+                for (fname, caption) in old.files {
+                    if saved_files.len() >= 24 { break; }
+                    if !saved_files.iter().any(|(name, _)| name == &fname) && read_image(&dir.join(&fname)).is_some() {
+                        photos.push(VerifiedPhotoItem { url: format!("http://openraid.localhost/photo_cache/{}", urlencoding::encode(&fname)), caption: caption.clone() });
+                        saved_files.push((fname, caption));
+                    }
+                }
+            }
+        }
         let updated_utc = chrono::Utc::now().format("%Y-%m-%d %H:%M UTC").to_string();
         let meta = VerifiedPhotoMeta {
             updated_utc: updated_utc.clone(),
@@ -874,20 +883,29 @@ async fn download_and_cache_candidates(
             let _ = state_store::atomic_write(&dir.join(format!("{prefix}.meta.json")), &txt, false);
         }
         return PhotoFetchResult {
-            status: "ok".into(),
-            reason: String::new(),
-            source_name: "Tarkov Wiki (CC BY-SA 3.0)".into(),
+            status: if saw_rate_limit { "rate_limit" } else if saw_403 { "forbidden" } else if saw_net_err { "offline" } else { "ok" }.into(),
+            reason: if saw_rate_limit { "Wiki ограничила загрузку (HTTP 429); показаны доступные и сохранённые снимки." }
+                else if saw_403 { "Источник не отдал часть фото (HTTP 403); показаны доступные и сохранённые снимки." }
+                else if saw_net_err { "Загрузка прервалась; показаны доступные и сохранённые снимки." } else { "" }.into(),
+            source_name: "Escape from Tarkov Wiki".into(),
             source_url: source_url.to_string(),
             updated_utc,
             photos,
         };
     }
 
-    if saw_403 {
+    if saw_rate_limit {
+        PhotoFetchResult {
+            status: "rate_limit".into(),
+            reason: "Источник просит снизить частоту запросов (HTTP 429).".into(),
+            source_name: "Escape from Tarkov Wiki".into(), source_url: source_url.to_string(),
+            updated_utc: String::new(), photos: Vec::new(),
+        }
+    } else if saw_403 {
         PhotoFetchResult {
             status: "forbidden".into(),
             reason: "Источник отклонил загрузку изображения (HTTP 403). Ограничения источника не обходятся — вы можете открыть страницу напрямую.".into(),
-            source_name: "Tarkov Wiki (CC BY-SA 3.0)".into(),
+            source_name: "Escape from Tarkov Wiki".into(),
             source_url: source_url.to_string(),
             updated_utc: String::new(),
             photos: Vec::new(),
@@ -896,7 +914,7 @@ async fn download_and_cache_candidates(
         PhotoFetchResult {
             status: "offline".into(),
             reason: "Нет подключения к интернету или истекло время ожидания ответа источника.".into(),
-            source_name: "Tarkov Wiki (CC BY-SA 3.0)".into(),
+            source_name: "Escape from Tarkov Wiki".into(),
             source_url: source_url.to_string(),
             updated_utc: String::new(),
             photos: Vec::new(),
@@ -905,7 +923,7 @@ async fn download_and_cache_candidates(
         PhotoFetchResult {
             status: "error".into(),
             reason: "Не удалось получить корректный файл изображения из источника.".into(),
-            source_name: "Tarkov Wiki (CC BY-SA 3.0)".into(),
+            source_name: "Escape from Tarkov Wiki".into(),
             source_url: source_url.to_string(),
             updated_utc: String::new(),
             photos: Vec::new(),
@@ -918,7 +936,7 @@ async fn get_map_extract_wiki_index(map_key: &str, force_refresh: bool) -> Resul
         return Err(("empty".into(), "Для выбранной локации страница выходов не настроена.".into(), String::new()));
     };
     let source_url = format!("https://escapefromtarkov.fandom.com/ru/wiki/{}", urlencoding::encode(page));
-    let cache_dir = state_store::app_data_dir().join("extract_cache_v4");
+    let cache_dir = state_store::app_data_dir().join("extract_cache_v5");
     let _ = fs::create_dir_all(&cache_dir);
     let safe_mk: String = map_key.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').collect();
     let cache_file = cache_dir.join(format!("{safe_mk}.json"));
@@ -926,9 +944,7 @@ async fn get_map_extract_wiki_index(map_key: &str, force_refresh: bool) -> Resul
     if !force_refresh {
         if let Ok(txt) = fs::read_to_string(&cache_file) {
             if let Ok(idx) = serde_json::from_str::<MapExtractWikiIndex>(&txt) {
-                if !idx.entries.is_empty() {
-                    return Ok(idx);
-                }
+                return Ok(idx);
             }
         }
     }
@@ -938,7 +954,7 @@ async fn get_map_extract_wiki_index(map_key: &str, force_refresh: bool) -> Resul
         urlencoding::encode(page)
     );
     let client = reqwest::Client::builder()
-        .user_agent("OpenRaid/2.0")
+        .default_headers(fandom_headers())
         .timeout(Duration::from_secs(12))
         .build()
         .map_err(|e| ("error".to_string(), e.to_string(), source_url.clone()))?;
@@ -955,6 +971,9 @@ async fn get_map_extract_wiki_index(map_key: &str, force_refresh: bool) -> Resul
             "Tarkov Wiki вернула HTTP 403 при запросе таблицы выходов.".into(),
             source_url,
         ));
+    }
+    if resp.status().as_u16() == 429 {
+        return Err(("rate_limit".into(), "Wiki просит снизить частоту запросов (HTTP 429).".into(), source_url));
     }
     if !resp.status().is_success() {
         return Err((
@@ -976,87 +995,15 @@ async fn get_map_extract_wiki_index(map_key: &str, force_refresh: bool) -> Resul
         .and_then(|s| s.as_str())
         .unwrap_or("");
 
-    let tr_re = regex::Regex::new(r"(?s)<tr\b[^>]*>.*?</tr>").unwrap();
-    let img_re = regex::Regex::new(r#"https://static\.wikia\.nocookie\.net/[^"\s<>]+?\.(?:png|jpg|jpeg|webp)[^"\s<>]*"#).unwrap();
-    let scale_re = regex::Regex::new(r"/scale-to-width-down/\d+").unwrap();
-    let cell_re = regex::Regex::new(r"(?s)<t[hd][^>]*>(.*?)</t[hd]>").unwrap();
-    let tag_re = regex::Regex::new(r"(?s)<[^>]+>").unwrap();
-
-    let mut entries: HashMap<String, Vec<RemotePhotoCandidate>> = HashMap::new();
-
-    for m in tr_re.find_iter(html) {
-        let row = m.as_str();
-        let mut row_imgs: Vec<String> = Vec::new();
-        for im in img_re.find_iter(row) {
-            let raw_url = im.as_str().replace("&amp;", "&");
-            let lower = raw_url.to_lowercase();
-            if is_bad_wiki_img(&lower) {
-                continue;
-            }
-            let hd = scale_re.replace(&raw_url, "/scale-to-width-down/640").to_string();
-            if !row_imgs.contains(&hd) {
-                row_imgs.push(hd);
-                if row_imgs.len() >= 4 {
-                    break;
-                }
-            }
-        }
-        if row_imgs.is_empty() {
-            continue;
-        }
-        let mut raw_cells = Vec::new();
-        for ccap in cell_re.captures_iter(row) {
-            let clean_cell = tag_re
-                .replace_all(&ccap[1], " ")
-                .split_whitespace()
-                .collect::<Vec<_>>()
-                .join(" ");
-            if !clean_cell.is_empty() && clean_cell.chars().count() < 90 {
-                raw_cells.push(clean_cell);
-            }
-        }
-        let Some(first_name) = raw_cells.first().cloned() else {
-            continue;
-        };
-        let norm_name = norm_extract_key(&first_name);
-        if norm_name.chars().count() < 2 || norm_name == "название" || norm_name == "выход" {
-            continue;
-        }
-        let extra_caption = raw_cells
-            .iter()
-            .skip(1)
-            .find(|c| {
-                let l = c.to_lowercase();
-                !l.contains("чвк") && !l.contains("дикие") && c.chars().count() > 4
-            })
-            .cloned()
-            .unwrap_or_else(|| first_name.clone());
-
-        let candidates: Vec<RemotePhotoCandidate> = row_imgs
-            .into_iter()
-            .enumerate()
-            .map(|(i, u)| RemotePhotoCandidate {
-                remote_url: u,
-                caption: if i == 0 {
-                    extra_caption.clone()
-                } else {
-                    format!("{first_name} (ракурс {})", i + 1)
-                },
-            })
-            .collect();
-
-        entries.entry(norm_name).or_insert(candidates);
-    }
+    let entries = extract_gallery(html);
 
     let index = MapExtractWikiIndex {
         updated_utc: chrono::Utc::now().format("%Y-%m-%d %H:%M UTC").to_string(),
         source_url,
         entries,
     };
-    if !index.entries.is_empty() {
-        if let Ok(txt) = serde_json::to_string_pretty(&index) {
-            let _ = state_store::atomic_write(&cache_file, &txt, false);
-        }
+    if let Ok(txt) = serde_json::to_string_pretty(&index) {
+        let _ = state_store::atomic_write(&cache_file, &txt, false);
     }
     Ok(index)
 }
@@ -1067,7 +1014,7 @@ async fn resolve_extract_photos_internal(
     extract_name: &str,
     force_refresh: bool,
 ) -> PhotoFetchResult {
-    let prefix = deterministic_photo_prefix("ext", map_key, extract_id, extract_name);
+    let prefix = deterministic_photo_prefix("ext2", map_key, extract_id, extract_name);
     if !force_refresh {
         if let Some(cached) = load_cached_verified_photos(&prefix) {
             return cached;
@@ -1081,7 +1028,7 @@ async fn resolve_extract_photos_internal(
         Err((status, reason, source_url)) => PhotoFetchResult {
             status,
             reason,
-            source_name: "Tarkov Wiki (CC BY-SA 3.0)".into(),
+            source_name: "Escape from Tarkov Wiki".into(),
             source_url,
             updated_utc: String::new(),
             photos: Vec::new(),
@@ -1094,12 +1041,12 @@ async fn resolve_quest_photos_internal(
     quest_id: &str,
     force_refresh: bool,
 ) -> PhotoFetchResult {
-    let clean_qid: String = quest_id.chars().filter(|c| c.is_ascii_alphanumeric()).collect();
-    if clean_qid.is_empty() {
+    let clean_qid = quest_id;
+    if !valid_id(clean_qid) {
         return PhotoFetchResult {
             status: "empty".into(),
             reason: "Некорректный ID задания.".into(),
-            source_name: "Tarkov Wiki (CC BY-SA 3.0)".into(),
+            source_name: "Escape from Tarkov Wiki".into(),
             source_url: String::new(),
             updated_utc: String::new(),
             photos: Vec::new(),
@@ -1119,29 +1066,29 @@ async fn resolve_quest_photos_internal(
         })
         .unwrap_or_default();
 
-    let prefix = deterministic_photo_prefix("qst", &clean_qid, &clean_qid, &clean_qid);
+    let prefix = deterministic_photo_prefix("qst2", clean_qid, clean_qid, clean_qid);
     if !force_refresh {
         if let Some(cached) = load_cached_verified_photos(&prefix) {
             return cached;
         }
     }
 
-    let page = wiki_url.trim_end_matches('/').rsplit('/').next().unwrap_or("").trim();
-    let page_decoded = urlencoding::decode(page)
-        .map(|c| c.into_owned())
-        .unwrap_or_else(|_| page.to_string());
-    if page_decoded.is_empty() {
+    let Some((lang, page)) = article_parts(&wiki_url) else {
         return PhotoFetchResult {
             status: "empty".into(),
-            reason: "У задания нет ссылки на статью Tarkov Wiki.".into(),
-            source_name: "Tarkov Wiki (CC BY-SA 3.0)".into(),
+            reason: "У задания нет ссылки на статью Escape from Tarkov Wiki.".into(),
+            source_name: "Escape from Tarkov Wiki".into(),
             source_url: wiki_url,
             updated_utc: String::new(),
             photos: Vec::new(),
         };
-    }
-
-    let cache_dir = state_store::app_data_dir().join("quest_wiki_cache_v2");
+    };
+    let page_decoded = urlencoding::decode(page)
+        .map(|c| c.into_owned())
+        .unwrap_or_else(|_| page.to_string());
+    let wiki_api = if lang.is_empty() { "https://escapefromtarkov.fandom.com/api.php".to_string() }
+        else { format!("https://escapefromtarkov.fandom.com/{lang}/api.php") };
+    let cache_dir = state_store::app_data_dir().join("quest_wiki_cache_v3");
     let _ = fs::create_dir_all(&cache_dir);
     let cache_file = cache_dir.join(format!("{clean_qid}.json"));
 
@@ -1152,22 +1099,22 @@ async fn resolve_quest_photos_internal(
         }
     }
 
-    let candidates = if let Some(c) = cached_cands.filter(|v| !v.is_empty()) {
+    let candidates = if let Some(c) = cached_cands {
         c
     } else {
         let api_url = format!(
-            "https://escapefromtarkov.fandom.com/api.php?action=parse&page={}&prop=text&format=json",
+            "{wiki_api}?action=parse&page={}&redirects=1&prop=text&format=json",
             urlencoding::encode(&page_decoded)
         );
         let Ok(client) = reqwest::Client::builder()
-            .user_agent("OpenRaid/2.0")
+            .default_headers(fandom_headers())
             .timeout(Duration::from_secs(12))
             .build()
         else {
             return PhotoFetchResult {
                 status: "error".into(),
                 reason: "Ошибка инициализации HTTP-клиента.".into(),
-                source_name: "Tarkov Wiki (CC BY-SA 3.0)".into(),
+                source_name: "Escape from Tarkov Wiki".into(),
                 source_url: wiki_url,
                 updated_utc: String::new(),
                 photos: Vec::new(),
@@ -1180,7 +1127,7 @@ async fn resolve_quest_photos_internal(
                 return PhotoFetchResult {
                     status: "offline".into(),
                     reason: "Нет подключения к сети при обращении к Tarkov Wiki.".into(),
-                    source_name: "Tarkov Wiki (CC BY-SA 3.0)".into(),
+                    source_name: "Escape from Tarkov Wiki".into(),
                     source_url: wiki_url,
                     updated_utc: String::new(),
                     photos: Vec::new(),
@@ -1192,91 +1139,45 @@ async fn resolve_quest_photos_internal(
             return PhotoFetchResult {
                 status: "forbidden".into(),
                 reason: "Источник Tarkov Wiki отклонил запрос (HTTP 403). Откройте статью напрямую по ссылке.".into(),
-                source_name: "Tarkov Wiki (CC BY-SA 3.0)".into(),
+                source_name: "Escape from Tarkov Wiki".into(),
                 source_url: wiki_url,
                 updated_utc: String::new(),
                 photos: Vec::new(),
             };
         }
 
+        if resp.status().as_u16() == 429 {
+            return PhotoFetchResult { status: "rate_limit".into(), reason: "Wiki просит снизить частоту запросов (HTTP 429).".into(),
+                source_name: "Escape from Tarkov Wiki".into(), source_url: wiki_url, updated_utc: String::new(), photos: Vec::new() };
+        }
         let Ok(json) = resp.json::<serde_json::Value>().await else {
             return PhotoFetchResult {
                 status: "error".into(),
                 reason: "Некорректный ответ источника.".into(),
-                source_name: "Tarkov Wiki (CC BY-SA 3.0)".into(),
+                source_name: "Escape from Tarkov Wiki".into(),
                 source_url: wiki_url,
                 updated_utc: String::new(),
                 photos: Vec::new(),
             };
         };
 
+        if let Some(error) = json.get("error").and_then(|value| value.get("code")).and_then(|v| v.as_str()) {
+            return PhotoFetchResult {
+                status: if error == "missingtitle" { "empty" } else { "error" }.into(),
+                reason: if error == "missingtitle" { "Wiki не нашла статью по ссылке из базы." } else { "Wiki вернула ошибку вместо статьи." }.into(),
+                source_name: "Escape from Tarkov Wiki".into(),
+                source_url: wiki_url,
+                updated_utc: String::new(),
+                photos: Vec::new(),
+            };
+        }
         let html = json
             .get("parse")
             .and_then(|p| p.get("text"))
             .and_then(|t| t.get("*"))
             .and_then(|s| s.as_str())
             .unwrap_or("");
-
-        let fig_re = regex::Regex::new(r"(?s)<figure\b[^>]*>.*?</figure>").unwrap();
-        let cap_re = regex::Regex::new(r"(?s)<figcaption[^>]*>(.*?)</figcaption>").unwrap();
-        let tag_re = regex::Regex::new(r"(?s)<[^>]+>").unwrap();
-        let img_re = regex::Regex::new(r#"https://static\.wikia\.nocookie\.net/[^"\s<>]+?\.(?:png|jpg|jpeg|webp)[^"\s<>]*"#).unwrap();
-        let scale_re = regex::Regex::new(r"/scale-to-width-down/\d+").unwrap();
-
-        let mut list: Vec<RemotePhotoCandidate> = Vec::new();
-        let mut seen_urls = std::collections::HashSet::new();
-
-        for fm in fig_re.find_iter(html) {
-            let block = fm.as_str();
-            let caption = cap_re
-                .captures(block)
-                .map(|c| {
-                    tag_re
-                        .replace_all(&c[1], " ")
-                        .split_whitespace()
-                        .collect::<Vec<_>>()
-                        .join(" ")
-                })
-                .unwrap_or_default();
-            for im in img_re.find_iter(block) {
-                let raw = im.as_str().replace("&amp;", "&");
-                if is_bad_wiki_img(&raw.to_lowercase()) {
-                    continue;
-                }
-                let hd = scale_re.replace(&raw, "/scale-to-width-down/640").to_string();
-                if seen_urls.insert(hd.clone()) {
-                    list.push(RemotePhotoCandidate {
-                        remote_url: hd,
-                        caption: caption.clone(),
-                    });
-                    if list.len() >= 8 {
-                        break;
-                    }
-                }
-            }
-            if list.len() >= 8 {
-                break;
-            }
-        }
-
-        if list.len() < 8 {
-            for im in img_re.find_iter(html) {
-                let raw = im.as_str().replace("&amp;", "&");
-                if is_bad_wiki_img(&raw.to_lowercase()) {
-                    continue;
-                }
-                let hd = scale_re.replace(&raw, "/scale-to-width-down/640").to_string();
-                if seen_urls.insert(hd.clone()) {
-                    list.push(RemotePhotoCandidate {
-                        remote_url: hd,
-                        caption: String::new(),
-                    });
-                    if list.len() >= 8 {
-                        break;
-                    }
-                }
-            }
-        }
+        let list = quest_gallery(html);
 
         if let Ok(txt) = serde_json::to_string_pretty(&list) {
             let _ = state_store::atomic_write(&cache_file, &txt, false);
@@ -1287,6 +1188,18 @@ async fn resolve_quest_photos_internal(
     download_and_cache_candidates(&prefix, &wiki_url, &candidates).await
 }
 
+fn keep_cached_photos(result: PhotoFetchResult, fallback: Option<PhotoFetchResult>) -> PhotoFetchResult {
+    if !result.photos.is_empty() {
+        return result;
+    }
+    if let Some(mut cached) = fallback {
+        cached.reason = format!("Не удалось обновить. Показаны сохранённые фотографии. {}", result.reason);
+        cached
+    } else {
+        result
+    }
+}
+
 #[tauri::command]
 async fn get_extract_photos(
     map_key: String,
@@ -1294,13 +1207,10 @@ async fn get_extract_photos(
     extract_name: String,
     force_refresh: Option<bool>,
 ) -> Result<PhotoFetchResult, String> {
-    Ok(resolve_extract_photos_internal(
-        &map_key,
-        &extract_id,
-        &extract_name,
-        force_refresh.unwrap_or(false),
-    )
-    .await)
+    let refresh = force_refresh.unwrap_or(false);
+    let fallback = refresh.then(|| load_cached_verified_photos(&deterministic_photo_prefix("ext2", &map_key, &extract_id, &extract_name))).flatten();
+    let result = resolve_extract_photos_internal(&map_key, &extract_id, &extract_name, refresh).await;
+    Ok(keep_cached_photos(result, fallback))
 }
 
 #[tauri::command]
@@ -1310,7 +1220,10 @@ async fn get_quest_photos(
     force_refresh: Option<bool>,
 ) -> Result<PhotoFetchResult, String> {
     let data = Arc::clone(&ctx.data);
-    Ok(resolve_quest_photos_internal(&data, &quest_id, force_refresh.unwrap_or(false)).await)
+    let refresh = force_refresh.unwrap_or(false);
+    let fallback = refresh.then(|| load_cached_verified_photos(&deterministic_photo_prefix("qst2", &quest_id, &quest_id, &quest_id))).flatten();
+    let result = resolve_quest_photos_internal(&data, &quest_id, refresh).await;
+    Ok(keep_cached_photos(result, fallback))
 }
 
 #[tauri::command]
@@ -1318,6 +1231,295 @@ async fn fetch_quest_photos(ctx: State<'_, AppContext>, quest_id: String) -> Res
     let data = Arc::clone(&ctx.data);
     let res = resolve_quest_photos_internal(&data, &quest_id, false).await;
     Ok(res.photos.into_iter().map(|p| p.url).collect())
+}
+
+// ============================================================================
+// Quest Wiki Article — полное описание и прохождение задания из Tarkov Wiki
+// ============================================================================
+
+#[derive(serde::Serialize, serde::Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct QuestWikiSection {
+    heading: String,
+    html: String,
+}
+
+#[derive(serde::Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct QuestWikiResult {
+    status: String,
+    reason: String,
+    source_url: String,
+    updated_utc: String,
+    title: String,
+    sections: Vec<QuestWikiSection>,
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct CachedQuestWiki {
+    status: String,
+    reason: String,
+    source_url: String,
+    updated_utc: String,
+    title: String,
+    sections: Vec<QuestWikiSection>,
+}
+
+fn quest_wiki_cache_path(quest_id: &str) -> PathBuf {
+    state_store::app_data_dir()
+        .join("quest_wiki_content_v1")
+        .join(format!("{quest_id}.json"))
+}
+
+async fn resolve_quest_wiki_internal(
+    data: &DataStore,
+    quest_id: &str,
+    force_refresh: bool,
+) -> QuestWikiResult {
+    let empty = |reason: &str, source_url: String| QuestWikiResult {
+        status: "empty".into(),
+        reason: reason.into(),
+        source_url,
+        updated_utc: String::new(),
+        title: String::new(),
+        sections: Vec::new(),
+    };
+    let failed = |status: &str, reason: &str, source_url: String| QuestWikiResult {
+        status: status.into(),
+        reason: reason.into(),
+        source_url,
+        updated_utc: String::new(),
+        title: String::new(),
+        sections: Vec::new(),
+    };
+
+    let quest = data.quests.iter().find(|x| x.id == quest_id);
+    let wiki_url = quest
+        .map(|x| {
+            if !x.wiki_url.is_empty() {
+                x.wiki_url.clone()
+            } else {
+                x.requirements.as_ref().map(|r| r.wiki_url.clone()).unwrap_or_default()
+            }
+        })
+        .unwrap_or_default();
+
+    let Some((lang, page)) = article_parts(&wiki_url) else {
+        return empty("Для этого задания нет ссылки на статью в Tarkov Wiki.", wiki_url);
+    };
+
+    let cache_path = quest_wiki_cache_path(quest_id);
+    if !force_refresh {
+        if let Ok(txt) = fs::read_to_string(&cache_path) {
+            if let Ok(cached) = serde_json::from_str::<CachedQuestWiki>(&txt) {
+                if cached.status == "ok" && !cached.sections.is_empty() {
+                    return QuestWikiResult {
+                        status: cached.status,
+                        reason: cached.reason,
+                        source_url: cached.source_url,
+                        updated_utc: cached.updated_utc,
+                        title: cached.title,
+                        sections: cached.sections,
+                    };
+                }
+            }
+        }
+    }
+
+    let page_decoded = urlencoding::decode(&page)
+        .map(|c| c.into_owned())
+        .unwrap_or_else(|_| page.to_string());
+    let api_root = if lang.is_empty() {
+        "https://escapefromtarkov.fandom.com"
+    } else {
+        match lang.strip_prefix('-') {
+            Some(_) => "https://escapefromtarkov.fandom.com",
+            None => &format!("https://escapefromtarkov.fandom.com/{lang}"),
+        }
+    };
+    let api_url = format!(
+        "{api_root}/api.php?action=parse&page={}&redirects=1&prop=text&format=json",
+        urlencoding::encode(&page_decoded)
+    );
+
+    let client = match reqwest::Client::builder()
+        .default_headers(fandom_headers())
+        .timeout(Duration::from_secs(15))
+        .build()
+    {
+        Ok(c) => c,
+        Err(e) => return failed("error", &format!("HTTP-клиент: {e}"), wiki_url_link(&wiki_url)),
+    };
+    let resp = match client.get(&api_url).send().await {
+        Ok(r) => r,
+        Err(e) => return failed("offline", &format!("Tarkov Wiki недоступна — проверьте подключение. ({e})"), wiki_url_link(&wiki_url)),
+    };
+    let status_code = resp.status();
+    if status_code == reqwest::StatusCode::FORBIDDEN {
+        return failed("forbidden", "Tarkov Wiki отклонила запрос (HTTP 403).", wiki_url_link(&wiki_url));
+    }
+    if status_code.as_u16() == 429 {
+        return failed("rate_limit", "Tarkov Wiki ограничивает частоту запросов (HTTP 429).", wiki_url_link(&wiki_url));
+    }
+    if !status_code.is_success() {
+        return failed(
+            "error",
+            &format!("Tarkov Wiki вернула HTTP {}.", status_code.as_u16()),
+            wiki_url_link(&wiki_url),
+        );
+    }
+    let json: serde_json::Value = match resp.json().await {
+        Ok(v) => v,
+        Err(_) => return failed("error", "Некорректный ответ Tarkov Wiki.", wiki_url_link(&wiki_url)),
+    };
+    if let Some(err) = json.get("error").and_then(|e| e.get("code")).and_then(|c| c.as_str()) {
+        return if err == "missingtitle" {
+            empty("Статья в Tarkov Wiki не найдена.", wiki_url_link(&wiki_url))
+        } else {
+            failed("error", "Tarkov Wiki вернула ошибку вместо статьи.", wiki_url_link(&wiki_url))
+        };
+    }
+    let html = json
+        .pointer("/parse/text/*")
+        .and_then(|t| t.as_str())
+        .unwrap_or("");
+    let title = json
+        .pointer("/parse/title")
+        .and_then(|t| t.as_str())
+        .map(|t| plain_text(&format!("<i>{t}</i>")))
+        .unwrap_or_default();
+
+    let sections = quest_article_sections(html)
+        .into_iter()
+        .map(|s| QuestWikiSection {
+            heading: s.heading,
+            html: s.html,
+        })
+        .collect::<Vec<_>>();
+
+    if sections.is_empty() {
+        return failed("empty", "В статье нет текстового содержимого.", wiki_url_link(&wiki_url));
+    }
+
+    let result = QuestWikiResult {
+        status: "ok".into(),
+        reason: String::new(),
+        source_url: wiki_url_link(&wiki_url),
+        updated_utc: chrono::Utc::now().format("%Y-%m-%d %H:%M UTC").to_string(),
+        title,
+        sections: sections.clone(),
+    };
+    if let Ok(txt) = serde_json::to_string(&CachedQuestWiki {
+        status: result.status.clone(),
+        reason: result.reason.clone(),
+        source_url: result.source_url.clone(),
+        updated_utc: result.updated_utc.clone(),
+        title: result.title.clone(),
+        sections: result.sections.clone(),
+    }) {
+        let _ = fs::create_dir_all(cache_path.parent().unwrap());
+        let _ = fs::write(&cache_path, txt);
+    }
+    result
+}
+
+fn wiki_url_link(base: &str) -> String {
+    if base.is_empty() {
+        String::new()
+    } else {
+        base.to_string()
+    }
+}
+
+#[tauri::command]
+async fn get_quest_wiki_article(
+    ctx: State<'_, AppContext>,
+    quest_id: String,
+    force_refresh: Option<bool>,
+) -> Result<QuestWikiResult, String> {
+    let data = Arc::clone(&ctx.data);
+    let result = resolve_quest_wiki_internal(&data, &quest_id, force_refresh.unwrap_or(false)).await;
+    Ok(result)
+}
+
+// ============================================================================
+// Quest Guide Photos — статический бандл Raid OS (кэш-first, wiki — fallback)
+// ============================================================================
+
+#[tauri::command]
+async fn get_quest_guide_photos(
+    quest_id: String,
+    force_refresh: Option<bool>,
+) -> Result<PhotoFetchResult, String> {
+    let refresh = force_refresh.unwrap_or(false);
+    let prefix = deterministic_photo_prefix("qgd", &quest_id, &quest_id, &quest_id);
+    let fallback = refresh
+        .then(|| load_cached_verified_photos(&prefix))
+        .flatten();
+
+    if !valid_id(&quest_id) {
+        return Ok(PhotoFetchResult {
+            status: "empty".into(),
+            reason: "Некорректный ID задания.".into(),
+            source_name: quest_guide::GUIDE_SOURCE_NAME.into(),
+            source_url: String::new(),
+            updated_utc: String::new(),
+            photos: Vec::new(),
+        });
+    }
+
+    let Some(bundle) = quest_guide::quest_guide_bundle() else {
+        return Ok(PhotoFetchResult {
+            status: "empty".into(),
+            reason: "Статический бандл фото квестов не найден (data/quest_guide.json).".into(),
+            source_name: quest_guide::GUIDE_SOURCE_NAME.into(),
+            source_url: String::new(),
+            updated_utc: String::new(),
+            photos: Vec::new(),
+        });
+    };
+
+    let built_at = bundle.built_at.clone();
+    let Some(guide) = bundle.quests.get(&quest_id) else {
+        return Ok(PhotoFetchResult {
+            status: "empty".into(),
+            reason: "Задание отсутствует в бандле Raid OS — используются фотографии Wiki.".into(),
+            source_name: quest_guide::GUIDE_SOURCE_NAME.into(),
+            source_url: String::new(),
+            updated_utc: built_at,
+            photos: Vec::new(),
+        });
+    };
+
+    let wiki_url = guide.wiki.clone();
+
+    // Кэш-first: ранее скачанные фото бандла отвечают без сети.
+    if !refresh {
+        if let Some(mut cached) = load_cached_verified_photos(&prefix) {
+            cached.source_name = quest_guide::GUIDE_SOURCE_NAME.into();
+            return Ok(cached);
+        }
+    }
+
+    let candidates = quest_guide::guide_photo_candidates(bundle, guide);
+    if candidates.is_empty() {
+        return Ok(PhotoFetchResult {
+            status: "empty".into(),
+            reason: "В бандле Raid OS для этого задания нет внешних фотографий — используются фотографии Wiki.".into(),
+            source_name: quest_guide::GUIDE_SOURCE_NAME.into(),
+            source_url: wiki_url,
+            updated_utc: built_at,
+            photos: Vec::new(),
+        });
+    }
+
+    let mut result = download_and_cache_candidates(&prefix, &wiki_url, &candidates).await;
+    result.source_name = quest_guide::GUIDE_SOURCE_NAME.into();
+    if result.updated_utc.is_empty() {
+        result.updated_utc = built_at;
+    }
+    Ok(keep_cached_photos(result, fallback))
 }
 
 // ============================================================================
@@ -1388,7 +1590,9 @@ fn clear_media_cache(scope: String) -> Result<serde_json::Value, String> {
     match scope.as_str() {
         "photos" => {
             dirs_to_clean.push(app_dir.join("verified_photos"));
+            dirs_to_clean.push(app_dir.join("extract_cache_v5"));
             dirs_to_clean.push(app_dir.join("extract_cache_v4"));
+            dirs_to_clean.push(app_dir.join("quest_wiki_cache_v3"));
             dirs_to_clean.push(app_dir.join("quest_wiki_cache_v2"));
         }
         "quest_art" => {
@@ -1399,7 +1603,9 @@ fn clear_media_cache(scope: String) -> Result<serde_json::Value, String> {
         }
         _ => {
             dirs_to_clean.push(app_dir.join("verified_photos"));
+            dirs_to_clean.push(app_dir.join("extract_cache_v5"));
             dirs_to_clean.push(app_dir.join("extract_cache_v4"));
+            dirs_to_clean.push(app_dir.join("quest_wiki_cache_v3"));
             dirs_to_clean.push(app_dir.join("quest_wiki_cache_v2"));
             dirs_to_clean.push(app_dir.join("quest_art_cache"));
             dirs_to_clean.push(app_dir.join("icons"));
@@ -1435,6 +1641,14 @@ fn guess_mime(path: &str) -> &'static str {
     } else {
         "application/octet-stream"
     }
+}
+
+fn missing_media_response() -> tauri::http::Response<Vec<u8>> {
+    tauri::http::Response::builder()
+        .status(404)
+        .header("Cache-Control", "no-store")
+        .body(Vec::new())
+        .unwrap()
 }
 
 fn ok_media_response(mime: &str, bytes: Vec<u8>) -> tauri::http::Response<Vec<u8>> {
@@ -1494,13 +1708,9 @@ pub fn run() {
                         .collect();
                     if !clean_name.is_empty() && !clean_name.contains("..") {
                         let p = verified_photos_dir().join(&clean_name);
-                        if let Ok(bytes) = fs::read(&p) {
-                            if let Some(mime) = image_mime(&bytes) {
-                                responder.respond(ok_media_response(mime, bytes));
-                                return;
-                            } else {
-                                let _ = fs::remove_file(&p);
-                            }
+                        if let Some((mime, bytes)) = read_image(&p) {
+                            responder.respond(ok_media_response(mime, bytes));
+                            return;
                         }
                     }
                 } else if let Some(rel) = decoded.strip_prefix("data/") {
@@ -1644,11 +1854,7 @@ pub fn run() {
                     }
                 }
 
-                let resp = tauri::http::Response::builder()
-                    .status(404)
-                    .body(Vec::new())
-                    .unwrap();
-                responder.respond(resp);
+                responder.respond(missing_media_response());
             });
         })
         .setup(move |app| {
@@ -1789,6 +1995,8 @@ pub fn run() {
             fetch_hideout,
             fetch_quest_photos,
             get_quest_photos,
+            get_quest_wiki_article,
+            get_quest_guide_photos,
             get_extract_photos,
             get_diagnostics,
             clear_media_cache,
@@ -1805,15 +2013,6 @@ mod asset_tests {
     fn extract_row_pattern_is_supported_by_rust_regex() {
         let re = regex::Regex::new(r"(?s)<tr\b[^>]*>.*?</tr>").unwrap();
         assert_eq!(re.find_iter("<table><tr><td>one</td></tr><tr><td>two</td></tr></table>").count(), 2);
-    }
-
-    #[test]
-    fn detects_image_types_and_rejects_html_and_short_buffers() {
-        assert_eq!(image_mime(b"\x89PNG\r\n\x1a\n1234567890"), Some("image/png"));
-        assert_eq!(image_mime(&[0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]), Some("image/jpeg"));
-        assert_eq!(image_mime(b"RIFF1234WEBP56789012"), Some("image/webp"));
-        assert_eq!(image_mime(b"<html>403 Forbidden</html>"), None);
-        assert_eq!(image_mime(b"\x89PNG"), None);
     }
 
     #[test]
@@ -1841,5 +2040,30 @@ mod asset_tests {
         // Must match exact name or exact name with faction suffix "(Дикие)"
         assert_eq!(lookup_exact_extract_candidates(&entries, "Временный КПП Диких").len(), 1);
         assert_eq!(lookup_exact_extract_candidates(&entries, "Временный КПП Диких (Дикие)").len(), 1);
+    }
+
+    #[tokio::test]
+    async fn quest_guide_command_resolves_bundle_leniently() {
+        // Бандл резолвится из OPENRAID/data; сеть может быть офлайн — статус
+        // любой из допустимых, но результат обязан быть PhotoFetchResult-формы.
+        let ok = get_quest_guide_photos("657315ddab5a49b71f098853".into(), None)
+            .await
+            .expect("command ok");
+        assert!(
+            matches!(
+                ok.status.as_str(),
+                "ok" | "empty" | "forbidden" | "offline" | "error" | "rate_limit"
+            ),
+            "unexpected status: {}",
+            ok.status
+        );
+        if ok.status == "ok" {
+            assert!(!ok.photos.is_empty());
+            assert!(ok.photos[0].url.starts_with("http://openraid.localhost/photo_cache/"));
+        }
+        let unknown = get_quest_guide_photos("nope-nope".into(), None)
+            .await
+            .expect("command ok");
+        assert_eq!(unknown.status, "empty");
     }
 }

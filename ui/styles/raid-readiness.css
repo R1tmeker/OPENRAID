@@ -1,0 +1,35 @@
+.raid-readiness { min-width: 0; }
+.raid-readiness-head, .raid-readiness-map-name, .raid-readiness-counts, .raid-readiness-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.raid-readiness-head { justify-content: space-between; gap: 12px; }
+.raid-readiness h2 { margin: 0 0 4px; font-size: 19px; }
+.raid-readiness-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.raid-readiness-map {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px;
+}
+.raid-readiness-map-name { font-size: 14px; }
+.raid-readiness-map-name img { width: 44px; height: 28px; object-fit: cover; border-radius: 6px; }
+.raid-readiness-map details { width: 100%; }
+.raid-readiness-map summary { cursor: pointer; font-size: 12px; }
+.raid-readiness-map ul {
+  max-height: 240px; overflow-y: auto;
+  list-style: none; margin: 8px 0 0; padding: 0;
+}
+.raid-readiness-map li { border-top: 1px solid var(--border); padding-block: 6px; overflow-wrap: anywhere; }
+.raid-readiness-map li small { display: block; margin-top: 2px; }
+.raid-readiness-actions { margin-top: auto; }
+.raid-readiness-empty { margin: 12px 0 0; }

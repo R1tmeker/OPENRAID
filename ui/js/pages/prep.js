@@ -1,5 +1,11 @@
 import { esc, fmtRub, itemIconUrl, mapThumbUrl, showToast } from '../api.js';
-import { saveRaidPrep, switchProfile, openMap, openItem, openQuest } from '../app.js';
+import { saveRaidPrep, switchProfile, openMap, openItemQuick, openQuest, navigate } from '../app.js';
+
+import { exitKey, getRaidPlan, setPlanMap, setPlanPrepared, setPlanQuest } from '../raid-plan.js';
+
+import { bindCargoControls, cargoItemButton, renderCargoObjectives, renderCargoTabs } from '../raid-cargo.js';
+import { readinessInventoryRows } from '../raid-readiness.js';
+import { mapDisplayName } from '../raidos/display.js';
 
 let prepTab = 'checklist'; // checklist | inventory | quests | multi
 
@@ -15,53 +21,17 @@ const BUILTIN_PRESETS = [
 
 export function renderPrep(container, store) {
   const { data, raidPrep, state, fleaRegular, fleaPve } = store;
-  const mapKey = raidPrep.selectedMap || 'customs';
+  if (store.prepTabRequest === 'inventory') {
+    prepTab = 'inventory';
+    delete store.prepTabRequest;
+  }
+  const plan = getRaidPlan(store);
+  const { mapKey, candidates: mapQuests, quests: includedQuests } = plan;
+  const stage = store.raidCargoStage || 'carry';
   const mode = raidPrep.mode || 'pvp';
   const extracts = data.extracts?.[mapKey] || [];
   const inv = raidPrep.inventoryByMode?.[mode] || {};
-
-  // Determine active/selected quests for this map
-  const mapQuests = data.quests.filter((q) => {
-    if (q.mapKey === mapKey) return true;
-    return (q.objectives || []).some((o) => (o.mapKeys || []).includes(mapKey));
-  });
-
-  const includedQuests = mapQuests.filter((q) => {
-    const st = state.questState?.[q.id] || 0;
-    const isSel = raidPrep.selectedQuests?.includes(q.id);
-    const isExc = raidPrep.excludedQuests?.includes(q.id);
-    if (isExc) return false;
-    if (isSel) return true;
-    return raidPrep.autoIncludeActiveQuests && (st === 1 || st === 3);
-  });
-
-  // Build checklist items
-  const reqMap = new Map();
-  const addReq = (itemId, count, category, reason) => {
-    const k = `${category}:${itemId}`;
-    const prev = reqMap.get(k);
-    if (prev) {
-      prev.count = category === 'Ключи' ? 1 : prev.count + count;
-      if (!prev.reasons.includes(reason)) prev.reasons.push(reason);
-    } else {
-      reqMap.set(k, { key: k, itemId, count, category, reasons: [reason] });
-    }
-  };
-
-  for (const q of includedQuests) {
-    for (const obj of q.objectives || []) {
-      const objKey = `${q.id}.${obj.id}`;
-      if (raidPrep.excludedObjectives?.includes(objKey)) continue;
-      if (obj.mapKeys?.length && !obj.mapKeys.includes(mapKey)) continue;
-      if ((state.objectiveState?.[objKey] || 0) >= Math.max(1, obj.count || 1)) continue;
-      for (const kid of obj.requiredKeyIds || []) {
-        addReq(kid, 1, 'Ключи', q.name);
-      }
-      if (obj.kind === 'mark' || obj.kind === 'plant') {
-        for (const aid of obj.actionItemIds || []) addReq(aid, 1, 'Квестовые предметы', q.name);
-      }
-    }
-  }
+  const hasFullInventory = Boolean(raidPrep.inventorySourceByMode?.[mode]);
 
   const getPrice = (iid) => {
     if (mode === 'pvp' && fleaRegular?.items?.[iid]) return fleaRegular.items[iid].last || fleaRegular.items[iid].average;
@@ -69,14 +39,13 @@ export function renderPrep(container, store) {
     return data.items?.[iid]?.price || 0;
   };
 
-  const reqList = Array.from(reqMap.values());
-  const preparedSet = new Set(raidPrep.preparedKeys || []);
-  const doneCount = reqList.filter((r) => preparedSet.has(r.key)).length;
-  const totalBuyCost = reqList.reduce((acc, r) => {
-    const owned = inv[r.itemId] || 0;
-    const needToBuy = Math.max(0, r.count - owned);
-    return acc + needToBuy * getPrice(r.itemId);
-  }, 0);
+  const reqList = plan.items.map((row) => ({ ...row, key: row.storageKey, reasons: row.quests }));
+  const preparedSet = new Set(reqList.filter((row) => row.prepared).map((row) => row.key));
+  const doneCount = preparedSet.size;
+  const activeGoalsMap = prepTab === 'inventory' ? store.prepInventoryFromReadiness : '';
+  const inventoryList = activeGoalsMap ? readinessInventoryRows(store, activeGoalsMap) : reqList;
+  const buyList = prepTab === 'inventory' ? inventoryList : reqList;
+  const totalBuyCost = buyList.reduce((sum, row) => sum + (row.missing ?? 0) * getPrice(row.itemId), 0);
 
   container.innerHTML = `
     <div class="page-scroll">
@@ -91,22 +60,23 @@ export function renderPrep(container, store) {
               .map((m) => `<button class="chip ${mode === m ? 'active' : ''}" data-prep-mode="${m}">${m.toUpperCase()}</button>`)
               .join('')}
           </div>
-          <button class="btn btn-accent" id="pr-open-map">Открыть карту →</button>
+          <button class="btn" id="pr-back-plan">К плану</button>
+          <button class="btn btn-accent" id="pr-open-map">Открыть маршрут</button>
         </div>
       </div>
 
       <div class="card prep-controls-grid">
         <div>
           <div class="muted" style="font-size:11.5px;margin-bottom:4px">Локация</div>
-          <select class="select" id="pr-map" style="width:100%">
-            ${(data.mapOrder || []).map((mk) => `<option value="${esc(mk)}" ${mk === mapKey ? 'selected' : ''}>${esc(data.mapNames?.[mk] || mk)}</option>`).join('')}
+          <select aria-label="Локация" class="select" id="pr-map" style="width:100%">
+            ${(data.mapOrder || []).map((mk) => `<option value="${esc(mk)}" ${mk === mapKey ? 'selected' : ''}>${esc(mapDisplayName(data, mk))}</option>`).join('')}
           </select>
         </div>
         <div>
           <div class="muted" style="font-size:11.5px;margin-bottom:4px">Целевой выход</div>
-          <select class="select" id="pr-extract" style="width:100%">
+          <select aria-label="Целевой выход" class="select" id="pr-extract" style="width:100%">
             <option value="">Любой выход</option>
-            ${extracts.map((ex) => `<option value="${esc(ex.name)}" ${raidPrep.selectedExtract === ex.name ? 'selected' : ''}>${esc(ex.name)} (${esc(ex.faction)})</option>`).join('')}
+            ${extracts.map((ex) => `<option value="${esc(exitKey(ex))}" ${plan.exit === ex ? 'selected' : ''}>${esc(ex.name)} (${esc(ex.faction)})</option>`).join('')}
           </select>
         </div>
         <div>
@@ -117,24 +87,25 @@ export function renderPrep(container, store) {
         </div>
         <div style="text-align:right">
           <div class="muted" style="font-size:11.5px">Оценка по известным ценам</div>
-          <div class="mono" style="font-size:20px;font-weight:700;color:var(--accent)">${fmtRub(totalBuyCost)}</div>
+          <div class="mono" style="font-size:20px;font-weight:700;color:var(--accent)">${buyList.some((row) => row.missing === null) ? 'Наличие не указано' : fmtRub(totalBuyCost)}</div>
         </div>
       </div>
 
+      ${plan.exitCondition ? `<div class="card-alt next-raid-exit"><strong>Условие выхода</strong><span>${esc(plan.exitCondition.text)}</span></div>` : ''}
       <div class="toolbar-row">
-        <div class="tabs">
+        <div class="tabs raid-prep-tabs">
           <button class="tab-btn ${prepTab === 'checklist' ? 'active' : ''}" data-ptab="checklist">Чек-лист (${doneCount}/${reqList.length})</button>
           <button class="tab-btn ${prepTab === 'inventory' ? 'active' : ''}" data-ptab="inventory">Схрон и покупки</button>
           <button class="tab-btn ${prepTab === 'quests' ? 'active' : ''}" data-ptab="quests">Квесты рейда (${includedQuests.length})</button>
           <button class="tab-btn ${prepTab === 'multi' ? 'active' : ''}" data-ptab="multi">Мульти-планировщик</button>
         </div>
         ${
-          prepTab === 'checklist' && reqList.length
+          prepTab === 'checklist' && stage === 'carry' && reqList.length
             ? `<div class="header-actions">
                  <button class="btn btn-sm" id="pr-check-all">Отметить всё</button>
                  <button class="btn btn-sm" id="pr-uncheck-all">Снять всё</button>
                </div>`
-            : prepTab === 'inventory' && reqList.length
+            : prepTab === 'inventory' && inventoryList.length
             ? `<div class="header-actions">
                  <button class="btn btn-sm" id="pr-copy-buy">Копировать список покупок</button>
                </div>`
@@ -143,7 +114,7 @@ export function renderPrep(container, store) {
       </div>
 
       ${
-        reqList.length
+        prepTab === 'checklist' && stage === 'carry' && reqList.length
           ? `<div class="card-alt" style="display:flex;align-items:center;gap:12px">
                <span class="muted" style="font-size:12px;white-space:nowrap">Готовность к рейду: <strong style="color:var(--text)">${doneCount}/${reqList.length}</strong></span>
                <div class="progress-track" style="height:6px;flex:1">
@@ -154,25 +125,39 @@ export function renderPrep(container, store) {
           : ''
       }
 
+      ${prepTab === 'checklist' ? renderCargoTabs(reqList.length, plan.lootStages, stage) : ''}
       <div id="pr-body">
-        ${renderPrepBody(store, reqList, preparedSet, inv, getPrice, mapQuests, includedQuests, mapKey)}
+        ${prepTab === 'checklist' && stage !== 'carry' ? renderCargoObjectives(plan.lootStages[stage], data, stage)
+          : renderPrepBody(store, prepTab === 'inventory' ? inventoryList : reqList, preparedSet, inv, getPrice, mapQuests, includedQuests, mapKey, { activeGoalsMap, hasFullInventory })}
       </div>
     </div>
   `;
 
+  bindCargoControls(container, {
+    onStage: (value) => { store.raidCargoStage = value; renderPrep(container, store); },
+    onItem: openItemQuick, onQuest: openQuest,
+  });
   container.querySelectorAll('[data-prep-mode]').forEach((b) =>
     b.addEventListener('click', () => switchProfile(b.dataset.prepMode))
   );
-  container.querySelector('#pr-open-map')?.addEventListener('click', () => openMap(mapKey));
+  container.querySelector('#pr-open-map')?.addEventListener('click', () => openMap(mapKey, { raidPlan: true }));
+  container.querySelector('#pr-back-plan')?.addEventListener('click', () => {
+    delete store.prepInventoryFromReadiness;
+    navigate('overview');
+  });
   container.querySelector('#pr-map')?.addEventListener('change', (e) => {
-    raidPrep.selectedMap = e.target.value;
-    raidPrep.selectedExtract = '';
-    saveRaidPrep();
-    renderPrep(container, store);
+    if (setPlanMap(store, e.target.value)) {
+      delete store.prepInventoryFromReadiness;
+      saveRaidPrep();
+      renderPrep(container, store);
+      container.querySelector('#pr-map')?.focus({ preventScroll: true });
+    }
   });
   container.querySelector('#pr-extract')?.addEventListener('change', (e) => {
     raidPrep.selectedExtract = e.target.value;
     saveRaidPrep();
+    renderPrep(container, store);
+    container.querySelector('#pr-extract')?.focus({ preventScroll: true });
   });
   container.querySelector('#pr-preset')?.addEventListener('change', (e) => {
     raidPrep.activePreset = e.target.value;
@@ -182,21 +167,22 @@ export function renderPrep(container, store) {
   container.querySelectorAll('[data-ptab]').forEach((b) =>
     b.addEventListener('click', () => {
       prepTab = b.dataset.ptab;
+      delete store.prepInventoryFromReadiness;
       renderPrep(container, store);
     })
   );
 
   container.querySelector('#pr-copy-buy')?.addEventListener('click', async () => {
-    const lines = reqList
+    const lines = inventoryList
       .map((r) => {
-        const owned = inv[r.itemId] || 0;
-        const toBuy = Math.max(0, r.count - owned);
+        const toBuy = r.missing;
+        if (toBuy === null) return `• ${data.items?.[r.itemId]?.name || r.itemId}: нужно ×${r.count}, проверь схрон`;
         if (!toBuy) return null;
         const item = data.items?.[r.itemId];
         return `• ${item?.shortName || item?.name || r.itemId} ×${toBuy} (~${fmtRub(toBuy * getPrice(r.itemId))})`;
       })
       .filter(Boolean);
-    const text = lines.length ? `OpenRaid — Докупить (${data.mapNames?.[mapKey] || mapKey}):\n` + lines.join('\n') : 'Всё уже есть в схроне!';
+    const text = lines.length ? `OpenRaid — Докупить (${mapDisplayName(data, mapKey)}):\n` + lines.join('\n') : 'Всё уже есть в схроне!';
     try {
       await navigator.clipboard.writeText(text);
       showToast(lines.length ? `Скопировано позиций: ${lines.length}` : 'Всё уже есть в схроне!');
@@ -205,84 +191,50 @@ export function renderPrep(container, store) {
     }
   });
 
-  container.querySelector('#pr-check-all')?.addEventListener('click', () => {
-    const set = new Set(raidPrep.preparedKeys || []);
-    for (const r of reqList) set.add(r.key);
-    raidPrep.preparedKeys = Array.from(set);
+  const markRows = (keys, checked) => {
+    setPlanPrepared(store, keys, checked);
     saveRaidPrep();
     renderPrep(container, store);
-  });
+  };
+  container.querySelector('#pr-check-all')?.addEventListener('click', () => markRows(reqList.map((row) => row.key), true));
+  container.querySelector('#pr-uncheck-all')?.addEventListener('click', () => markRows(reqList.map((row) => row.key), false));
+  container.querySelectorAll('[data-prep-chk]').forEach((chk) => chk.addEventListener('change', () => {
+    markRows([chk.dataset.prepChk], chk.checked);
+    container.querySelector(`[data-prep-chk="${CSS.escape(chk.dataset.prepChk)}"]`)?.focus({ preventScroll: true });
+  }));
 
-  container.querySelector('#pr-uncheck-all')?.addEventListener('click', () => {
-    const keys = new Set(reqList.map((r) => r.key));
-    raidPrep.preparedKeys = (raidPrep.preparedKeys || []).filter((k) => !keys.has(k));
+  const changeQuantity = (id, delta, selector) => {
+    const modeInv = raidPrep.inventoryByMode[mode] ||= {};
+    if (delta === null) delete modeInv[id];
+    else modeInv[id] = Math.max(0, (modeInv[id] || 0) + delta);
     saveRaidPrep();
     renderPrep(container, store);
-  });
-
-  container.querySelectorAll('[data-prep-chk]').forEach((chk) => {
-    chk.addEventListener('change', () => {
-      const k = chk.dataset.prepChk;
-      const set = new Set(raidPrep.preparedKeys || []);
-      if (chk.checked) set.add(k);
-      else set.delete(k);
-      raidPrep.preparedKeys = Array.from(set);
-      saveRaidPrep();
-      renderPrep(container, store);
-    });
-  });
-
-  container.querySelectorAll('[data-inv-inc]').forEach((b) =>
-    b.addEventListener('click', () => {
-      const iid = b.dataset.invInc;
-      raidPrep.inventoryByMode[mode][iid] = (raidPrep.inventoryByMode[mode][iid] || 0) + 1;
-      saveRaidPrep();
-      renderPrep(container, store);
-    })
-  );
-  container.querySelectorAll('[data-inv-dec]').forEach((b) =>
-    b.addEventListener('click', () => {
-      const iid = b.dataset.invDec;
-      const nv = Math.max(0, (raidPrep.inventoryByMode[mode][iid] || 0) - 1);
-      if (nv === 0) delete raidPrep.inventoryByMode[mode][iid];
-      else raidPrep.inventoryByMode[mode][iid] = nv;
-      saveRaidPrep();
-      renderPrep(container, store);
-    })
-  );
+    (container.querySelector(`[${selector}="${CSS.escape(id)}"]`)
+      || container.querySelector(`[data-inv-inc="${CSS.escape(id)}"]`))?.focus({ preventScroll: true });
+  };
+  for (const [attr, delta] of [['data-inv-inc', 1], ['data-inv-dec', -1], ['data-inv-unknown', null]]) {
+    container.querySelectorAll(`[${attr}]`).forEach((b) =>
+      b.addEventListener('click', () => changeQuantity(b.getAttribute(attr), delta, attr)));
+  }
 
   container.querySelectorAll('[data-toggle-pq]').forEach((chk) => {
     chk.addEventListener('change', () => {
       const qid = chk.dataset.togglePq;
-      const sel = new Set(raidPrep.selectedQuests || []);
-      const exc = new Set(raidPrep.excludedQuests || []);
-      if (chk.checked) {
-        sel.add(qid);
-        exc.delete(qid);
-      } else {
-        sel.delete(qid);
-        exc.add(qid);
-      }
-      raidPrep.selectedQuests = Array.from(sel);
-      raidPrep.excludedQuests = Array.from(exc);
+      setPlanQuest(store, [qid], chk.checked);
       saveRaidPrep();
       renderPrep(container, store);
     });
   });
 
-  container.querySelectorAll('[data-open-item]').forEach((el) =>
-    el.addEventListener('dblclick', () => openItem(el.dataset.openItem))
-  );
   container.querySelectorAll('[data-plan-map]').forEach((btn) =>
     btn.addEventListener('click', () => {
-      raidPrep.selectedMap = btn.dataset.planMap;
-      saveRaidPrep();
-      openMap(btn.dataset.planMap);
+      if (setPlanMap(store, btn.dataset.planMap)) saveRaidPrep();
+      openMap(btn.dataset.planMap, { raidPlan: true });
     })
   );
 }
 
-function renderPrepBody(store, reqList, preparedSet, inv, getPrice, mapQuests, includedQuests, mapKey) {
+function renderPrepBody(store, reqList, preparedSet, inv, getPrice, mapQuests, includedQuests, mapKey, { activeGoalsMap, hasFullInventory }) {
   const { data, state } = store;
 
   if (prepTab === 'checklist') {
@@ -296,7 +248,7 @@ function renderPrepBody(store, reqList, preparedSet, inv, getPrice, mapQuests, i
         </div>
       </div>`;
     if (!reqList.length) {
-      return `${presetBanner}<div class="card"><div class="muted">В базе нет подтверждённых ключей или предметов для установки по выбранным заданиям на локации ${esc(data.mapNames?.[mapKey] || mapKey)}. Проверьте условия заданий.</div></div>`;
+      return `${presetBanner}<div class="card"><div class="muted">В базе нет подтверждённых ключей или предметов для установки по выбранным заданиям на локации ${esc(mapDisplayName(data, mapKey))}. Проверьте условия заданий.</div></div>`;
     }
     const groups = {};
     for (const r of reqList) {
@@ -312,16 +264,17 @@ function renderPrepBody(store, reqList, preparedSet, inv, getPrice, mapQuests, i
             .map((r) => {
               const item = data.items?.[r.itemId];
               const checked = preparedSet.has(r.key);
-              const owned = inv[r.itemId] || 0;
+              const owned = r.owned;
               return `
-              <div class="list-row card-alt" data-open-item="${esc(r.itemId)}" style="opacity:${checked ? 0.65 : 1}">
-                <input type="checkbox" data-prep-chk="${esc(r.key)}" ${checked ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--accent)" />
+              <div class="list-row card-alt raid-prep-requirement" style="opacity:${checked ? 0.65 : 1}">
+                <input type="checkbox" aria-label="Собрано: ${esc(item?.name || r.itemId)}" data-prep-chk="${esc(r.key)}" ${checked ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--accent)" />
                 <img src="${itemIconUrl(r.itemId)}" loading="lazy" style="width:32px;height:32px;border-radius:6px;background:var(--bg);object-fit:contain" onerror="this.style.opacity=0.15" />
                 <div style="flex:1;min-width:0">
                   <div style="font-weight:600;${checked ? 'text-decoration:line-through' : ''}">${esc(item?.name || r.itemId)}</div>
                   <div class="muted" style="font-size:11.5px">${esc(r.reasons.join(' · '))}</div>
+                  ${cargoItemButton(r.itemId, data, { compact: true })}
                 </div>
-                <span class="badge ${owned >= r.count ? 'badge-good' : 'badge-warn'}">В схроне: ${owned}/${r.count}</span>
+                <span class="badge ${owned >= r.count ? 'badge-good' : 'badge-warn'}">В схроне: ${owned ?? '?'}/${r.count}</span>
                 <span class="mono muted">${fmtRub(getPrice(r.itemId) * r.count)}</span>
               </div>`;
             })
@@ -342,29 +295,31 @@ function renderPrepBody(store, reqList, preparedSet, inv, getPrice, mapQuests, i
     return `
       <div class="card" style="margin-bottom:14px">
         <div class="card-title">Список покупок и наличие в схроне</div>
-        <div class="card-sub" style="margin-bottom:12px">Укажите количество предметов в вашем схроне, чтобы рассчитать недостающее</div>
+        <div class="card-sub" style="margin-bottom:12px">${activeGoalsMap ? `Требования активных целей: ${esc(mapDisplayName(data, activeGoalsMap))}.` : 'Требования выбранных заданий.'} «−» при неизвестном количестве отмечает, что предмета нет; «Сбросить» возвращает неизвестное количество.</div>
         <div style="display:flex;flex-direction:column;gap:6px">
           ${
             reqList.length
               ? reqList
                   .map((r) => {
                     const item = data.items?.[r.itemId];
-                    const owned = inv[r.itemId] || 0;
-                    const toBuy = Math.max(0, r.count - owned);
+                    const owned = r.owned;
+                    const toBuy = r.missing;
                     return `
                   <div class="list-row card-alt">
                     <img src="${itemIconUrl(r.itemId)}" loading="lazy" style="width:30px;height:30px;border-radius:6px;background:var(--bg);object-fit:contain" onerror="this.style.opacity=0.15" />
                     <div style="flex:1;min-width:0">
                       <div style="font-weight:600">${esc(item?.shortName || item?.name || r.itemId)}</div>
-                      <div class="muted" style="font-size:11.5px">Нужно: ${r.count} · Докупить: ${toBuy}</div>
+                      <div class="muted" style="font-size:11.5px">Нужно: ${r.count} · Докупить: ${toBuy ?? 'проверь схрон'}</div>
+                      ${cargoItemButton(r.itemId, data, { compact: true })}
                     </div>
-                    <div style="display:flex;align-items:center;gap:6px">
-                      <button class="btn btn-sm" data-inv-dec="${esc(r.itemId)}">−</button>
-                      <span class="mono" style="min-width:26px;text-align:center">${owned}</span>
-                      <button class="btn btn-sm" data-inv-inc="${esc(r.itemId)}">+</button>
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                      <button class="btn btn-sm" data-inv-dec="${esc(r.itemId)}" aria-label="Уменьшить количество: ${esc(item?.name || r.itemId)}">−</button>
+                      <span class="mono" style="min-width:26px;text-align:center">${owned ?? '?'}</span>
+                      <button class="btn btn-sm" data-inv-inc="${esc(r.itemId)}" aria-label="Увеличить количество: ${esc(item?.name || r.itemId)}">+</button>
+                      ${!hasFullInventory && owned !== null ? `<button class="btn btn-sm" data-inv-unknown="${esc(r.itemId)}" aria-label="Сбросить информацию о наличии: ${esc(item?.name || r.itemId)}">Сбросить</button>` : ''}
                     </div>
                     <div class="mono" style="min-width:95px;text-align:right;color:${toBuy > 0 ? 'var(--warn)' : 'var(--good)'}">
-                      ${toBuy > 0 ? fmtRub(toBuy * getPrice(r.itemId)) : 'Есть ✓'}
+                      ${toBuy === null ? 'Наличие неизвестно' : toBuy > 0 ? fmtRub(toBuy * getPrice(r.itemId)) : 'Есть ✓'}
                     </div>
                   </div>`;
                   })
@@ -388,13 +343,14 @@ function renderPrepBody(store, reqList, preparedSet, inv, getPrice, mapQuests, i
               ? stashEntries
                   .map(
                     ({ iid, qty, item, price }) => `
-                  <div class="list-row card-alt" data-open-item="${esc(iid)}">
+                  <div class="list-row card-alt">
                     <img src="${itemIconUrl(iid)}" loading="lazy" style="width:30px;height:30px;border-radius:6px;background:var(--bg);object-fit:contain" />
                     <div style="flex:1;min-width:0">
                       <div style="font-weight:600">${esc(item.shortName || item.name)}</div>
                       <div class="muted" style="font-size:11.5px">${fmtRub(price)} / шт</div>
+                      ${cargoItemButton(iid, data, { compact: true })}
                     </div>
-                    <div style="display:flex;align-items:center;gap:6px">
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
                       <button class="btn btn-sm" data-inv-dec="${esc(iid)}">−</button>
                       <span class="mono" style="min-width:26px;text-align:center">${qty}</span>
                       <button class="btn btn-sm" data-inv-inc="${esc(iid)}">+</button>
@@ -413,7 +369,7 @@ function renderPrepBody(store, reqList, preparedSet, inv, getPrice, mapQuests, i
   if (prepTab === 'quests') {
     return `
       <div class="card">
-        <div class="card-title">Задания на локации ${esc(data.mapNames?.[mapKey] || mapKey)}</div>
+        <div class="card-title">Задания на локации ${esc(mapDisplayName(data, mapKey))}</div>
         <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:420px;overflow-y:auto">
           ${mapQuests
             .map((q) => {
@@ -438,7 +394,7 @@ function renderPrepBody(store, reqList, preparedSet, inv, getPrice, mapQuests, i
   const activeByMap = {};
   for (const q of data.quests) {
     const st = state.questState?.[q.id] || 0;
-    if ((st === 1 || st === 3) && q.mapKey && q.mapKey !== 'any') {
+    if (st === 1 && data.mapOrder?.includes(q.mapKey)) {
       (activeByMap[q.mapKey] = activeByMap[q.mapKey] || []).push(q);
     }
   }
@@ -455,7 +411,7 @@ function renderPrepBody(store, reqList, preparedSet, inv, getPrice, mapQuests, i
             <div class="card card-interactive" style="display:flex;flex-direction:column;gap:10px;overflow:hidden">
               <div style="display:flex;align-items:center;gap:10px">
                 <img src="${mapThumbUrl(mk)}" style="width:46px;height:32px;border-radius:6px;object-fit:cover;border:1px solid var(--border);flex-shrink:0" onerror="this.style.display='none'" />
-                <strong style="font-size:15px;flex:1">${esc(data.mapNames?.[mk] || mk)}</strong>
+                <strong style="font-size:15px;flex:1">${esc(mapDisplayName(data, mk))}</strong>
                 ${keyCount ? `<span class="badge badge-warn">🔑 ${keyCount}</span>` : ''}
                 <span class="badge badge-accent">${qs.length} квестов</span>
               </div>

@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $tmp = "$env:TEMP\openraid-build"
 
@@ -10,7 +10,11 @@ if ((Test-Path $sc) -and (Test-Path $wb)) {
 if (Test-Path "$tmp\.rustup-home") {
     $env:RUSTUP_HOME = "$tmp\.rustup-home"
 }
-$env:CARGO_HOME = "$tmp\.cargo-home"
+$cargoLink = "$env:TEMP\openraid-build\cargo-link"
+if (-not (Test-Path $cargoLink)) {
+    New-Item -ItemType Junction -Path $cargoLink -Target (Join-Path $root ".cargo") | Out-Null
+}
+$env:CARGO_HOME = $cargoLink
 $env:CARGO_TARGET_DIR = "$tmp\target"
 $env:RUSTFLAGS = "-C link-self-contained=yes"
 $env:OPENRAID_BUILD_UTC = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd HH:mm 'UTC'")

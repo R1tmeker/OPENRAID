@@ -12,12 +12,18 @@ export const listen = (event, cb) => {
   return Promise.resolve(() => {});
 };
 
+function assetBase(loc = globalThis.location) {
+  if (loc?.protocol === 'tauri:') return 'openraid://localhost';
+  if (loc?.protocol === 'https:' && loc.hostname === 'tauri.localhost') return 'https://openraid.localhost';
+  return 'http://openraid.localhost';
+}
+
 export function dataUrl(rel) {
-  return `http://openraid.localhost/data/${rel}`;
+  return `${assetBase()}/data/${rel}`;
 }
 
 export function itemIconUrl(id) {
-  return `http://openraid.localhost/icon/${id}`;
+  return `${assetBase()}/icon/${encodeURIComponent(id)}`;
 }
 
 export function mapThumbUrl(mapKey) {
@@ -26,6 +32,24 @@ export function mapThumbUrl(mapKey) {
 
 export function questArtUrl(questId) {
   return dataUrl(`img/quest/${questId}.jpg`);
+}
+
+export function markerIconUrl(name) {
+  return dataUrl(`raidos/markers/${name}.png`);
+}
+
+export function mapTextureUrl(name) {
+  return dataUrl(`raidos/textures/${name}.jpg`);
+}
+
+export function normalizePhotoUrl(value, loc = globalThis.location) {
+  const match = String(value || '').match(/^(?:(?:https?:\/\/openraid\.localhost|openraid:\/\/localhost))?(\/photo_cache\/[a-zA-Z0-9._%-]+)$/);
+  return match ? assetBase(loc) + match[1] : '';
+}
+
+let retrySerial = 0;
+export function mediaRetryUrl(url) {
+  return `${String(url).split('?')[0]}?retry=${Date.now()}-${++retrySerial}`;
 }
 
 export function esc(s) {
@@ -71,69 +95,174 @@ export function showToast(msg, duration = 3000) {
   }, duration);
 }
 
-export function showModal({ title, bodyHtml, footerHtml = '', onMount }) {
+let modalReturnFocus = null;
+export function showModal({ title, bodyHtml, footerHtml = '', onMount, variant = '', trapFocus = false, returnFocus }) {
   const root = document.getElementById('modal-root');
   if (!root) return;
+  modalReturnFocus = returnFocus || (trapFocus ? document.activeElement : null);
+  root.classList.toggle('quick-item-root', variant === 'quick-item');
+  const cardVariant = ['compact', 'sheet', 'confirm'].includes(variant) ? ` modal-card--${variant}` : '';
   root.innerHTML = `
-    <div class="modal-card">
+    <div class="modal-card${cardVariant}" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
       <div class="modal-header">
-        <div style="font-weight:700;font-size:15px">${esc(title)}</div>
-        <button class="icon-btn" id="modal-close-btn">✕</button>
+        <div id="modal-heading" style="font-weight:700;font-size:15px">${esc(title)}</div>
+        <button type="button" class="icon-btn" id="modal-close-btn" aria-label="Закрыть">✕</button>
       </div>
       <div class="modal-body">${bodyHtml}</div>
       ${footerHtml ? `<div class="modal-footer">${footerHtml}</div>` : ''}
     </div>
   `;
   root.classList.remove('hidden');
-  document.getElementById('modal-close-btn')?.addEventListener('click', closeModal);
+  const app = document.getElementById('app');
+  if (app) app.inert = trapFocus;
+  root.querySelector('#modal-close-btn')?.addEventListener('click', closeModal);
   root.onclick = (e) => {
     if (e.target === root) closeModal();
   };
+  root.onkeydown = trapFocus ? (e) => {
+    if (e.key !== 'Tab') return;
+    const focusable = [...root.querySelectorAll('button:not(:disabled), input:not(:disabled), a[href], select:not(:disabled), textarea:not(:disabled)')].filter((el) => el.getClientRects().length);
+    if (!focusable.length) return;
+    const first = focusable[0], last = focusable.at(-1);
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  } : null;
   if (onMount) onMount(root);
+  if (trapFocus && !root.contains(document.activeElement)) root.querySelector('#modal-close-btn')?.focus();
 }
 
-export function closeModal() {
+export function closeModal({ restoreFocus = true } = {}) {
   const root = document.getElementById('modal-root');
   if (!root) return;
+  const target = modalReturnFocus;
+  modalReturnFocus = null;
   root.classList.add('hidden');
+  root.classList.remove('quick-item-root');
   root.innerHTML = '';
+  root.onclick = null;
+  root.onkeydown = null;
+  const app = document.getElementById('app');
+  if (app) app.inert = false;
+  if (restoreFocus && target?.isConnected) target.focus({ preventScroll: true });
 }
 
-export function renderQuestPhotos(box, questId, title, limit = 6) {
-  if (!box || !questId) return;
+// The frame never loses its dimensions, even offline or with a bad image.
+export function mediaFrame(url, { variant = 'item', size = 'regular', alt = '', lazy = true, retry = false } = {}) {
+  const fallback = variant === 'quest' ? 'Нет иллюстрации' : 'Нет изображения';
+  return `<span class="media-frame media-frame--${esc(variant)} media-frame--${esc(size)}" data-media-state="loading">
+    <span class="media-frame-placeholder" title="${fallback}" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 16 4.5-4.5L12 15l3-3 5 5"/><circle cx="15.5" cy="8.5" r="1"/></svg>
+      ${size === 'cover' ? `<small>${fallback}</small>` : ''}
+    </span>
+    <img data-managed-media src="${esc(url)}" alt="${esc(alt)}" ${lazy ? 'loading="lazy"' : ''} decoding="async" />
+    ${retry ? '<button type="button" class="media-retry" data-media-reload aria-label="Повторить загрузку картинки" title="Повторить загрузку картинки">↻</button>' : ''}
+  </span>`;
+}
+
+if (typeof document !== 'undefined') {
+  const markImage = (event) => {
+    const img = event.target;
+    if (!img?.matches?.('[data-managed-media]')) return;
+    const frame = img.closest('.media-frame');
+    if (frame) frame.dataset.mediaState = event.type === 'load' && img.naturalWidth ? 'ready' : 'failed';
+  };
+  document.addEventListener('load', markImage, true);
+  document.addEventListener('error', markImage, true);
+  document.addEventListener('click', (event) => {
+    const button = event.target?.closest?.('[data-media-reload]');
+    const frame = button?.closest('.media-frame');
+    const img = frame?.querySelector('[data-managed-media]');
+    if (!img || frame.dataset.mediaState !== 'failed') return;
+    frame.dataset.mediaState = 'loading';
+    img.src = mediaRetryUrl(img.getAttribute('src'));
+  });
+}
+
+function verifiedSourceUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && ['escapefromtarkov.fandom.com', 'tarkov.dev'].includes(url.hostname) ? url.href : '';
+  } catch { return ''; }
+}
+
+export function renderPhotoGallery(box, { label, title, fetchPhotos, limit = 6, fallback }) {
+  if (!box) return;
   let request = 0;
-  const load = async (forceRefresh = false) => {
+  let shown = { photos: [] };
+  const display = (result = {}, waiting = false) => {
+    const photos = (Array.isArray(result.photos) ? result.photos : [])
+      .map((photo) => ({ ...photo, url: normalizePhotoUrl(photo?.url) })).filter((photo) => photo.url).slice(0, limit);
+    const source = verifiedSourceUrl(result.sourceUrl);
+    const reason = waiting ? 'Загружаем фотографии…' : result.reason || (!photos.length ? 'Проверенных фотографий нет.' : '');
+    box.innerHTML = `<div class="photo-gallery card-alt" aria-busy="${waiting}">
+      <div class="photo-gallery-heading"><strong>${esc(label)}</strong>
+        <button type="button" class="btn btn-sm" data-photo-retry ${waiting ? 'disabled' : ''}>${photos.length ? 'Обновить' : 'Повторить'}</button>
+      </div>
+      ${reason ? `<div class="photo-gallery-note muted" role="status">${esc(reason)}</div>` : ''}
+      ${photos.length ? `<div class="photo-gallery-grid">${photos.map((photo) =>
+        `<button type="button" class="photo-tile" data-gallery-photo="${esc(photo.url)}" aria-label="Открыть фото: ${esc(photo.caption || title)}">
+          <img alt="${esc(photo.caption || title)}" decoding="async" />
+          ${photo.caption ? `<span>${esc(photo.caption)}</span>` : ''}
+        </button>`).join('')}</div>` : ''}
+      <div data-photo-fallback></div>
+      ${source ? `<a class="photo-gallery-source" href="${esc(source)}" target="_blank" rel="noopener noreferrer">${esc(result.sourceName || 'Источник фото')} ↗</a>` : ''}
+    </div>`;
+    if (!waiting) box.querySelector('[data-photo-retry]')?.addEventListener('click', () => load(true));
+    const showFallback = () => fallback?.(box.querySelector('[data-photo-fallback]'));
+    if (!photos.length && !waiting) showFallback();
+    let remaining = photos.length;
+    box.querySelectorAll('[data-gallery-photo]').forEach((tile) => {
+      const img = tile.querySelector('img');
+      img.addEventListener('error', () => {
+        if (!tile.isConnected) return;
+        tile.remove();
+        if (--remaining === 0) {
+          const note = document.createElement('div');
+          note.className = 'photo-gallery-note muted';
+          note.textContent = 'Не удалось открыть сохранённые фотографии. Попробуйте обновить.';
+          box.querySelector('[data-photo-fallback]')?.before(note);
+          showFallback();
+        }
+      }, { once: true });
+      img.src = tile.dataset.galleryPhoto;
+      tile.addEventListener('click', () => showModal({
+        title,
+        trapFocus: true,
+        returnFocus: tile,
+        bodyHtml: `<figure class="photo-full">${mediaFrame(tile.dataset.galleryPhoto, { variant: 'photo', size: 'full', alt: img.alt, lazy: false, retry: true })}
+          ${img.alt ? `<figcaption>${esc(img.alt)}</figcaption>` : ''}</figure>`,
+      }));
+    });
+  };
+  const load = async (refresh = false) => {
     const current = ++request;
-    box.innerHTML = '<div class="card-alt muted" style="font-size:12px">Загружаем фотографии задания…</div>';
+    display(shown, true);
     try {
-      const result = await invoke('get_quest_photos', { questId, forceRefresh });
+      const result = await fetchPhotos(refresh);
       if (!box.isConnected || current !== request) return;
-      const photos = (result.photos || []).slice(0, limit);
-      box.innerHTML = `<div class="card-alt"><div style="font-weight:700;font-size:12px;margin-bottom:8px">Фото задания</div>
-        ${photos.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:7px">${photos.map((p) => `<img src="${esc(p.url)}" alt="${esc(p.caption || title)}" title="${esc(p.caption || title)}" data-quest-photo="${esc(p.url)}" style="width:100%;height:90px;object-fit:cover;border-radius:7px;cursor:pointer" />`).join('')}</div>` : `<div class="muted" style="font-size:12px">${esc(result.reason || 'Фотографии пока не найдены.')}</div>`}
-        <div class="muted" style="font-size:11px;margin-top:8px">${esc(result.sourceName || '')}</div>
-        <button class="btn btn-sm" data-photo-retry style="margin-top:8px">Обновить фото</button></div>`;
-      box.querySelector('[data-photo-retry]')?.addEventListener('click', () => load(true));
-      let failed = 0;
-      box.querySelectorAll('[data-quest-photo]').forEach((img) => {
-        img.addEventListener('error', () => {
-          img.remove();
-          if (++failed === photos.length) {
-            const msg = document.createElement('div');
-            msg.className = 'muted';
-            msg.textContent = 'Не удалось открыть сохранённые фотографии. Попробуйте обновить их.';
-            box.querySelector('[data-photo-retry]')?.before(msg);
-          }
-        });
-        img.addEventListener('click', () => showModal({ title, bodyHtml: `<img src="${esc(img.dataset.questPhoto)}" alt="${esc(title)}" style="max-width:100%;max-height:70vh;display:block;margin:auto;border-radius:8px" />` }));
-      });
-    } catch (_) {
+      shown = result || { photos: [], reason: 'Источник не вернул фотографий.' };
+      display(shown);
+    } catch {
       if (!box.isConnected || current !== request) return;
-      box.innerHTML = '<div class="card-alt muted">Не удалось загрузить фотографии. <button class="btn btn-sm" data-photo-retry>Повторить</button></div>';
-      box.querySelector('[data-photo-retry]')?.addEventListener('click', () => load(true));
+      shown = { ...shown, reason: 'Не удалось загрузить фотографии. Попробуйте ещё раз.' };
+      display(shown);
     }
   };
   load();
+}
+
+export function renderQuestPhotos(box, questId, title, limit = 24) {
+  if (!box || !questId) return;
+  renderPhotoGallery(box, { title, label: 'Фото задания', limit,
+    fetchPhotos: async (forceRefresh) => {
+      // Гибрид: статический бандл Raid OS — приоритет, wiki (кэш/live) — fallback.
+      try {
+        const guide = await invoke('get_quest_guide_photos', { questId, forceRefresh });
+        if (guide && Array.isArray(guide.photos) && guide.photos.length > 0) return guide;
+      } catch { /* бандл недоступен — идём в wiki */ }
+      return invoke('get_quest_photos', { questId, forceRefresh });
+    },
+  });
 }
 
 export function applyLogSyncResult(store, res) {

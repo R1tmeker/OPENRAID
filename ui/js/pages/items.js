@@ -13,6 +13,11 @@ let itemFilter = {
   priceMode: 'regular', // regular | pve | base
 };
 
+export function revealCatalogItem(profile) {
+  itemFilter.tab = 'market';
+  itemFilter.priceMode = profile === 'spt' ? 'base' : profile === 'pve' ? 'pve' : 'regular';
+}
+
 export function renderItems(container, store) {
   const savedScrolls = captureScrolls(container);
   if (itemFilter.tab === 'ammo') {
@@ -20,8 +25,9 @@ export function renderItems(container, store) {
   }
   const { data, state, config, raidPrep, fleaRegular, fleaPve } = store;
   const activeFlea = itemFilter.priceMode === 'pve' ? fleaPve : fleaRegular;
-  const updatedStr = activeFlea?.updatedAt
-    ? new Date(activeFlea.updatedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+  const updated = new Date(activeFlea?.fetchedUtc || '');
+  const updatedStr = itemFilter.priceMode !== 'base' && Number.isFinite(updated.getTime())
+    ? updated.toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
     : '';
   const activeMode = config?.activeProfile || 'pvp';
   const inv = raidPrep?.inventoryByMode?.[activeMode] || {};
@@ -373,8 +379,7 @@ export function renderItems(container, store) {
     if (!sel) return;
     raidPrep.inventoryByMode[activeMode] = raidPrep.inventoryByMode[activeMode] || {};
     const nv = Math.max(0, (raidPrep.inventoryByMode[activeMode][sel.id] || 0) - 1);
-    if (nv === 0) delete raidPrep.inventoryByMode[activeMode][sel.id];
-    else raidPrep.inventoryByMode[activeMode][sel.id] = nv;
+    raidPrep.inventoryByMode[activeMode][sel.id] = nv;
     saveRaidPrep();
     renderItems(container, store);
   });

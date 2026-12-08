@@ -324,8 +324,18 @@ pub fn load_data_store() -> DataStore {
         }
     }
 
-    // nav_graph.tsv
-    for line in read_lines(&dir.join("nav_graph.tsv")) {
+    // Only the independently reviewed map annotations may supply mapped
+    // routes. Legacy generated proximity links set the same flag for any
+    // neighbor of a 'passage' node; they are not checked links.
+    for (line, annotated) in read_lines(&dir.join("nav_graph.tsv"))
+        .into_iter()
+        .map(|line| (line, false))
+        .chain(
+            read_lines(&dir.join("nav-pilot-customs.tsv"))
+                .into_iter()
+                .map(|line| (line, true)),
+        )
+    {
         if line.is_empty() || line.starts_with('#') {
             continue;
         }
@@ -353,7 +363,7 @@ pub fn load_data_store() -> DataStore {
                     id_a: p[2].to_string(),
                     id_b: p[3].to_string(),
                     dist: p[4].parse().unwrap_or(0.0),
-                    verified: p[5] == "1",
+                    verified: annotated && p[5] == "1",
                     key_id: p.get(6).unwrap_or(&"").to_string(),
                     needs_power: p.get(7).map(|&v| v == "1").unwrap_or(false),
                 };
