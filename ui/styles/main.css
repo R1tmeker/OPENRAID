@@ -2755,19 +2755,142 @@ button.quick-item-quest:hover, .command-result:hover, .command-result.selected {
 .qw-src a { color: var(--accent); text-decoration: none; font-size: 12px; }
 .qw-src a:hover { text-decoration: underline; }
 
-/* ============================================
-   Редизайн «Field Terminal»: типографика и финиш
-   ============================================ */
 
-/* Данные (цены, счётчики, статистика) — моноширинно и с табличными цифрами */
+/* ============================================================================
+   ПОЛНЫЙ РЕДЗАЙН «ТАКТИЧЕСКИЙ ТЕРМИНАЛ» — финишный каскадный слой.
+   Поздний каскад системно перебивает базовые правила; разметка и JS
+   не трогаются. Все цвета — только через токены :root, поэтому темы
+   blackmc / metal / telnyashka продолжают работать автоматически.
+   ========================================================================== */
+
+:root {
+  --tac-line: color-mix(in srgb, var(--accent) 38%, transparent);
+  --tac-glow: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* --- Канвас: глубина и терминальная сетка под рабочим контентом --- */
+body { letter-spacing: 0.01em; }
+.main-column {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--border) 26%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--border) 26%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* --- Сайдбар: погружённая панель, акцент на активном --- */
+.sidebar {
+  background: color-mix(in srgb, var(--panel) 60%, var(--bg));
+  box-shadow: inset -1px 0 0 color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.sidebar-header { border-bottom: 1px solid var(--border-subtle); }
+.brand-mark {
+  box-shadow:
+    0 0 0 1px var(--tac-line),
+    0 2px 12px var(--tac-glow);
+}
+.brand-title { font-weight: 800; letter-spacing: 0.02em; }
+.nav-group-label {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.nav-item {
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.nav-item:hover {
+  background: var(--panel-hover);
+  border-color: color-mix(in srgb, var(--border) 60%, transparent);
+}
+.nav-item.active {
+  background: var(--accent-soft);
+  border-color: var(--tac-line);
+  color: var(--text);
+}
+.nav-item.active svg { color: var(--accent); }
+.nav-item.active::before {
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--tac-glow);
+}
+#btn-cmd-palette { font-family: var(--mono); }
+
+/* --- Верхняя панель, заголовки, статус-бар --- */
+.page-header { border-bottom: 1px solid var(--border-subtle); }
+.page-title {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 19px;
+}
+.page-subtitle { letter-spacing: 0.01em; }
+.status-bar {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.status-dot { box-shadow: 0 0 8px currentColor; }
+
+/* --- Карточки: тактические уголки --- */
+.card,
+.modal-card { position: relative; }
+.card::after,
+.modal-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(var(--tac-line), var(--tac-line)) 4px 4px / 10px 1px no-repeat,
+    linear-gradient(var(--tac-line), var(--tac-line)) 4px 4px / 1px 10px no-repeat,
+    linear-gradient(var(--tac-line), var(--tac-line)) calc(100% - 4px) 4px / 10px 1px no-repeat,
+    linear-gradient(var(--tac-line), var(--tac-line)) calc(100% - 4px) 4px / 1px 10px no-repeat,
+    linear-gradient(var(--tac-line), var(--tac-line)) 4px calc(100% - 4px) / 10px 1px no-repeat,
+    linear-gradient(var(--tac-line), var(--tac-line)) 4px calc(100% - 4px) / 1px 10px no-repeat,
+    linear-gradient(var(--tac-line), var(--tac-line)) calc(100% - 4px) calc(100% - 4px) / 10px 1px no-repeat,
+    linear-gradient(var(--tac-line), var(--tac-line)) calc(100% - 4px) calc(100% - 4px) / 1px 10px no-repeat;
+  opacity: 0.85;
+}
+.card-interactive:hover::after { opacity: 1; }
+
+/* --- Кнопки --- */
+.btn {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 11.5px;
+  padding: 0 12px;
+}
+.btn-sm { font-size: 10.5px; letter-spacing: 0.04em; }
+.btn-accent {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(0, 0, 0, 0.10));
+}
+
+/* --- Вкладки и бейджи --- */
+.tab-btn { letter-spacing: 0.02em; }
+.tab-btn.active {
+  box-shadow: inset 0 -2px 0 0 var(--accent), 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.badge {
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* --- Данные: моноширинные табличные цифры --- */
 .mono,
 .stat-value,
 .badge,
-.tab-count {
+.tab-count,
+.qkappa,
+.route-estimated {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
 }
-
 .stat-label {
   font-family: var(--mono);
   font-size: 10px;
@@ -2776,49 +2899,18 @@ button.quick-item-quest:hover, .command-result:hover, .command-result.selected {
   text-transform: uppercase;
 }
 
-/* Более тёмный, «погруженный» сайдбар */
-.sidebar {
-  background: color-mix(in srgb, var(--panel) 72%, var(--bg));
+/* --- Служебные поверхности браузера из палитры --- */
+::selection { background: var(--tac-glow); color: var(--text); }
+* { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--border) 80%, var(--muted));
+  border-radius: 4px;
 }
-
-/* Едва заметная терминальная сетка под рабочим контентом */
-.main-column {
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--border) 22%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--border) 22%, transparent) 1px, transparent 1px);
-  background-size: 42px 42px;
-}
-
-/* Активный пункт сайдбара — текст ярче, маркер уже есть */
-.nav-item.active {
-  color: var(--text);
-}
-.nav-item.active svg {
-  color: var(--accent);
-}
-
-/* Фокус-кольца из палитры для полей */
+::-webkit-scrollbar-thumb:hover { background: var(--tac-line); }
+:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
 .input:focus,
 .select:focus,
-textarea:focus {
-  box-shadow: 0 0 0 3px var(--accent-soft);
+textarea:focus { box-shadow: 0 0 0 3px var(--accent-soft); }
+.card-interactive:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
 }
-
-/* ============================================================
-   СЛОЙ 2 РЕДЗАЙНА: компонентные акценты "Field Terminal"
-   (поздний каскад перебивает базовые правила)
-   ============================================================ */
-.page-title { text-transform: uppercase; letter-spacing: 0.045em; font-size: 19px; }
-.page-header { padding-bottom: 10px; border-bottom: 1px solid var(--border-subtle); }
-.page-subtitle { letter-spacing: 0.01em; }
-.badge { border-radius: 4px; }
-.tab-btn.active { box-shadow: inset 0 -2px 0 0 var(--accent), 0 1px 4px rgba(0, 0, 0, 0.25); }
-.btn-accent { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(0, 0, 0, 0.10)); }
-.btn { font-weight: 600; letter-spacing: 0.01em; }
-.card-title, .card-title-sm { letter-spacing: -0.005em; }
-::selection { background: var(--accent-soft); color: var(--text); }
-* { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
-:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
-.card-interactive:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
-.stat-value { color: var(--text); }
-.badge-accent { letter-spacing: 0.01em; }
